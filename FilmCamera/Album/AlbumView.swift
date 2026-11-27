@@ -1016,6 +1016,11 @@ private struct AlbumViewer: View {
             }
         }
         .task(id: index) { await lookUpPlace() }
+        // 前後 2 枚ずつを先に読んでおく
+        .task(id: index) {
+            let neighbors = [index + 1, index - 1, index + 2, index - 2].filter { photos.indices.contains($0) }
+            store.prefetchFull(neighbors.map { photos[$0] })
+        }
         .confirmationDialog("落書きを消して、元の写真に戻しますか？", isPresented: $confirmingRevert,
                             titleVisibility: .visible) {
             Button("元に戻す", role: .destructive) {

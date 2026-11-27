@@ -96,6 +96,15 @@ final class AlbumStore: ObservableObject {
     /// 大きく見た写真をしばらく取っておく
     private var fullCache: [CKRecord.ID: UIImage] = [:]
     private var fullOrder: [CKRecord.ID] = []
+    /// 読み込み中の大きな写真（同じ写真を何度も受け取らない。先読みと表示が重なっても 1 回）
+    private var fullLoading: [CKRecord.ID: Task<UIImage?, Never>] = [:]
+
+    /// 画面に出すための読み込みは急いでもらう（iCloud の処理の優先度を上げる）
+    private static let urgent: CKOperation.Configuration = {
+        let configuration = CKOperation.Configuration()
+        configuration.qualityOfService = .userInitiated
+        return configuration
+    }()
     @Published private(set) var isLoading = false
     @Published private(set) var uploading = 0
     /// うまくいかなかったときの説明（iCloud に未サインインなど）
@@ -249,9 +258,12 @@ final class AlbumStore: ObservableObject {
         var token = state.changeToken
         var more = true
         while more {
-            let changes = try await db.recordZoneChanges(inZoneWith: album.zoneID, since: token,
-                                                         desiredKeys: ["thumbnail", "takenAt", "mode", "location", "edited",
-                                                                       "photo", "kind", "text", "createdAt"])
+            let since = token
+            let changes = try await db.configuredWith(configuration: Self.urgent) { db in
+                try await db.recordZoneChanges(inZoneWith: album.zoneID, since: since,
+                                               desiredKeys: ["thumbnail", "takenAt", "mode", "location", "edited",
+                                                             "photo", "kind", "text", "createdAt"])
+            }
             for (_, result) in changes.modificationResultsByID {
                 guard case .success(let modification) = result else { continue }
                 let record = modification.record
@@ -296,6 +308,12 @@ final class AlbumStore: ObservableObject {
             }
             token = changes.changeToken
             more = changes.moreComing
+            // 写真の多いアルバムは何回かに分けて届くので、届いた分からすぐ画面に出す（全部そろうまで待たせない）
+            if more, album.id == selected?.id {
+                state.changeToken = token
+                cache.save(state)
+                apply(state, to: album)
+            }
         }
         state.changeToken = token
     }
@@ -374,13 +392,33 @@ final class AlbumStore: ObservableObject {
     /// 1 枚をフル解像度で読む（表示用に長い辺 2400px まで縮める）
     func fullImage(of photo: AlbumPhoto) async -> UIImage? {
         if let cached = fullCache[photo.id] { return cached }
+        if let running = fullLoading[photo.id] { return await running.value }
+        let task = Task { await loadFullImage(of: photo) }
+        fullLoading[photo.id] = task
+        let image = await task.value
+        fullLoading[photo.id] = nil
+        return image
+    }
+
+    /// となりの写真を先に読んでおく（めくったときにすぐ大きく見られるように）
+    func prefetchFull(_ photos: [AlbumPhoto]) {
+        for photo in photos where fullCache[photo.id] == nil && fullLoading[photo.id] == nil {
+            Task { _ = await fullImage(of: photo) }
+        }
+    }
+
+    private func loadFullImage(of photo: AlbumPhoto) async -> UIImage? {
         // 一度見た写真は端末の控えから（iCloud から受け取り直さない）
         let cache = selected.map { AlbumCache(albumID: $0.id) }
         let image: UIImage
         if let stored = cache?.fullImage(photo.id.recordName) {
             image = stored
         } else {
-            guard let url = await fullFile(of: photo), let downloaded = Self.downsample(url, maxPixel: 2400) else { return nil }
+            guard let url = await fullFile(of: photo) else { return nil }
+            // 大きな写真を縮めるのは時間がかかるので、画面の処理を止めないよう別のところで
+            guard let downloaded = await Task.detached(priority: .userInitiated, operation: {
+                Self.downsample(url, maxPixel: 2400)
+            }).value else { return nil }
             if let cache { cache.store(downloaded, at: cache.fullURL(photo.id.recordName), quality: 0.9) }
             image = downloaded
         }
@@ -393,7 +431,9 @@ final class AlbumStore: ObservableObject {
     /// 1 枚の元のファイル（CloudKit が一時的に置いた場所）
     private func fullFile(of photo: AlbumPhoto) async -> URL? {
         guard let album = selected else { return nil }
-        guard let results = try? await database(for: album).records(for: [photo.id], desiredKeys: ["image"]),
+        guard let results = try? await database(for: album).configuredWith(configuration: Self.urgent, body: { db in
+                  try await db.records(for: [photo.id], desiredKeys: ["image"])
+              }),
               case .success(let record)? = results[photo.id],
               let asset = record["image"] as? CKAsset else { return nil }
         return asset.fileURL
