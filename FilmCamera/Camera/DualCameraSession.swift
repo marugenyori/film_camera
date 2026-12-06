@@ -12,10 +12,11 @@ final class DualCameraSession: NSObject {
 
     private let session = AVCaptureMultiCamSession()
     private let queue = DispatchQueue(label: "camera.dual")
-    private let backVideo = AVCaptureVideoDataOutput()
-    private let frontVideo = AVCaptureVideoDataOutput()
-    private let backPhoto = AVCapturePhotoOutput()
-    private let frontPhoto = AVCapturePhotoOutput()
+    // 試すたびに作り直す（前に試した設定の写真の大きさが残ると、次の設定で使えずに落ちることがある）
+    private var backVideo = AVCaptureVideoDataOutput()
+    private var frontVideo = AVCaptureVideoDataOutput()
+    private var backPhoto = AVCapturePhotoOutput()
+    private var frontPhoto = AVCapturePhotoOutput()
     private var isConfigured = false
     private var inFlight: [DualPhotoProcessor] = []
 
@@ -61,6 +62,10 @@ final class DualCameraSession: NSObject {
         for connection in session.connections { session.removeConnection(connection) }
         for input in session.inputs { session.removeInput(input) }
         for output in session.outputs { session.removeOutput(output) }
+        backVideo = AVCaptureVideoDataOutput()
+        frontVideo = AVCaptureVideoDataOutput()
+        backPhoto = AVCapturePhotoOutput()
+        frontPhoto = AVCapturePhotoOutput()
 
         guard let backFormat = Self.format(of: back, maxVideoArea: maxVideoArea),
               let frontFormat = Self.format(of: front, maxVideoArea: maxVideoArea),

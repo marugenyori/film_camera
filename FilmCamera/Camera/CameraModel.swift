@@ -523,7 +523,9 @@ final class CameraModel: NSObject, ObservableObject {
     @objc private func sessionInterruptionEnded(_ note: Notification) {
         sessionQueue.async {
             self.lastInterruption = nil
-            if self.isConfigured && !self.session.isRunning && !self.isDual { self.session.startRunning() }
+            if self.isConfigured && self.videoInput != nil && !self.session.isRunning && !self.isDual {
+                self.session.startRunning()
+            }
         }
     }
 
@@ -837,7 +839,8 @@ final class CameraModel: NSObject, ObservableObject {
     // MARK: - モードとカメラの切り替え
 
     private func updateDepth() {
-        guard isConfigured else { return }
+        // 前後同時の間はカメラをマルチカメラのセッションが使っているので、ふだんのセッションをいじらない（落ちる）
+        guard isConfigured, !isDual else { return }
         let wantDepth = mode.usesDepth
         sessionQueue.async {
             guard let current = self.videoInput?.device else { return }
@@ -925,7 +928,7 @@ final class CameraModel: NSObject, ObservableObject {
     }
 
     func switchCamera() {
-        guard status == .running else { return }
+        guard status == .running, !isDual else { return }
         let next: AVCaptureDevice.Position = position == .back ? .front : .back
         let wantDepth = mode.usesDepth
         sessionQueue.async {
