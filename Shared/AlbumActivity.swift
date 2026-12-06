@@ -91,7 +91,7 @@ enum AlbumActivity {
             var more = true
             while more {
                 let result = try await db.recordZoneChanges(inZoneWith: zone, since: token,
-                                                            desiredKeys: ["photo", "kind", "text", "edited"])
+                                                            desiredKeys: ["photo", "kind", "text", "edited", "author"])
                 for (_, outcome) in result.modificationResultsByID {
                     guard case .success(let modification) = outcome else { continue }
                     let record = modification.record
@@ -131,8 +131,17 @@ enum AlbumActivity {
         let share = try? await db.record(for: shareID) as? CKShare
         let names = memberNames(of: share)
         let albumTitle = (share?[CKShare.SystemFieldKey.title] as? String) ?? "共有アルバム"
+        // iCloud の共有からは相手の名前が分からないことが多いので、コメントに書いてあった名前で補う
+        for record in reactions {
+            if let creator = record.creatorUserRecordID?.recordName, let author = record["author"] as? String {
+                rememberAuthors([creator: author])
+            }
+        }
+        let authors = rememberedAuthors()
         func name(_ id: CKRecord.ID?) -> String {
-            id.flatMap { names[$0.recordName] } ?? "メンバー"
+            guard let key = id?.recordName else { return "メンバー" }
+            if let real = names[key], !placeholderNames.contains(real) { return real }
+            return authors[key] ?? names[key] ?? "メンバー"
         }
 
         // 反応が付いた写真を、小さい画像と入れた人つきでまとめて読む
@@ -153,7 +162,8 @@ enum AlbumActivity {
 
         var events: [Event] = []
         for record in freshReactions.sorted(by: { ($0.creationDate ?? .distantPast) < ($1.creationDate ?? .distantPast) }) {
-            let who = name(record.creatorUserRecordID)
+            let written = (record["author"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+            let who = written ?? name(record.creatorUserRecordID)
             let kind = record["kind"] as? String ?? ""
             let text = record["text"] as? String ?? ""
             let photo = (record["photo"] as? String).flatMap { target[$0] }
@@ -224,6 +234,24 @@ enum AlbumActivity {
     private static func isNew(_ record: CKRecord) -> Bool {
         guard let created = record.creationDate, let modified = record.modificationDate else { return true }
         return modified.timeIntervalSince(created) < 5
+    }
+
+    /// 名前が分からないときの仮の名前（コメントに書いてあった名前があれば、そちらを使う）
+    static let placeholderNames: Set<String> = ["アルバムの持ち主", "名前なしの参加者"]
+
+    /// コメントに書いてあった名前（人の recordName → 名前）を覚える。アプリと通知の拡張の両方から読めるよう App Group に置く
+    static func rememberAuthors(_ new: [String: String]) {
+        var all = rememberedAuthors()
+        var changed = false
+        for (key, value) in new where !value.isEmpty && all[key] != value {
+            all[key] = value
+            changed = true
+        }
+        if changed { defaults.set(all, forKey: "albumAuthorNames") }
+    }
+
+    static func rememberedAuthors() -> [String: String] {
+        defaults.dictionary(forKey: "albumAuthorNames") as? [String: String] ?? [:]
     }
 
     static func memberNames(of share: CKShare?) -> [String: String] {

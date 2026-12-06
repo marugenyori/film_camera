@@ -362,6 +362,7 @@ final class AlbumStore: ObservableObject {
             if let creator = item.creator, let author = item.author, !author.isEmpty { names[creator] = author }
         }
         authorNames = names
+        AlbumActivity.rememberAuthors(names)
         reactions = Dictionary(grouping: loaded, by: \.photo).mapValues { $0.sorted { $0.createdAt < $1.createdAt } }
     }
 
@@ -457,7 +458,13 @@ final class AlbumStore: ObservableObject {
     func creatorName(of photo: AlbumPhoto) -> String {
         guard let creator = photo.creator else { return "だれか" }
         if isMine(photo) { return "自分" }
-        return authorNames[creator] ?? members[creator] ?? "メンバー"
+        return Self.bestName(creator, members: members, authors: authorNames)
+    }
+
+    /// 共有の参加者名が本物ならそれ、仮の名前（「名前なしの参加者」など）ならコメントに書いてあった名前
+    private static func bestName(_ creator: String, members: [String: String], authors: [String: String]) -> String {
+        if let real = members[creator], !AlbumActivity.placeholderNames.contains(real) { return real }
+        return authors[creator] ?? AlbumActivity.rememberedAuthors()[creator] ?? members[creator] ?? "メンバー"
     }
 
     /// 反応・コメントに出す名前（自分で決めた名前を書いていればそれ）
@@ -483,7 +490,7 @@ final class AlbumStore: ObservableObject {
     func name(of creator: String?) -> String {
         guard let creator else { return "だれか" }
         if isMine(creator) { return "自分" }
-        return authorNames[creator] ?? members[creator] ?? "メンバー"
+        return Self.bestName(creator, members: members, authors: authorNames)
     }
 
     /// 消せる写真か（自分が入れたもの。自分のアルバムなら全部）
