@@ -26,6 +26,8 @@ struct AlbumCache {
         let text: String
         let creator: String?
         let createdAt: Date
+        /// 書いた人が決めた名前（古い控えには無い）
+        var author: String? = nil
     }
 
     struct State: Codable {

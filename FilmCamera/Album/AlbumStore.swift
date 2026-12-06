@@ -33,6 +33,8 @@ struct AlbumReaction: Identifiable, Equatable {
     let text: String
     let creator: String?
     let createdAt: Date
+    /// 書いた人が自分で決めた名前（iCloud からは相手の名前が分からないので、反応と一緒に保存する）
+    var author: String? = nil
 
     static func == (a: AlbumReaction, b: AlbumReaction) -> Bool { a.id == b.id }
 }
@@ -85,6 +87,8 @@ final class AlbumStore: ObservableObject {
     @Published private(set) var counts: [String: Int] = [:]
     /// 選んでいるアルバムのメンバー（ユーザーの recordName → 名前）。写真を入れた人の表示に使う
     @Published private(set) var members: [String: String] = [:]
+    /// 反応に書いてあった名前（人 → 名前）。iCloud の共有では相手の名前が分からないことが多いので、これで補う
+    @Published private(set) var authorNames: [String: String] = [:]
     /// 写真ごとの反応（写真のレコード名 → いいね・絵文字・コメント、古い順）
     @Published private(set) var reactions: [String: [AlbumReaction]] = [:]
     /// 撮影画面で使いたいモード（写真の「このフィルタで撮る」）。カメラの画面が受け取って切り替える
@@ -294,7 +298,8 @@ final class AlbumStore: ObservableObject {
                         name: name, photo: photo, kind: kind,
                         text: record["text"] as? String ?? "",
                         creator: record.creatorUserRecordID?.recordName,
-                        createdAt: record["createdAt"] as? Date ?? record.creationDate ?? .distantPast)
+                        createdAt: record["createdAt"] as? Date ?? record.creationDate ?? .distantPast,
+                        author: record["author"] as? String)
                 default:
                     break
                 }
@@ -348,8 +353,15 @@ final class AlbumStore: ObservableObject {
         let loaded = state.reactions.values.compactMap { item -> AlbumReaction? in
             guard let kind = AlbumReaction.Kind(rawValue: item.kind) else { return nil }
             return AlbumReaction(id: CKRecord.ID(recordName: item.name, zoneID: album.zoneID), photo: item.photo,
-                                 kind: kind, text: item.text, creator: item.creator, createdAt: item.createdAt)
+                                 kind: kind, text: item.text, creator: item.creator, createdAt: item.createdAt,
+                                 author: item.author)
         }
+        // 反応に書いてある名前から「だれ = どの人」を覚えておく（写真を入れた人の名前にも使う）
+        var names = authorNames
+        for item in loaded.sorted(by: { $0.createdAt < $1.createdAt }) {
+            if let creator = item.creator, let author = item.author, !author.isEmpty { names[creator] = author }
+        }
+        authorNames = names
         reactions = Dictionary(grouping: loaded, by: \.photo).mapValues { $0.sorted { $0.createdAt < $1.createdAt } }
     }
 
@@ -445,7 +457,19 @@ final class AlbumStore: ObservableObject {
     func creatorName(of photo: AlbumPhoto) -> String {
         guard let creator = photo.creator else { return "だれか" }
         if isMine(photo) { return "自分" }
-        return members[creator] ?? "メンバー"
+        return authorNames[creator] ?? members[creator] ?? "メンバー"
+    }
+
+    /// 反応・コメントに出す名前（自分で決めた名前を書いていればそれ）
+    func name(of reaction: AlbumReaction) -> String {
+        if isMine(reaction.creator) { return "自分" }
+        if let author = reaction.author, !author.isEmpty { return author }
+        return name(of: reaction.creator)
+    }
+
+    /// コメントに出す自分の名前（アルバムのメンバーに見える）
+    @Published var nickname: String = UserDefaults.standard.string(forKey: "albumNickname") ?? "" {
+        didSet { UserDefaults.standard.set(nickname, forKey: "albumNickname") }
     }
 
     func isMine(_ photo: AlbumPhoto) -> Bool { isMine(photo.creator) }
@@ -459,7 +483,7 @@ final class AlbumStore: ObservableObject {
     func name(of creator: String?) -> String {
         guard let creator else { return "だれか" }
         if isMine(creator) { return "自分" }
-        return members[creator] ?? "メンバー"
+        return authorNames[creator] ?? members[creator] ?? "メンバー"
     }
 
     /// 消せる写真か（自分が入れたもの。自分のアルバムなら全部）
@@ -533,12 +557,21 @@ final class AlbumStore: ObservableObject {
         record["kind"] = kind.rawValue as NSString
         record["text"] = text as NSString
         record["createdAt"] = Date() as NSDate
+        let author = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !author.isEmpty { record["author"] = author as NSString }
         // 先に画面に出しておく（失敗したら戻す）
         let pending = AlbumReaction(id: recordID, photo: photo.id.recordName, kind: kind, text: text,
-                                    creator: CKCurrentUserDefaultName, createdAt: Date())
+                                    creator: CKCurrentUserDefaultName, createdAt: Date(), author: author)
         reactions[photo.id.recordName, default: []].append(pending)
         do {
-            _ = try await database(for: album).modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
+            do {
+                _ = try await database(for: album).modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
+            } catch let error as CKError where record["author"] != nil
+                        && [.serverRejectedRequest, .invalidArguments, .partialFailure].contains(error.code) {
+                // iCloud の設定（スキーマ）に名前の欄がまだ無いときは、名前なしで保存し直す
+                record["author"] = nil
+                _ = try await database(for: album).modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
+            }
             status = nil
         } catch {
             reactions[photo.id.recordName]?.removeAll { $0.id == recordID }
@@ -571,7 +604,8 @@ final class AlbumStore: ObservableObject {
         return AlbumReaction(id: record.recordID, photo: photo, kind: kind,
                              text: record["text"] as? String ?? "",
                              creator: record.creatorUserRecordID?.recordName,
-                             createdAt: record["createdAt"] as? Date ?? record.creationDate ?? .distantPast)
+                             createdAt: record["createdAt"] as? Date ?? record.creationDate ?? .distantPast,
+                             author: record["author"] as? String)
     }
 
     // MARK: - 落書き（上書きと、元に戻す）

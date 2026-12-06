@@ -1216,7 +1216,7 @@ private struct AlbumViewer: View {
         if !likes.isEmpty || !comments.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 if !likes.isEmpty {
-                    let names = likes.map { store.name(of: $0.creator) }
+                    let names = likes.map { store.name(of: $0) }
                     Text(names.prefix(3).joined(separator: "、")
                          + (names.count > 3 ? " ほか\(names.count - 3)人" : "") + " がいいね")
                         .font(.caption.weight(.semibold))
@@ -1227,7 +1227,7 @@ private struct AlbumViewer: View {
                         showingComments = true
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            (Text(store.name(of: last.creator) + "  ").font(.caption.weight(.bold))
+                            (Text(store.name(of: last) + "  ").font(.caption.weight(.bold))
                              + Text(last.text).font(.caption))
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
@@ -1548,6 +1548,16 @@ private struct CommentsSheet: View {
                         .padding(.horizontal, 16)
                         .padding(.top, 6)
                 }
+                // 自分の名前（コメントと一緒に保存して、メンバーの画面に出す）
+                HStack(spacing: 8) {
+                    Image(systemName: "person.crop.circle")
+                        .foregroundStyle(.secondary)
+                    TextField("あなたの名前（コメントに出ます）", text: $store.nickname)
+                        .font(.subheadline)
+                        .textInputAutocapitalization(.never)
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 10)
                 HStack(spacing: 10) {
                     TextField("コメントを書く", text: $draft, axis: .vertical)
                         .lineLimit(1...4)
@@ -1564,7 +1574,8 @@ private struct CommentsSheet: View {
                             .font(.title)
                             .foregroundStyle(Deck.orange)
                     }
-                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                              || store.nickname.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
                 .padding(12)
             }
@@ -1574,7 +1585,7 @@ private struct CommentsSheet: View {
     }
 
     private func row(_ comment: AlbumReaction) -> some View {
-        let name = store.name(of: comment.creator)
+        let name = store.name(of: comment)
         return HStack(alignment: .top, spacing: 10) {
             Text(String(name.prefix(1)))
                 .font(.caption.weight(.heavy))

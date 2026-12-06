@@ -26,6 +26,7 @@ DEFINE SCHEMA
         "___modTime"    TIMESTAMP,
         "___modifiedBy" REFERENCE,
         "___recordID"   REFERENCE,
+        author          STRING,
         createdAt       TIMESTAMP,
         kind            STRING,
         photo           STRING,
