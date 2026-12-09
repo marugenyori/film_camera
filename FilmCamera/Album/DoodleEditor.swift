@@ -1,7 +1,8 @@
 import PencilKit
 import SwiftUI
 
-/// 写真への落書き。2 つのモードを切り替えて使う：
+/// 写真への落書き。DS Lite・PSP のような見た目（つやのある白い本体・丸いキー・黒いふちの画面）。3 つのモードを切り替えて使う：
+/// - もじ：写真をタップした所に文字を置く（お絵かきチャット風の吹き出し・ドット文字・PSP のメニュー風の光る文字、6 色）
 /// - ペン：PencilKit のペン・マーカー・消しゴム・色えらび（下の道具パレット）で写真の上に描く
 /// - ステッカー：上の列から選んで貼る。指で動かす、2 本指で大きさと向きを変える、2 回タップで文字を書き換える
 ///   （ボックスロゴ風・HELLO my name is・CAUTION・日付・ふきだし・マスキングテープ・絵文字）
@@ -20,13 +21,18 @@ struct DoodleEditor: View {
     /// 文字を入れる（新しく貼るとき・書き換えるとき）
     @State private var textEntry: TextEntry?
     @State private var entryText = ""
+    /// 文字のモードで使う文字の種類と色
+    @State private var textKind: Sticker.Kind = .chat
+    @State private var textTint = 0
 
-    enum Mode { case pen, sticker }
+    enum Mode { case pen, sticker, text }
 
     private struct TextEntry {
         /// 新しく貼る種類（書き換えのときは nil）
         var newKind: Sticker.Kind?
         var editing: UUID?
+        /// 文字のモードで、タップした場所に置く
+        var at: CGPoint?
     }
 
     private static let emojis = ["❤️", "⭐️", "✨", "😂", "😍", "🥹", "😎", "🎉", "🔥", "👑", "💯", "🌸",
@@ -37,7 +43,8 @@ struct DoodleEditor: View {
             GeometryReader { geo in
                 let size = fittedSize(in: geo.size)
                 ZStack {
-                    Color.black.ignoresSafeArea()
+                    // DS Lite のような、つやのある白い本体
+                    DSStyle.body.ignoresSafeArea()
                         .onTapGesture { selected = nil }
                     ZStack {
                         Image(uiImage: image)
@@ -45,18 +52,25 @@ struct DoodleEditor: View {
                         CanvasRepresentable(canvas: canvas, drawing: mode == .pen)
                             .allowsHitTesting(mode == .pen)
                         stickerLayer(canvasWidth: size.width)
-                            .allowsHitTesting(mode == .sticker)
+                            .allowsHitTesting(mode != .pen)
                     }
                     .frame(width: size.width, height: size.height)
                     .clipped()
+                    // 画面のまわりの黒いふち（ゲーム機の液晶のように）
+                    .padding(6)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(DSStyle.bezel))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .stroke(.white.opacity(0.6), lineWidth: 1).blendMode(.overlay))
+                    .shadow(color: .black.opacity(0.25), radius: 6, y: 3)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .safeAreaInset(edge: .top) { topBar }
             .navigationTitle("落書き")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(.black, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarBackground(DSStyle.top, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.light, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("やめる") { dismiss() }
@@ -72,7 +86,7 @@ struct DoodleEditor: View {
             }
             .alert(textEntry?.newKind == nil ? "文字を書き換える" : "文字を入れる",
                    isPresented: Binding(get: { textEntry != nil }, set: { if !$0 { textEntry = nil } })) {
-                TextField("文字", text: $entryText)
+                TextField("文字", text: $entryText, axis: .vertical)
                 Button("OK") { commitText() }
                 Button("キャンセル", role: .cancel) { textEntry = nil }
             }
@@ -83,15 +97,12 @@ struct DoodleEditor: View {
 
     private var topBar: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 18) {
-                Picker("モード", selection: $mode) {
-                    Label("ペン", systemImage: "pencil.tip").tag(Mode.pen)
-                    Label("ステッカー", systemImage: "star.square.on.square").tag(Mode.sticker)
-                }
-                .pickerStyle(.segmented)
-                .frame(maxWidth: 240)
+            HStack(spacing: 10) {
+                modeKey("ペン", "pencil.tip", .pen)
+                modeKey("もじ", "character.cursor.ibeam", .text)
+                modeKey("スタンプ", "star.square.on.square", .sticker)
                 Spacer()
-                if let selected, mode == .sticker {
+                if let selected, mode != .pen {
                     Button {
                         stickers.removeAll { $0.id == selected }
                         self.selected = nil
@@ -108,16 +119,84 @@ struct DoodleEditor: View {
                 .accessibilityLabel("元に戻す")
             }
             .font(.headline)
-            .foregroundStyle(.white)
+            .foregroundStyle(DSStyle.ink)
             .padding(.horizontal, 16)
             if mode == .sticker {
                 stickerTray
+            } else if mode == .text {
+                textTray
             }
         }
-        .padding(.vertical, 6)
-        .background(Color.black)
+        .padding(.vertical, 8)
+        .background(DSStyle.top)
         .onChange(of: mode) { _, newMode in
             if newMode == .pen { selected = nil }
+        }
+    }
+
+    /// つやのある丸いキー（DS Lite のボタンのように）。選ばれているモードは青く光る
+    private func modeKey(_ title: String, _ icon: String, _ value: Mode) -> some View {
+        let on = mode == value
+        return Button {
+            mode = value
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: icon)
+                Text(title).font(.caption.weight(.heavy))
+            }
+            .foregroundStyle(on ? .white : DSStyle.ink)
+            .padding(.horizontal, 12)
+            .frame(height: 32)
+            .background(DSStyle.key(lit: on), in: Capsule())
+            .overlay(Capsule().stroke(.black.opacity(0.12), lineWidth: 0.5))
+            .shadow(color: .black.opacity(on ? 0.1 : 0.2), radius: 0, y: on ? 1 : 2)
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// 文字のモード：文字の種類（チャット・ドット・XMB）と色。写真をタップした所に文字を置く
+    private var textTray: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 8) {
+                ForEach(Sticker.Kind.freeTextKinds, id: \.self) { kind in
+                    Button {
+                        textKind = kind
+                    } label: {
+                        StickerView(sticker: Sticker(kind: kind, text: kind.sampleText, tint: kind == .xmb ? 1 : textTint), base: 70)
+                            .frame(width: 96, height: 46)
+                            .clipped()
+                            .background(RoundedRectangle(cornerRadius: 10).fill(kind == .xmb ? DSStyle.xmbBack : .white))
+                            .overlay(RoundedRectangle(cornerRadius: 10)
+                                .stroke(textKind == kind ? DSStyle.lit : .black.opacity(0.12), lineWidth: textKind == kind ? 2.5 : 0.5))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(kind.name)
+                }
+            }
+            HStack(spacing: 10) {
+                ForEach(Sticker.palette.indices, id: \.self) { index in
+                    Button {
+                        textTint = index
+                        // 選んでいる文字の色も変える
+                        if let id = selected, let i = stickers.firstIndex(where: { $0.id == id }),
+                           Sticker.Kind.freeTextKinds.contains(stickers[i].kind) {
+                            stickers[i].tint = index
+                        }
+                    } label: {
+                        Circle()
+                            .fill(Sticker.palette[index])
+                            .frame(width: 24, height: 24)
+                            .overlay(Circle().stroke(.black.opacity(0.25), lineWidth: 0.5))
+                            .overlay(Circle().stroke(DSStyle.lit, lineWidth: textTint == index ? 2.5 : 0).padding(-4))
+                    }
+                    .buttonStyle(.plain)
+                }
+                Spacer()
+                Text("写真をタップして文字を入れる")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(DSStyle.ink.opacity(0.6))
+            }
+            .padding(.horizontal, 20)
         }
     }
 
@@ -157,7 +236,14 @@ struct DoodleEditor: View {
         return ZStack {
             Color.clear
                 .contentShape(Rectangle())
-                .onTapGesture { selected = nil }
+                .onTapGesture(coordinateSpace: .local) { point in
+                    if mode == .text, selected == nil {
+                        entryText = ""
+                        textEntry = TextEntry(newKind: textKind, at: point)
+                    } else {
+                        selected = nil
+                    }
+                }
             ForEach(stickers) { sticker in
                 let isSelected = sticker.id == selected
                 StickerView(sticker: sticker, base: base)
@@ -214,16 +300,20 @@ struct DoodleEditor: View {
 
     // MARK: 操作
 
-    private func add(_ sticker: Sticker) {
+    private func add(_ sticker: Sticker, at point: CGPoint? = nil) {
         var sticker = sticker
         let bounds = canvas.bounds
-        // 少しずつずらして、写真のまんなかあたりに置く
-        let offset = CGFloat(stickers.count % 5) * 18 - 36
-        sticker.center = CGPoint(x: bounds.midX + offset, y: bounds.midY + offset)
+        if let point {
+            sticker.center = point
+        } else {
+            // 少しずつずらして、写真のまんなかあたりに置く
+            let offset = CGFloat(stickers.count % 5) * 18 - 36
+            sticker.center = CGPoint(x: bounds.midX + offset, y: bounds.midY + offset)
+        }
         sticker.angle = sticker.kind.defaultAngle
         stickers.append(sticker)
         selected = sticker.id
-        mode = .sticker
+        if !Sticker.Kind.freeTextKinds.contains(sticker.kind) { mode = .sticker }
     }
 
     private func edit(_ sticker: Sticker) {
@@ -239,14 +329,16 @@ struct DoodleEditor: View {
         textEntry = nil
         guard !text.isEmpty else { return }
         if let kind = entry.newKind {
-            add(Sticker(kind: kind, text: text))
+            var sticker = Sticker(kind: kind, text: text)
+            if Sticker.Kind.freeTextKinds.contains(kind) { sticker.tint = textTint }
+            add(sticker, at: entry.at)
         } else if let id = entry.editing, let index = stickers.firstIndex(where: { $0.id == id }) {
             stickers[index].text = text
         }
     }
 
     private func undo() {
-        if mode == .sticker, !stickers.isEmpty {
+        if mode != .pen, !stickers.isEmpty {
             let last = stickers.removeLast()
             if selected == last.id { selected = nil }
         } else {
@@ -309,8 +401,16 @@ struct Sticker: Identifiable {
         case bubble
         /// マスキングテープに手書き
         case tape
+        /// 携帯ゲーム機のお絵かきチャットのような、罫線の入った白い吹き出し（名前のタブつき、ドットの文字）
+        case chat
+        /// ドットの文字（白いふちどり）
+        case pixel
+        /// PSP のメニューのような、細くて光る文字
+        case xmb
 
         static let textKinds: [Kind] = [.boxLogo, .nameTag, .caution, .dateStamp, .bubble, .tape]
+        /// 文字のモードで選べる種類
+        static let freeTextKinds: [Kind] = [.chat, .pixel, .xmb]
 
         var name: String {
             switch self {
@@ -321,6 +421,9 @@ struct Sticker: Identifiable {
             case .dateStamp: return "日付"
             case .bubble: return "ふきだし"
             case .tape: return "マスキングテープ"
+            case .chat: return "チャット"
+            case .pixel: return "ドット文字"
+            case .xmb: return "XMB 風の文字"
             }
         }
 
@@ -334,6 +437,7 @@ struct Sticker: Identifiable {
             case .dateStamp: return Self.today
             case .bubble: return "やっほー！"
             case .tape: return "memories"
+            case .chat, .pixel, .xmb: return ""
             }
         }
 
@@ -343,6 +447,9 @@ struct Sticker: Identifiable {
             case .nameTag: return "Me"
             case .bubble: return "Hi!"
             case .tape: return "memo"
+            case .chat: return "やっほー"
+            case .pixel: return "PLAY!"
+            case .xmb: return "Photo"
             default: return defaultText
             }
         }
@@ -370,6 +477,20 @@ struct Sticker: Identifiable {
     var center: CGPoint = .zero
     var scale: CGFloat = 1
     var angle: Angle = .zero
+    /// 文字の色（`palette` の番号）
+    var tint = 0
+
+    init(kind: Kind, text: String, tint: Int = 0) {
+        self.kind = kind
+        self.text = text
+        self.tint = tint
+    }
+
+    /// 文字の色：黒・白・赤・青・緑・ピンク（お絵かきチャットのような、はっきりした色）
+    static let palette: [Color] = [
+        Color(red: 0.1, green: 0.1, blue: 0.12), .white, Color(red: 0.92, green: 0.16, blue: 0.2),
+        Color(red: 0.15, green: 0.4, blue: 0.95), Color(red: 0.1, green: 0.7, blue: 0.3), Color(red: 1, green: 0.45, blue: 0.72),
+    ]
 }
 
 /// ステッカー 1 枚の見た目。base は大きさのもと（写真の幅の 4 割ほど）
@@ -458,6 +579,25 @@ struct StickerView: View {
                 .overlay(BubbleShape(tail: base * 0.08).stroke(.black, lineWidth: max(base * 0.012, 1)))
                 .padding(.bottom, base * 0.08)
 
+        case .chat:
+            ChatBubbleText(text: sticker.text, color: Sticker.palette[min(sticker.tint, Sticker.palette.count - 1)],
+                           base: base)
+
+        case .pixel:
+            PixelText(text: sticker.text, color: UIColor(Sticker.palette[min(sticker.tint, Sticker.palette.count - 1)]),
+                      dot: max(base * 0.022, 1.5))
+
+        case .xmb:
+            Text(sticker.text)
+                .font(.system(size: base * 0.14, weight: .light))
+                .tracking(base * 0.004)
+                .foregroundStyle(Sticker.palette[min(sticker.tint, Sticker.palette.count - 1)])
+                .multilineTextAlignment(.center)
+                .fixedSize()
+                // ふわっと光る
+                .shadow(color: .white.opacity(0.9), radius: base * 0.02)
+                .shadow(color: .white.opacity(0.5), radius: base * 0.06)
+
         case .tape:
             Text(sticker.text)
                 .font(.custom("Noteworthy-Bold", size: base * 0.11))
@@ -468,6 +608,116 @@ struct StickerView: View {
                 .padding(.vertical, base * 0.035)
                 .background(Color(red: 0.96, green: 0.86, blue: 0.62).opacity(0.85))
         }
+    }
+}
+
+/// DS Lite・PSP のような見た目の色
+enum DSStyle {
+    /// つやのある白い本体（上が明るく、下が少し灰色）
+    static let body = LinearGradient(colors: [Color(white: 0.97), Color(white: 0.88)], startPoint: .top, endPoint: .bottom)
+    static let top = Color(white: 0.95)
+    static let bezel = Color(white: 0.12)
+    static let ink = Color(white: 0.22)
+    /// 選ばれているキーの、DS のような明るい青
+    static let lit = Color(red: 0.12, green: 0.55, blue: 0.95)
+    /// PSP のメニューの背景のような、深い青
+    static let xmbBack = LinearGradient(colors: [Color(red: 0.1, green: 0.2, blue: 0.45), Color(red: 0.25, green: 0.45, blue: 0.75)],
+                                        startPoint: .bottomLeading, endPoint: .topTrailing)
+
+    /// つやのあるキー（上半分に光の帯）
+    static func key(lit on: Bool) -> LinearGradient {
+        on ? LinearGradient(colors: [Color(red: 0.4, green: 0.75, blue: 1), lit], startPoint: .top, endPoint: .bottom)
+           : LinearGradient(colors: [.white, Color(white: 0.86)], startPoint: .top, endPoint: .bottom)
+    }
+}
+
+/// ドットの文字：小さく文字を描いてから、ぼかさずに拡大する（にじみのない、ゲーム機の画面のような文字）。
+/// まわりを 1 ドット白でふちどって、どんな写真の上でも読めるようにする
+struct PixelText: View {
+    let text: String
+    let color: UIColor
+    /// 1 ドットの大きさ
+    let dot: CGFloat
+
+    var body: some View {
+        let bitmap = Self.bitmap(text, color: color)
+        Image(uiImage: bitmap)
+            .interpolation(.none)
+            .resizable()
+            .frame(width: bitmap.size.width * dot, height: bitmap.size.height * dot)
+    }
+
+    static func bitmap(_ text: String, color: UIColor, outline: Bool = true) -> UIImage {
+        let font = UIFont(name: "HiraginoSans-W6", size: 12) ?? .boldSystemFont(ofSize: 12)
+        let string = text.isEmpty ? " " : text
+        let main = NSAttributedString(string: string, attributes: [.font: font, .foregroundColor: color])
+        let edgeColor: UIColor = isLight(color) ? .black : .white
+        let edge = NSAttributedString(string: string, attributes: [.font: font, .foregroundColor: edgeColor])
+        let box = main.boundingRect(with: CGSize(width: 400, height: 400), options: [.usesLineFragmentOrigin], context: nil)
+        let pad: CGFloat = outline ? 1 : 0
+        let size = CGSize(width: ceil(box.width) + pad * 2, height: ceil(box.height) + pad * 2)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            // ぼかさない（1 ドットずつの、くっきりした文字にする）
+            context.cgContext.setShouldAntialias(false)
+            context.cgContext.setAllowsAntialiasing(false)
+            context.cgContext.setShouldSmoothFonts(false)
+            if outline {
+                for (dx, dy) in [(-1.0, 0.0), (1, 0), (0, -1), (0, 1)] {
+                    edge.draw(with: CGRect(x: pad + dx, y: pad + dy, width: box.width, height: box.height),
+                              options: [.usesLineFragmentOrigin], context: nil)
+                }
+            }
+            main.draw(with: CGRect(x: pad, y: pad, width: box.width, height: box.height),
+                      options: [.usesLineFragmentOrigin], context: nil)
+        }
+    }
+
+    private static func isLight(_ color: UIColor) -> Bool {
+        var white: CGFloat = 0
+        color.getWhite(&white, alpha: nil)
+        return white > 0.7
+    }
+}
+
+/// お絵かきチャットのような吹き出し：白い紙に水色の罫線、左上に名前のタブ、ドットの文字
+private struct ChatBubbleText: View {
+    let text: String
+    let color: Color
+    let base: CGFloat
+
+    var body: some View {
+        let dot = max(base * 0.02, 1.5)
+        let name = AlbumStore.shared.nickname.isEmpty ? "ME" : AlbumStore.shared.nickname
+        VStack(alignment: .leading, spacing: 0) {
+            PixelText(text: name, color: UIColor(red: 0.55, green: 0.3, blue: 0.75, alpha: 1), dot: dot * 0.8)
+                .padding(.horizontal, base * 0.03)
+                .padding(.vertical, base * 0.012)
+                .background(Color(red: 0.93, green: 0.88, blue: 1))
+                .overlay(Rectangle().stroke(Color(red: 0.55, green: 0.3, blue: 0.75), lineWidth: max(dot * 0.6, 1)))
+            PixelText(text: text, color: UIColor(color == .white ? Color(white: 0.1) : color), dot: dot)
+                .padding(.horizontal, base * 0.05)
+                .padding(.vertical, base * 0.04)
+                .frame(minWidth: base * 0.6, alignment: .leading)
+                .background(
+                    // 水色の罫線
+                    Canvas { context, size in
+                        context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.white))
+                        let step = max(dot * 14, 6)
+                        var y = step
+                        while y < size.height {
+                            context.fill(Path(CGRect(x: 0, y: y, width: size.width, height: max(dot * 0.5, 0.75))),
+                                         with: .color(Color(red: 0.6, green: 0.8, blue: 0.95)))
+                            y += step
+                        }
+                    }
+                )
+                .overlay(Rectangle().stroke(Color(red: 0.55, green: 0.3, blue: 0.75), lineWidth: max(dot * 0.6, 1)))
+        }
+        .fixedSize()
+        .shadow(color: .black.opacity(0.25), radius: base * 0.01, y: base * 0.008)
     }
 }
 
