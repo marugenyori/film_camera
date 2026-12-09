@@ -130,6 +130,8 @@
 
 ## 見た目：平成の携帯ゲーム機（持ち主の希望）
 
+- 平成の Y2K デザインの美学の調べ物と、このアプリでの使い方の案は `docs/DESIGN_Y2K.md`。見た目を変えるときは先に読む
+
 - はじめ「平成初期ゲームに寄せて」と言われ、全部の文字をドットのフォントにし、RPG のウィンドウ風の窓と赤紫のテーマ色にしたが、「チープ」「デザインの美学がない」と言われた。**ドットの文字は「画面」の中だけ**にして、ほかはふつうの書体に戻した
 - 共通の部品は `FilmCamera/Views/RetroStyle.swift`（`Retro`）。本体はパールホワイト（`Retro.pearl`、アルバムの `Deck`・カメラの `Panel`）、差し色はオレンジ 1 色（AccentColor）
 - 「画面」（アルバムの情報の窓・下のボタンの帯、カメラの状態の小窓）はバックライトの液晶（`.lcdScreen()`：黒っぽい緑 `Retro.lcd`、ドットのすき間 `LCDDots`、うちがわの影、ガラスの反射）。中の数字はドットの文字（`Font.retro(size:)`、DotGothic16、SIL OFL。`FilmCamera/Fonts/` とライセンス文 `DotGothic16-OFL.txt`、Info.plist の `UIAppFonts`）でミントに光る（`.lcdGlow()`）
