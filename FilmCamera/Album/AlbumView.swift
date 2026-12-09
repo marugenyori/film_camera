@@ -188,8 +188,8 @@ struct AlbumView: View {
                     }
                     .foregroundStyle(Deck.print)
                     .frame(width: 92, height: 124)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Deck.print.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Deck.key)
+                        .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
                 }
                 .buttonStyle(.plain)
             }
@@ -231,10 +231,8 @@ struct AlbumView: View {
             }
             .padding(6)
             .frame(width: 92, height: 124, alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Deck.key)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Deck.key)
                 .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: isSelected ? 0 : 2))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(Deck.orange, lineWidth: isSelected ? 2.5 : 0))
             .offset(y: isSelected ? 2 : 0)
         }
         .buttonStyle(.plain)
@@ -257,10 +255,10 @@ struct AlbumView: View {
                             ForEach(store.members.values.sorted(), id: \.self) { name in
                                 HStack(spacing: 4) {
                                     Text(String(name.prefix(1)))
-                                        .font(.caption2.weight(.heavy))
+                                        .font(.caption2.weight(.bold))
                                         .foregroundStyle(Deck.display)
                                         .frame(width: 16, height: 16)
-                                        .background(Circle().fill(Deck.orange))
+                                        .background(Circle().fill(.white.opacity(0.85)))
                                     Text(name)
                                         .font(.caption2.weight(.semibold))
                                         .foregroundStyle(.white.opacity(0.9))
@@ -312,7 +310,7 @@ struct AlbumView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("TODAY")
                         .font(.caption2.weight(.bold).monospaced())
-                        .foregroundStyle(Deck.orange)
+                        .foregroundStyle(.white.opacity(0.5))
                     Color.white.opacity(0.1)
                         .aspectRatio(1, contentMode: .fit)
                         .overlay {
@@ -320,8 +318,7 @@ struct AlbumView: View {
                                 Image(uiImage: image).resizable().scaledToFill()
                             }
                         }
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Deck.orange, lineWidth: 2))
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -493,7 +490,7 @@ struct AlbumView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(section.id.formatted(.dateTime.year().month().day().weekday(.abbreviated)))
-                            .font(.subheadline.weight(.heavy))
+                            .font(.subheadline.weight(.bold))
                             .foregroundStyle(Deck.ink)
                         Text("\(section.photos.count)枚")
                             .font(.caption.monospacedDigit())
@@ -597,12 +594,11 @@ struct AlbumView: View {
         .frame(width: 46, height: 46)
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(.white, lineWidth: 2.5))
-        .shadow(color: .black.opacity(0.35), radius: 3, y: 2)
+        .shadow(color: .black.opacity(0.25), radius: 0, x: 0, y: 2)
     }
 
     private func thumbnail(_ photo: AlbumPhoto, action: @escaping () -> Void) -> some View {
         let isPicked = picked.contains(photo.id)
-        let mine = store.isMine(photo)
         return Button(action: action) {
             Color.black.opacity(0.08)
                 .aspectRatio(1, contentMode: .fit)
@@ -616,10 +612,10 @@ struct AlbumView: View {
                     // 共有しているアルバムでは、入れた人の頭文字を小さく出す
                     if !store.members.isEmpty && personFilter == nil {
                         Text(String(store.creatorName(of: photo).prefix(1)))
-                            .font(.caption2.weight(.heavy))
+                            .font(.caption2.weight(.bold))
                             .foregroundStyle(.white)
                             .frame(width: 18, height: 18)
-                            .background(Circle().fill(mine ? Deck.orange : Deck.display.opacity(0.7)))
+                            .background(Circle().fill(Deck.display.opacity(0.7)))
                             .padding(4)
                     }
                 }
@@ -649,7 +645,7 @@ struct AlbumView: View {
                         Image(systemName: isPicked ? "checkmark.circle.fill" : "circle")
                             .font(.title3)
                             .foregroundStyle(isPicked ? Deck.orange : Color.white)
-                            .shadow(radius: 2)
+                            .background(Circle().fill(.black.opacity(0.25)))
                             .padding(5)
                     }
                 }
@@ -725,7 +721,7 @@ struct AlbumView: View {
                     .shadow(color: .black.opacity(0.25), radius: 0, x: 0, y: 3)
                 Image(systemName: "gamecontroller.fill")
                     .font(.title3.weight(.semibold))
-                    .foregroundStyle(Deck.orange)
+                    .foregroundStyle(Deck.ink)
             }
             .frame(width: 54, height: 54)
         }
@@ -797,10 +793,10 @@ struct AlbumView: View {
                 }
             }
         }
-        .foregroundStyle(Deck.orange)
+        .foregroundStyle(.white)
         .padding(.horizontal, 18)
         .padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Deck.display))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Deck.display))
         .padding(.horizontal, 16)
     }
 
@@ -1093,8 +1089,7 @@ private struct AlbumViewer: View {
         }
         .foregroundStyle(.white)
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.ultraThinMaterial)
-            .environment(\.colorScheme, .dark))
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Deck.display.opacity(0.92)))
         .padding(.horizontal, 10)
         .padding(.bottom, 6)
     }
@@ -1108,10 +1103,10 @@ private struct AlbumViewer: View {
         let commentCount = store.comments(of: photo).count
         return HStack(spacing: 10) {
             Text(String(name.prefix(1)))
-                .font(.subheadline.weight(.heavy))
-                .foregroundStyle(.black)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(Deck.display)
                 .frame(width: 34, height: 34)
-                .background(Circle().fill(Deck.orange))
+                .background(Circle().fill(.white.opacity(0.85)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(name).font(.subheadline.weight(.bold))
                 Text(detail).font(.caption).foregroundStyle(.white.opacity(0.65))
@@ -1128,7 +1123,7 @@ private struct AlbumViewer: View {
                 HStack(spacing: 4) {
                     Image(systemName: liked ? "heart.fill" : "heart")
                         .font(.title2)
-                        .foregroundStyle(liked ? Color.pink : Color.white)
+                        .foregroundStyle(liked ? Deck.orange : Color.white)
                         .symbolEffect(.bounce, value: liked)
                     if likeCount > 0 {
                         Text("\(likeCount)").font(.subheadline.weight(.bold).monospacedDigit())
@@ -1495,8 +1490,7 @@ private struct HeartPop: View {
     var body: some View {
         Image(systemName: "heart.fill")
             .font(.system(size: 110))
-            .foregroundStyle(.pink)
-            .shadow(color: .black.opacity(0.3), radius: 10)
+            .foregroundStyle(Deck.orange)
             .scaleEffect(scale)
             .opacity(opacity)
             .allowsHitTesting(false)
@@ -1588,10 +1582,10 @@ private struct CommentsSheet: View {
         let name = store.name(of: comment)
         return HStack(alignment: .top, spacing: 10) {
             Text(String(name.prefix(1)))
-                .font(.caption.weight(.heavy))
-                .foregroundStyle(.black)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(Deck.ink)
                 .frame(width: 28, height: 28)
-                .background(Circle().fill(store.isMine(comment.creator) ? Deck.orange : Color(.systemGray4)))
+                .background(Circle().fill(Color(.systemGray5)))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(name).font(.subheadline.weight(.bold))
