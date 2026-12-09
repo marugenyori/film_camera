@@ -42,26 +42,35 @@ final class AlbumNotifier: NSObject, UNUserNotificationCenterDelegate {
 
     private func register() async {
         await MainActor.run { UIApplication.shared.registerForRemoteNotifications() }
-        // 前の、音の出ないプッシュだけの見張りは消す（届かないことが多かった）
-        for (db, id) in [(container.privateCloudDatabase, "album-private"), (container.sharedCloudDatabase, "album-shared")]
+        // 前の見張りは消す。
+        // ・album-private / album-shared：音の出ないプッシュだけ（届かないことが多かった）
+        // ・album-*-alert：データベースの変更なら何でも知らせていたので、シール帳を開く・シールを足すだけでも
+        //   （シール帳は自分の iCloud と、共有アルバムの BookSticker に書く）通知が来てしまった
+        for (db, id) in [(container.privateCloudDatabase, "album-private"), (container.sharedCloudDatabase, "album-shared"),
+                         (container.privateCloudDatabase, "album-private-alert"),
+                         (container.sharedCloudDatabase, "album-shared-alert")]
         where defaults.bool(forKey: "subscribed-" + id) {
             if (try? await db.deleteSubscription(withID: id)) != nil {
                 defaults.set(false, forKey: "subscribed-" + id)
             }
         }
-        // 見張りの登録（一度だけ）：目に見える通知で届け、表示の前に拡張が文を書き換える
-        for (db, id) in [(container.privateCloudDatabase, "album-private-alert"),
-                         (container.sharedCloudDatabase, "album-shared-alert")]
-        where !defaults.bool(forKey: "subscribed-" + id) {
-            let subscription = CKDatabaseSubscription(subscriptionID: id)
-            let info = CKSubscription.NotificationInfo()
-            info.title = "共有アルバム"
-            info.alertBody = "新しいコメントや写真があります"
-            info.soundName = "default"
-            info.shouldSendMutableContent = true
-            subscription.notificationInfo = info
-            if (try? await db.save(subscription)) != nil {
-                defaults.set(true, forKey: "subscribed-" + id)
+        // 見張りの登録（一度だけ）：写真（AlbumPhoto）と反応（AlbumReaction）が変わったときだけ、目に見える通知で届け、
+        // 表示の前に拡張が文を書き換える。シール帳・ゲームなどほかの型の変更では、プッシュ自体が来ない
+        for (db, scope) in [(container.privateCloudDatabase, "private"), (container.sharedCloudDatabase, "shared")] {
+            for (type, name) in [(AlbumActivity.photoType, "photo"), (AlbumActivity.reactionType, "reaction")] {
+                let id = "album-\(scope)-\(name)"
+                guard !defaults.bool(forKey: "subscribed-" + id) else { continue }
+                let subscription = CKDatabaseSubscription(subscriptionID: id)
+                subscription.recordType = type
+                let info = CKSubscription.NotificationInfo()
+                info.title = "共有アルバム"
+                info.alertBody = "新しいコメントや写真があります"
+                info.soundName = "default"
+                info.shouldSendMutableContent = true
+                subscription.notificationInfo = info
+                if (try? await db.save(subscription)) != nil {
+                    defaults.set(true, forKey: "subscribed-" + id)
+                }
             }
         }
         // 今の位置を覚える（通知はしない）
