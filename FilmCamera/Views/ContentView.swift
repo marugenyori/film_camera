@@ -146,7 +146,7 @@ struct ContentView: View {
             }
             Spacer(minLength: 6)
             statusReadout
-                .font(.caption.weight(.semibold).monospaced())
+                .font(.retro(.caption))
                 .lineLimit(1)
                 .padding(.horizontal, 10)
                 .frame(height: 30)
@@ -172,7 +172,7 @@ struct ContentView: View {
             .overlay {
                 if let diagnostic = camera.diagnostic {
                     Text(diagnostic)
-                        .font(.caption.monospaced())
+                        .font(.retro(.caption))
                         .foregroundStyle(Panel.ink)
                         .padding(12)
                         .background(Panel.key, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -183,7 +183,7 @@ struct ContentView: View {
             .overlay(alignment: .top) {
                 if let message = camera.message {
                     Text(message)
-                        .font(.caption.weight(.medium))
+                        .font(.retro(.caption))
                         .foregroundStyle(Panel.ink)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
@@ -211,7 +211,7 @@ struct ContentView: View {
         switch camera.status {
         case .denied:
             VStack(spacing: 12) {
-                Image(systemName: "camera.fill").font(.largeTitle)
+                Image(systemName: "camera.fill").font(.retro(.largeTitle))
                 Text("カメラの使用が許可されていません")
                 Button("設定を開く") {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -223,7 +223,7 @@ struct ContentView: View {
             .foregroundStyle(.white)
         case .unavailable:
             VStack(spacing: 8) {
-                Image(systemName: "camera.metering.unknown").font(.largeTitle)
+                Image(systemName: "camera.metering.unknown").font(.retro(.largeTitle))
                 Text("カメラが見つかりません")
             }
             .foregroundStyle(.white.opacity(0.8))
@@ -350,7 +350,7 @@ struct ContentView: View {
                     camera.exposureCount = count
                 } label: {
                     Text("\(count)枚")
-                        .font(.caption2.weight(.bold).monospaced())
+                        .font(.retro(.caption2))
                         .foregroundStyle(selected ? Color.white : Panel.ink)
                         .frame(width: 46, height: 28)
                         .background(Capsule().fill(selected ? AnyShapeStyle(TintShapeStyle()) : AnyShapeStyle(Color.clear)))
@@ -366,7 +366,7 @@ struct ContentView: View {
                 }
             } label: {
                 Label(Self.burstLabel(camera.burstInterval), systemImage: "timer")
-                    .font(.caption2.weight(.bold))
+                    .font(.retro(.caption2))
                     .foregroundStyle(Panel.ink)
                     .padding(.horizontal, 8)
                     .frame(height: 28)
@@ -398,12 +398,13 @@ struct ContentView: View {
 
 /// 操作パネルの色（筐体はアルミのような明るい灰色。オレンジはテーマ色 `.tint`）
 private enum Panel {
-    static let body = Color(hex: 0xDDDCD7)
-    static let key = Color(hex: 0xF5F4F0)
-    static let ink = Color(hex: 0x1C1C1C)
+    // 平成初期の携帯ゲーム機のような、うす紫がかった灰色の本体
+    static let body = Color(hex: 0xCACAD2)
+    static let key = Color(hex: 0xEDEDF2)
+    static let ink = Color(hex: 0x1A1A28)
     /// 筐体に印刷された小さな文字
-    static let print = Color(hex: 0x76756F)
-    static let display = Color(hex: 0x121212)
+    static let print = Color(hex: 0x6A6A80)
+    static let display = Retro.window
 }
 
 /// 四角いキー。押すと沈み、選ばれているとオレンジに光る
@@ -455,7 +456,7 @@ private struct ModeSlider: View {
                             } label: {
                                 VStack(spacing: 4) {
                                     Text(mode.title)
-                                        .font(.subheadline.weight(selected ? .bold : .medium))
+                                        .font(.retro(.subheadline))
                                         .foregroundStyle(selected ? Panel.ink : Panel.print.opacity(0.7))
                                         .lineLimit(1)
                                         .minimumScaleFactor(0.7)
@@ -502,7 +503,7 @@ private struct FunctionKey: View {
         Button(action: action) {
                 ZStack(alignment: .topTrailing) {
                     Image(systemName: systemImage)
-                        .font(.body.weight(.semibold))
+                        .font(.retro(.body))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     if let isOn {
                         Circle()
@@ -543,7 +544,7 @@ private struct KindSwitch: View {
             onChange(value)
         } label: {
             Image(systemName: systemImage)
-                .font(.footnote.weight(.semibold))
+                .font(.retro(.footnote))
                 .foregroundStyle(selected ? Color.white : Color.white.opacity(0.45))
                 .frame(width: 46, height: 38)
                 .background {
@@ -615,7 +616,7 @@ private extension View {
     /// ズームのレバーなどに使う、小さな等幅の文字
     func hudText() -> some View {
         self
-            .font(.caption2.weight(.semibold).monospaced())
+            .font(.retro(.caption2))
             .tracking(1.2)
             .lineLimit(1)
     }
@@ -623,7 +624,7 @@ private extension View {
     /// プレビューの上に置く、白いキーのような札
     func panelChip() -> some View {
         self
-            .font(.caption2.weight(.bold))
+            .font(.retro(.caption2))
             .lineLimit(1)
             .foregroundStyle(Panel.ink)
             .padding(.horizontal, 12)
@@ -730,7 +731,7 @@ private struct ZoomRuler: View {
                             onPreset(preset)
                         } label: {
                             Text(Self.label(preset))
-                                .font(.caption2.weight(.semibold).monospacedDigit())
+                                .font(.retro(.caption2).monospacedDigit())
                                 .foregroundStyle(.white.opacity(0.7))
                                 .frame(width: 30, height: 20)
                                 .contentShape(Rectangle())
@@ -739,7 +740,7 @@ private struct ZoomRuler: View {
                         .position(x: mid + (log2(preset) - current) * pointsPerStop, y: 42)
                     }
                     Text(Self.label(zoom) + "×")
-                        .font(.caption2.weight(.bold).monospacedDigit())
+                        .font(.retro(.caption2).monospacedDigit())
                         .foregroundStyle(.tint)
                         .position(x: mid, y: 7)
                     Rectangle()
@@ -799,7 +800,7 @@ private struct ZoomQuickButtons: View {
                     onPreset(preset)
                 } label: {
                     Text(selected ? ZoomRuler.label(zoom) + "×" : ZoomRuler.label(preset))
-                        .font(.caption.weight(.bold).monospacedDigit())
+                        .font(.retro(.caption).monospacedDigit())
                         .foregroundStyle(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.white.opacity(0.85)))
                         .frame(width: selected ? 44 : 36, height: selected ? 44 : 36)
                         .background(Circle().fill(Color.black.opacity(0.5)))
@@ -906,7 +907,7 @@ private struct ContactSettingsView: View {
                                     LayoutIcon(layout: layout, selected: camera.contactLayout == layout)
                                         .frame(width: 40, height: 40)
                                     Text(layout.title)
-                                        .font(.caption2.weight(.semibold).monospacedDigit())
+                                        .font(.retro(.caption2).monospacedDigit())
                                         .foregroundStyle(camera.contactLayout == layout
                                                          ? AnyShapeStyle(TintShapeStyle()) : AnyShapeStyle(Color.secondary))
                                 }

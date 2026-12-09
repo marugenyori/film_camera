@@ -19,6 +19,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         AlbumNotifier.shared.start()
+        // 画面の上の題名も、ドットの文字に（平成初期のゲームのような見た目）
+        if let font = UIFont(name: Retro.fontName, size: 17), let large = UIFont(name: Retro.fontName, size: 32) {
+            UINavigationBar.appearance().titleTextAttributes = [.font: font]
+            UINavigationBar.appearance().largeTitleTextAttributes = [.font: large]
+            UIBarButtonItem.appearance().setTitleTextAttributes([.font: font], for: .normal)
+            UISegmentedControl.appearance().setTitleTextAttributes([.font: font.withSize(13)], for: .normal)
+        }
         return true
     }
 

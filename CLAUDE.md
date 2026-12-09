@@ -128,6 +128,13 @@
   - 見え方：`LookRenderer.cinema`。1 超えの明るい部分から赤橙のハレーション（狭い＋広いぼかしを足す）→ 0〜8 を 1/2.4 乗で詰めて `CinemaLUT`（64³ の 3D LUT、Swift で計算）で階調と色（ACES 近似の S 字、色ごと 65％＋明るさだけ 35％、明るい部分の色を薄く、影は青緑・明るい部分は暖かく、黒を少し浮かせる）→ 中間の明るさで目立つ粒子（soft light）と弱い周辺減光
   - プレビュー・分割・前後同時は処理済みの映像なので `fromRaw = false`。白飛びした明るさを `x / (1 − 0.75x)` で推定で広げてから同じ LUT にかける
 
+## 平成初期ゲームの見た目（持ち主の希望）
+
+- 「起動画面とか全体的な UI を平成初期ゲームに寄せて」と言われた。共通の部品は `FilmCamera/Views/RetroStyle.swift`（`Retro`）
+- 文字：ドットのフォント **DotGothic16**（SIL Open Font License。`FilmCamera/Fonts/DotGothic16-Regular.ttf`、Info.plist の `UIAppFonts`、ライセンス文は `FilmCamera/Fonts/DotGothic16-OFL.txt` と `docs/DotGothic16-OFL.txt`。アプリに入れて配ってよいが、ライセンス文を一緒に入れておく）。`Font.retro(.headline)` などで使う。アルバム・カメラ・ゲーム一覧の `.font(.caption)` などは置きかえ済み。画面の上の題名・ボタン・切り替えも `AppDelegate` の appearance でドット文字
+- 色：アルバム（`Deck`）とカメラ（`Panel`）の本体はうす紫がかった灰色、黒い表示窓は RPG のメッセージウィンドウ（`Retro.window`、大きな窓は `.retroWindow()` で白い二重のふち）。テーマ色（AccentColor）は携帯ゲーム機の A・B ボタンのような赤紫
+- 起動画面（`SplashView`）：ゲームボーイの液晶のような黄緑（`Retro.lcd0〜3`、LaunchBackground も同じ色）に、ドットのロゴが上からカクカク下りてきて止まると「ピコーン」（`BootChime`：その場で作った WAV をシステムサウンドで鳴らすので、マナーモードでは鳴らない）。任天堂などのロゴ・名前はまねない
+
 ## ビルドと配信
 
 - ビルドは Intel の Mac（`runs-on: macos-26-intel`）で、入っている Xcode 26 のいちばん新しいものを選んで使う（2026年10月、Apple シリコンの Mac（macos-26・macos-15）が混んで割り当てられず「The job was not acquired by Runner」で何度も打ち切られたため変えた。空いたら macos-26 に戻してよい）

@@ -18,7 +18,7 @@ struct GameHubView: View {
             ScrollView {
             VStack(spacing: 14) {
                 Text("ひみつのゲーム")
-                    .font(.title2.weight(.heavy))
+                    .font(.retro(.title2))
                     .padding(.top, 40)
                 gameButton(title: "ぷにぷにシューター", subtitle: "ぷにぷにの玉を撃って、同じ色をくっつけて大きくしよう",
                            systemImage: "circle.hexagongrid.fill", colors: [.pink, .orange]) { playing = .puni }
@@ -65,14 +65,14 @@ struct GameHubView: View {
         Button(action: action) {
             HStack(spacing: 16) {
                 Image(systemName: systemImage)
-                    .font(.title)
+                    .font(.retro(.title))
                     .foregroundStyle(.white)
                     .frame(width: 60, height: 60)
                     .background(LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing),
                                 in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.headline)
-                    Text(subtitle).font(.footnote).foregroundStyle(.secondary)
+                    Text(title).font(.retro(.headline))
+                    Text(subtitle).font(.retro(.footnote)).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right").foregroundStyle(.secondary)
