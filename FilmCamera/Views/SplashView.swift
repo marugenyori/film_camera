@@ -3,8 +3,8 @@ import SwiftUI
 import UIKit
 
 /// 起動したときの画面（平成初期の携帯ゲーム機の電源を入れたときのように）。
-/// 黄緑の液晶に、ドットのロゴが上からカクカク下りてきて、まんなかで止まると「ピコーン」と鳴る。
-/// iOS の起動画面（Info.plist の UILaunchScreen）も同じ黄緑（LaunchBackground）なので、つなぎ目が見えない。
+/// バックライトの液晶（アプリの中の「画面」と同じ色）に、光るドットのロゴが上からカクカク下りてきて、止まると「ピコーン」と鳴る。
+/// iOS の起動画面（Info.plist の UILaunchScreen）も同じ色（LaunchBackground）なので、つなぎ目が見えない。
 /// 音はマナーモードでは鳴らない（システムサウンドで鳴らす）
 struct SplashView: View {
     /// 終わったら呼ばれる
@@ -27,15 +27,15 @@ struct SplashView: View {
             let landed = t >= Self.drop
             GeometryReader { geo in
                 ZStack {
-                    Retro.lcd0.ignoresSafeArea()
+                    Retro.lcd.ignoresSafeArea()
                     VStack(spacing: 14) {
                         Text("FILM CAMERA")
                             .font(.retro(size: 34))
                             .tracking(2)
-                            .foregroundStyle(Retro.lcd3)
+                            .lcdGlow()
                         Text("ふぃるむ かめら")
                             .font(.retro(size: 15))
-                            .foregroundStyle(Retro.lcd2)
+                            .foregroundStyle(Retro.lcdText.opacity(0.55))
                             .opacity(landed ? 1 : 0)
                     }
                     .offset(y: -geo.size.height * 0.55 * (1 - steps))
@@ -43,11 +43,15 @@ struct SplashView: View {
                         Spacer()
                         Text("© 2026 marugenyori")
                             .font(.retro(size: 12))
-                            .foregroundStyle(Retro.lcd2)
+                            .foregroundStyle(Retro.lcdText.opacity(0.4))
                             .opacity(landed ? 1 : 0)
                             .padding(.bottom, 54)
                     }
-                    LCDGrid().ignoresSafeArea().allowsHitTesting(false)
+                    LCDDots().ignoresSafeArea()
+                    // ガラスの反射
+                    LinearGradient(colors: [.white.opacity(0.06), .clear], startPoint: .topLeading, endPoint: .center)
+                        .ignoresSafeArea()
+                        .allowsHitTesting(false)
                 }
             }
             .onChange(of: landed) { _, now in
@@ -65,27 +69,6 @@ struct SplashView: View {
             }
         }
         .onAppear { start = Date() }
-    }
-}
-
-/// 液晶のドットのすき間のような、うすい格子
-private struct LCDGrid: View {
-    var body: some View {
-        Canvas { context, size in
-            let step: CGFloat = 3
-            var path = Path()
-            var x: CGFloat = 0
-            while x < size.width {
-                path.addRect(CGRect(x: x, y: 0, width: 0.5, height: size.height))
-                x += step
-            }
-            var y: CGFloat = 0
-            while y < size.height {
-                path.addRect(CGRect(x: 0, y: y, width: size.width, height: 0.5))
-                y += step
-            }
-            context.fill(path, with: .color(Retro.lcd3.opacity(0.06)))
-        }
     }
 }
 

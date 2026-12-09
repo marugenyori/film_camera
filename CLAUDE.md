@@ -128,12 +128,12 @@
   - 見え方：`LookRenderer.cinema`。1 超えの明るい部分から赤橙のハレーション（狭い＋広いぼかしを足す）→ 0〜8 を 1/2.4 乗で詰めて `CinemaLUT`（64³ の 3D LUT、Swift で計算）で階調と色（ACES 近似の S 字、色ごと 65％＋明るさだけ 35％、明るい部分の色を薄く、影は青緑・明るい部分は暖かく、黒を少し浮かせる）→ 中間の明るさで目立つ粒子（soft light）と弱い周辺減光
   - プレビュー・分割・前後同時は処理済みの映像なので `fromRaw = false`。白飛びした明るさを `x / (1 − 0.75x)` で推定で広げてから同じ LUT にかける
 
-## 平成初期ゲームの見た目（持ち主の希望）
+## 見た目：平成の携帯ゲーム機（持ち主の希望）
 
-- 「起動画面とか全体的な UI を平成初期ゲームに寄せて」と言われた。共通の部品は `FilmCamera/Views/RetroStyle.swift`（`Retro`）
-- 文字：ドットのフォント **DotGothic16**（SIL Open Font License。`FilmCamera/Fonts/DotGothic16-Regular.ttf`、Info.plist の `UIAppFonts`、ライセンス文は `FilmCamera/Fonts/DotGothic16-OFL.txt` と `docs/DotGothic16-OFL.txt`。アプリに入れて配ってよいが、ライセンス文を一緒に入れておく）。`Font.retro(.headline)` などで使う。アルバム・カメラ・ゲーム一覧の `.font(.caption)` などは置きかえ済み。画面の上の題名・ボタン・切り替えも `AppDelegate` の appearance でドット文字
-- 色：アルバム（`Deck`）とカメラ（`Panel`）の本体はうす紫がかった灰色、黒い表示窓は RPG のメッセージウィンドウ（`Retro.window`、大きな窓は `.retroWindow()` で白い二重のふち）。テーマ色（AccentColor）は携帯ゲーム機の A・B ボタンのような赤紫
-- 起動画面（`SplashView`）：ゲームボーイの液晶のような黄緑（`Retro.lcd0〜3`、LaunchBackground も同じ色）に、ドットのロゴが上からカクカク下りてきて止まると「ピコーン」（`BootChime`：その場で作った WAV をシステムサウンドで鳴らすので、マナーモードでは鳴らない）。任天堂などのロゴ・名前はまねない
+- はじめ「平成初期ゲームに寄せて」と言われ、全部の文字をドットのフォントにし、RPG のウィンドウ風の窓と赤紫のテーマ色にしたが、「チープ」「デザインの美学がない」と言われた。**ドットの文字は「画面」の中だけ**にして、ほかはふつうの書体に戻した
+- 共通の部品は `FilmCamera/Views/RetroStyle.swift`（`Retro`）。本体はパールホワイト（`Retro.pearl`、アルバムの `Deck`・カメラの `Panel`）、差し色はオレンジ 1 色（AccentColor）
+- 「画面」（アルバムの情報の窓・下のボタンの帯、カメラの状態の小窓）はバックライトの液晶（`.lcdScreen()`：黒っぽい緑 `Retro.lcd`、ドットのすき間 `LCDDots`、うちがわの影、ガラスの反射）。中の数字はドットの文字（`Font.retro(size:)`、DotGothic16、SIL OFL。`FilmCamera/Fonts/` とライセンス文 `DotGothic16-OFL.txt`、Info.plist の `UIAppFonts`）でミントに光る（`.lcdGlow()`）
+- 起動画面（`SplashView`）：同じ液晶の色（LaunchBackground も同じ）に、光るドットのロゴが上からカクカク下りて止まると「ピコーン」（`BootChime`：その場で作った WAV をシステムサウンドで鳴らすので、マナーモードでは鳴らない）。任天堂などのロゴ・名前はまねない
 
 ## ビルドと配信
 

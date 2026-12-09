@@ -6,12 +6,12 @@ import SwiftUI
 
 /// アルバムの画面の色（カメラの画面と同じ、teenage engineering 風の灰色の筐体とオレンジ）
 private enum Deck {
-    // 平成初期のゲーム機のような、うす紫がかった灰色の本体と、RPG のウィンドウのような黒地
-    static let body = Color(red: 0.84, green: 0.84, blue: 0.88)
-    static let key = Color(red: 0.95, green: 0.95, blue: 0.97)
-    static let ink = Color(red: 0.10, green: 0.10, blue: 0.16)
-    static let print = Color(red: 0.42, green: 0.42, blue: 0.50)
-    static let display = Retro.window
+    // パールホワイトの本体（平成の携帯ゲーム機のような）。黒い表示窓はバックライトの液晶（`.lcdScreen`）
+    static let body = Retro.pearl
+    static let key = Retro.pearlKey
+    static let ink = Color(red: 0.11, green: 0.11, blue: 0.11)
+    static let print = Color(red: 0.463, green: 0.459, blue: 0.435)
+    static let display = Retro.lcd
     static let orange = Color.accentColor
 }
 
@@ -83,7 +83,7 @@ struct AlbumView: View {
             .overlay {
                 if store.isLoading && store.photos.isEmpty {
                     ProgressView("写真を読み込んでいます")
-                        .font(.retro(.footnote))
+                        .font(.footnote)
                         .padding(.top, 260)
                 }
             }
@@ -182,9 +182,9 @@ struct AlbumView: View {
                 } label: {
                     VStack(spacing: 6) {
                         Image(systemName: "plus")
-                            .font(.retro(.title2))
+                            .font(.title2.weight(.semibold))
                         Text("新しい\nアルバム")
-                            .font(.retro(.caption2))
+                            .font(.caption2.weight(.semibold))
                             .multilineTextAlignment(.center)
                     }
                     .foregroundStyle(Deck.print)
@@ -211,14 +211,14 @@ struct AlbumView: View {
                         Image(uiImage: cover).resizable().scaledToFill()
                     } else {
                         Image(systemName: album.isOwner ? "photo.stack" : "person.2")
-                            .font(.retro(.title3))
+                            .font(.title3)
                             .foregroundStyle(.white.opacity(0.5))
                     }
                 }
                 .frame(width: 80, height: 80)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 Text(album.title)
-                    .font(.retro(.caption))
+                    .font(.caption.weight(.bold))
                     .lineLimit(1)
                     .foregroundStyle(Deck.ink)
                 HStack(spacing: 4) {
@@ -226,7 +226,7 @@ struct AlbumView: View {
                         .fill(isSelected ? Deck.orange : Deck.print.opacity(0.4))
                         .frame(width: 6, height: 6)
                     Text(store.counts[album.id].map { "\($0)枚" } ?? (album.isOwner ? "自分" : "友だち"))
-                        .font(.retro(.caption2).monospacedDigit())
+                        .font(.caption2.monospacedDigit())
                         .foregroundStyle(Deck.print)
                 }
             }
@@ -258,12 +258,12 @@ struct AlbumView: View {
                             ForEach(store.members.values.sorted(), id: \.self) { name in
                                 HStack(spacing: 4) {
                                     Text(String(name.prefix(1)))
-                                        .font(.retro(.caption2))
+                                        .font(.caption2.weight(.heavy))
                                         .foregroundStyle(Deck.display)
                                         .frame(width: 16, height: 16)
                                         .background(Circle().fill(Deck.orange))
                                     Text(name)
-                                        .font(.retro(.caption2))
+                                        .font(.caption2.weight(.semibold))
                                         .foregroundStyle(.white.opacity(0.9))
                                         .lineLimit(1)
                                 }
@@ -289,7 +289,7 @@ struct AlbumView: View {
                         .scaleEffect(0.75)
                         .frame(width: 40, height: 24)
                 }
-                .font(.retro(.caption2))
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.9))
             }
             .frame(maxWidth: hasPick ? 128 : .infinity, alignment: .leading)
@@ -298,7 +298,7 @@ struct AlbumView: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(12)
-        .retroWindow(corner: 16)
+        .lcdScreen(corner: 16)
         .padding(.horizontal, 16)
     }
 
@@ -312,7 +312,7 @@ struct AlbumView: View {
             } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("TODAY")
-                        .font(.retro(.caption2))
+                        .font(.caption2.weight(.bold).monospaced())
                         .foregroundStyle(Deck.orange)
                     Color.white.opacity(0.1)
                         .aspectRatio(1, contentMode: .fit)
@@ -349,13 +349,14 @@ struct AlbumView: View {
 
     private func readout(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
+            // 液晶の中だけドットの文字
             Text(label)
-                .font(.retro(.caption2))
+                .font(.retro(size: 11, relativeTo: .caption2))
                 .foregroundStyle(Deck.orange)
                 .frame(width: 58, alignment: .leading)
             Text(value)
-                .font(.retro(.subheadline).monospacedDigit())
-                .foregroundStyle(.white)
+                .font(.retro(size: 17, relativeTo: .subheadline))
+                .lcdGlow()
                 .lineLimit(1)
         }
     }
@@ -366,7 +367,7 @@ struct AlbumView: View {
             Text(store.share == nil
                  ? "まだ共有していません"
                  : store.participantNames.isEmpty ? "招待の準備ができました" : "共有中")
-                .font(.retro(.caption2))
+                .font(.caption2)
                 .foregroundStyle(.white.opacity(0.6))
                 .lineLimit(2)
             if let url = store.share?.url {
@@ -389,7 +390,7 @@ struct AlbumView: View {
 
     private func pill(_ title: String, systemImage: String) -> some View {
         Label(title, systemImage: systemImage)
-            .font(.retro(.caption))
+            .font(.caption.weight(.bold))
             .foregroundStyle(.white)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -431,7 +432,7 @@ struct AlbumView: View {
     private func chip(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.retro(.footnote))
+                .font(.footnote.weight(.bold))
                 .foregroundStyle(isOn ? Color.white : Deck.ink)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 7)
@@ -459,24 +460,24 @@ struct AlbumView: View {
         VStack(alignment: .leading, spacing: 6) {
             if let status = store.status {
                 Label(status, systemImage: "exclamationmark.triangle")
-                    .font(.retro(.footnote))
+                    .font(.footnote)
                     .foregroundStyle(Deck.ink)
             }
             if store.uploading > 0 {
                 Label("\(store.uploading) 枚を送っています", systemImage: "icloud.and.arrow.up")
-                    .font(.retro(.footnote))
+                    .font(.footnote)
                     .foregroundStyle(Deck.print)
             }
             if store.photos.isEmpty && !store.isLoading && store.status == nil {
                 VStack(spacing: 10) {
                     Image(systemName: "photo.on.rectangle.angled")
-                        .font(.retro(.largeTitle))
+                        .font(.largeTitle)
                         .foregroundStyle(Deck.print.opacity(0.6))
                     Text("まだ写真がありません")
-                        .font(.retro(.headline))
+                        .font(.headline)
                         .foregroundStyle(Deck.ink)
                     Text("撮った写真を開いて「共有アルバムに追加」、上の自動の設定、または右上の ＋ から写真アプリの写真を入れられます。")
-                        .font(.retro(.footnote))
+                        .font(.footnote)
                         .foregroundStyle(Deck.print)
                         .multilineTextAlignment(.center)
                 }
@@ -494,10 +495,10 @@ struct AlbumView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(section.id.formatted(.dateTime.year().month().day().weekday(.abbreviated)))
-                            .font(.retro(.subheadline))
+                            .font(.subheadline.weight(.heavy))
                             .foregroundStyle(Deck.ink)
                         Text("\(section.photos.count)枚")
-                            .font(.retro(.caption).monospacedDigit())
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(Deck.print)
                         Spacer()
                         if selecting {
@@ -507,7 +508,7 @@ struct AlbumView: View {
                             Button(all ? "選択を解除" : "すべて選択") {
                                 if all { picked.subtract(ids) } else { picked.formUnion(ids) }
                             }
-                            .font(.retro(.caption))
+                            .font(.caption.weight(.bold))
                             .foregroundStyle(Deck.orange)
                         }
                     }
@@ -549,13 +550,13 @@ struct AlbumView: View {
             if located.isEmpty {
                 VStack(spacing: 10) {
                     Image(systemName: "map")
-                        .font(.retro(.largeTitle))
+                        .font(.largeTitle)
                         .foregroundStyle(Deck.print.opacity(0.6))
                     Text("場所の付いた写真がまだありません")
-                        .font(.retro(.headline))
+                        .font(.headline)
                         .foregroundStyle(Deck.ink)
                     Text("カメラで撮ると、撮った場所が記録されます（位置情報を許可してください）。写真アプリから入れた写真も、場所の情報があれば地図に出ます。")
-                        .font(.retro(.footnote))
+                        .font(.footnote)
                         .foregroundStyle(Deck.print)
                         .multilineTextAlignment(.center)
                 }
@@ -563,7 +564,7 @@ struct AlbumView: View {
                 .padding(.vertical, 30)
             } else {
                 Text("\(located.count) 枚に場所が記録されています")
-                    .font(.retro(.caption))
+                    .font(.caption)
                     .foregroundStyle(Deck.print)
                 Map(initialPosition: .automatic) {
                     ForEach(located) { photo in
@@ -617,7 +618,7 @@ struct AlbumView: View {
                     // 共有しているアルバムでは、入れた人の頭文字を小さく出す
                     if !store.members.isEmpty && personFilter == nil {
                         Text(String(store.creatorName(of: photo).prefix(1)))
-                            .font(.retro(.caption2))
+                            .font(.caption2.weight(.heavy))
                             .foregroundStyle(.white)
                             .frame(width: 18, height: 18)
                             .background(Circle().fill(mine ? Deck.orange : Deck.display.opacity(0.7)))
@@ -634,7 +635,7 @@ struct AlbumView: View {
                             if comments > 0 { Label("\(comments)", systemImage: "bubble.right.fill") }
                         }
                         .labelStyle(CompactLabelStyle())
-                        .font(.retro(.caption2).monospacedDigit())
+                        .font(.caption2.weight(.bold).monospacedDigit())
                         .foregroundStyle(.white)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 3)
@@ -648,7 +649,7 @@ struct AlbumView: View {
                 .overlay(alignment: .topTrailing) {
                     if selecting {
                         Image(systemName: isPicked ? "checkmark.circle.fill" : "circle")
-                            .font(.retro(.title3))
+                            .font(.title3)
                             .foregroundStyle(isPicked ? Deck.orange : Color.white)
                             .shadow(radius: 2)
                             .padding(5)
@@ -675,7 +676,7 @@ struct AlbumView: View {
         VStack(spacing: 10) {
             if let toast {
                 Text(toast)
-                    .font(.retro(.footnote))
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
@@ -708,7 +709,7 @@ struct AlbumView: View {
                     .fill(Deck.orange)
                     .padding(7)
                 Image(systemName: "camera.fill")
-                    .font(.retro(.title2))
+                    .font(.title2.weight(.semibold))
                     .foregroundStyle(.white)
             }
             .frame(width: 72, height: 72)
@@ -725,7 +726,7 @@ struct AlbumView: View {
                     .fill(Deck.key)
                     .shadow(color: .black.opacity(0.25), radius: 0, x: 0, y: 3)
                 Image(systemName: "gamecontroller.fill")
-                    .font(.retro(.title3))
+                    .font(.title3.weight(.semibold))
                     .foregroundStyle(Deck.orange)
             }
             .frame(width: 54, height: 54)
@@ -737,7 +738,7 @@ struct AlbumView: View {
     private var selectionBar: some View {
         HStack(spacing: 6) {
             Text(picked.isEmpty ? "写真を選んでください" : "\(picked.count) 枚")
-                .font(.retro(.footnote).monospacedDigit())
+                .font(.footnote.weight(.semibold).monospacedDigit())
                 .foregroundStyle(.white)
             Spacer()
             // まとめて共有（LINE などに一度に送る）
@@ -748,7 +749,7 @@ struct AlbumView: View {
                     if preparingShare {
                         ProgressView().tint(Deck.orange)
                     } else {
-                        Image(systemName: "square.and.arrow.up").font(.retro(.headline))
+                        Image(systemName: "square.and.arrow.up").font(.headline)
                     }
                 }
                 .frame(width: 44, height: 40)
@@ -770,7 +771,7 @@ struct AlbumView: View {
                     }
                 } label: {
                     Image(systemName: "rectangle.stack.badge.plus")
-                        .font(.retro(.headline))
+                        .font(.headline)
                         .frame(width: 44, height: 40)
                 }
                 .disabled(picked.isEmpty)
@@ -784,7 +785,7 @@ struct AlbumView: View {
                 }
             } label: {
                 Image(systemName: "square.and.arrow.down")
-                    .font(.retro(.headline))
+                    .font(.headline)
                     .frame(width: 44, height: 40)
             }
             .disabled(picked.isEmpty)
@@ -793,7 +794,7 @@ struct AlbumView: View {
                     confirmingDelete = true
                 } label: {
                     Image(systemName: "trash")
-                        .font(.retro(.headline))
+                        .font(.headline)
                         .frame(width: 44, height: 40)
                 }
             }
@@ -801,7 +802,7 @@ struct AlbumView: View {
         .foregroundStyle(Deck.orange)
         .padding(.horizontal, 18)
         .padding(.vertical, 8)
-        .retroWindow(corner: 18)
+        .lcdScreen(corner: 18)
         .padding(.horizontal, 16)
     }
 
@@ -988,7 +989,7 @@ private struct AlbumViewer: View {
             if !chromeHidden { chrome }
             if let toast {
                 Text(toast)
-                    .font(.retro(.footnote))
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(.black)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
@@ -1053,7 +1054,7 @@ private struct AlbumViewer: View {
             HStack {
                 Button { dismiss() } label: {
                     Image(systemName: "xmark")
-                        .font(.retro(.headline))
+                        .font(.headline)
                         .frame(width: 40, height: 40)
                         .background(Circle().fill(.white.opacity(0.15)))
                 }
@@ -1062,14 +1063,14 @@ private struct AlbumViewer: View {
                     danmakuOn.toggle()
                 } label: {
                     Image(systemName: danmakuOn ? "text.bubble.fill" : "text.bubble")
-                        .font(.retro(.headline))
+                        .font(.headline)
                         .foregroundStyle(danmakuOn ? Deck.orange : Color.white)
                         .frame(width: 40, height: 40)
                         .background(Circle().fill(.white.opacity(0.15)))
                 }
                 .accessibilityLabel(danmakuOn ? "流れるコメントを消す" : "流れるコメントを出す")
                 Text("\(index + 1) / \(photos.count)")
-                    .font(.retro(.footnote).monospacedDigit())
+                    .font(.footnote.weight(.semibold).monospacedDigit())
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(Capsule().fill(.white.opacity(0.15)))
@@ -1109,16 +1110,16 @@ private struct AlbumViewer: View {
         let commentCount = store.comments(of: photo).count
         return HStack(spacing: 10) {
             Text(String(name.prefix(1)))
-                .font(.retro(.subheadline))
+                .font(.subheadline.weight(.heavy))
                 .foregroundStyle(.black)
                 .frame(width: 34, height: 34)
                 .background(Circle().fill(Deck.orange))
             VStack(alignment: .leading, spacing: 2) {
-                Text(name).font(.retro(.subheadline))
-                Text(detail).font(.retro(.caption)).foregroundStyle(.white.opacity(0.65))
+                Text(name).font(.subheadline.weight(.bold))
+                Text(detail).font(.caption).foregroundStyle(.white.opacity(0.65))
                 if let place = places[photo.id] {
                     Label(place, systemImage: "mappin.and.ellipse")
-                        .font(.retro(.caption2))
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.85))
                 }
             }
@@ -1128,11 +1129,11 @@ private struct AlbumViewer: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: liked ? "heart.fill" : "heart")
-                        .font(.retro(.title2))
+                        .font(.title2)
                         .foregroundStyle(liked ? Color.pink : Color.white)
                         .symbolEffect(.bounce, value: liked)
                     if likeCount > 0 {
-                        Text("\(likeCount)").font(.retro(.subheadline).monospacedDigit())
+                        Text("\(likeCount)").font(.subheadline.weight(.bold).monospacedDigit())
                     }
                 }
             }
@@ -1141,9 +1142,9 @@ private struct AlbumViewer: View {
                 showingComments = true
             } label: {
                 HStack(spacing: 4) {
-                    Image(systemName: "bubble.right").font(.retro(.title2))
+                    Image(systemName: "bubble.right").font(.title2)
                     if commentCount > 0 {
-                        Text("\(commentCount)").font(.retro(.subheadline).monospacedDigit())
+                        Text("\(commentCount)").font(.subheadline.weight(.bold).monospacedDigit())
                     }
                 }
             }
@@ -1164,9 +1165,9 @@ private struct AlbumViewer: View {
                         Task { await store.toggleEmoji(emoji, on: photo) }
                     } label: {
                         HStack(spacing: 3) {
-                            Text(emoji).font(.retro(.title3))
+                            Text(emoji).font(.title3)
                             if let count = counts[emoji] {
-                                Text("\(count)").font(.retro(.caption).monospacedDigit())
+                                Text("\(count)").font(.caption.weight(.bold).monospacedDigit())
                             }
                         }
                         .padding(.horizontal, 9)
@@ -1184,7 +1185,7 @@ private struct AlbumViewer: View {
     private func commentField(_ photo: AlbumPhoto) -> some View {
         HStack(spacing: 8) {
             TextField("", text: $draft, prompt: Text("コメントを流す").foregroundStyle(.white.opacity(0.5)))
-                .font(.retro(.subheadline))
+                .font(.subheadline)
                 .foregroundStyle(.white)
                 .submitLabel(.send)
                 .onSubmit { send(photo) }
@@ -1195,7 +1196,7 @@ private struct AlbumViewer: View {
                 send(photo)
             } label: {
                 Image(systemName: "paperplane.fill")
-                    .font(.retro(.headline))
+                    .font(.headline)
                     .foregroundStyle(Deck.orange)
             }
             .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -1220,7 +1221,7 @@ private struct AlbumViewer: View {
                     let names = likes.map { store.name(of: $0) }
                     Text(names.prefix(3).joined(separator: "、")
                          + (names.count > 3 ? " ほか\(names.count - 3)人" : "") + " がいいね")
-                        .font(.retro(.caption))
+                        .font(.caption.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.85))
                 }
                 if let last = comments.last {
@@ -1228,13 +1229,13 @@ private struct AlbumViewer: View {
                         showingComments = true
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            (Text(store.name(of: last) + "  ").font(.retro(.caption))
-                             + Text(last.text).font(.retro(.caption)))
+                            (Text(store.name(of: last) + "  ").font(.caption.weight(.bold))
+                             + Text(last.text).font(.caption))
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
                             if comments.count > 1 {
                                 Text("コメント \(comments.count) 件をすべて見る")
-                                    .font(.retro(.caption2))
+                                    .font(.caption2)
                                     .foregroundStyle(.white.opacity(0.55))
                             }
                         }
@@ -1315,8 +1316,8 @@ private struct AlbumViewer: View {
 
     private func actionKey(_ title: String, systemImage: String) -> some View {
         VStack(spacing: 4) {
-            Image(systemName: systemImage).font(.retro(.headline))
-            Text(title).font(.retro(.caption2)).lineLimit(1)
+            Image(systemName: systemImage).font(.headline)
+            Text(title).font(.caption2.weight(.semibold)).lineLimit(1)
         }
         .foregroundStyle(.white)
         .frame(minWidth: 64)
@@ -1544,7 +1545,7 @@ private struct CommentsSheet: View {
                 }
                 if let status = store.status {
                     Text(status)
-                        .font(.retro(.caption))
+                        .font(.caption)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 16)
                         .padding(.top, 6)
@@ -1554,7 +1555,7 @@ private struct CommentsSheet: View {
                     Image(systemName: "person.crop.circle")
                         .foregroundStyle(.secondary)
                     TextField("あなたの名前（コメントに出ます）", text: $store.nickname)
-                        .font(.retro(.subheadline))
+                        .font(.subheadline)
                         .textInputAutocapitalization(.never)
                 }
                 .padding(.horizontal, 16)
@@ -1572,7 +1573,7 @@ private struct CommentsSheet: View {
                         Task { await store.comment(on: photo, text: text) }
                     } label: {
                         Image(systemName: "arrow.up.circle.fill")
-                            .font(.retro(.title))
+                            .font(.title)
                             .foregroundStyle(Deck.orange)
                     }
                     .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -1589,18 +1590,18 @@ private struct CommentsSheet: View {
         let name = store.name(of: comment)
         return HStack(alignment: .top, spacing: 10) {
             Text(String(name.prefix(1)))
-                .font(.retro(.caption))
+                .font(.caption.weight(.heavy))
                 .foregroundStyle(.black)
                 .frame(width: 28, height: 28)
                 .background(Circle().fill(store.isMine(comment.creator) ? Deck.orange : Color(.systemGray4)))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(name).font(.retro(.subheadline))
+                    Text(name).font(.subheadline.weight(.bold))
                     Text(comment.createdAt, style: .relative)
-                        .font(.retro(.caption2))
+                        .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
-                Text(comment.text).font(.retro(.subheadline))
+                Text(comment.text).font(.subheadline)
             }
         }
         .padding(.vertical, 2)
