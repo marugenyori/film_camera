@@ -1081,20 +1081,36 @@ final class AlbumStore: ObservableObject {
 
     nonisolated static let stickerType = "AlbumSticker"
 
-    /// 選んでいるアルバムの、自分以外のメンバー（シールをあげる相手）
-    var stickerFriends: [(id: String, name: String)] {
-        members.filter { !isMine($0.key) }
-            .map { (id: $0.key, name: name(of: $0.key)) }
-            .sorted { $0.name < $1.name }
+    /// シールをあげられる相手（全部の共有アルバムのメンバーから自分を除いたもの。同じ人は最初に見つけたアルバムで送る）
+    struct StickerFriend: Identifiable {
+        let id: String
+        let name: String
+        let album: AlbumRef
     }
 
-    /// シールのコピーを、選んでいるアルバムのメンバーにあげる（相手あてのレコードをアルバムに置く）
-    func give(_ item: StickerItem, to member: String) async -> Bool {
-        guard let album = selected else { return false }
+    func stickerFriends() async -> [StickerFriend] {
+        if myRecordName == nil { myRecordName = try? await Self.container.userRecordID().recordName }
+        var found: [String: StickerFriend] = [:]
+        for album in albums {
+            let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: album.zoneID)
+            guard let share = try? await database(for: album).record(for: shareID) as? CKShare else { continue }
+            let names = Self.memberNames(of: share)
+            for (member, _) in names where !isMine(member) && found[member] == nil {
+                found[member] = StickerFriend(id: member, name: Self.bestName(member, members: names, authors: authorNames),
+                                              album: album)
+            }
+        }
+        return found.values.sorted { $0.name < $1.name }
+    }
+
+    /// シールのコピーを友だちにあげる（相手あてのレコードを、相手と共有しているアルバムに置く）
+    func give(_ item: StickerItem, to friend: StickerFriend) async -> Bool {
+        let album = friend.album
         let record = CKRecord(recordType: Self.stickerType,
                               recordID: CKRecord.ID(recordName: UUID().uuidString, zoneID: album.zoneID))
         record["image"] = CKAsset(fileURL: StickerBook.shared.fileURL(item))
-        record["to"] = member as NSString
+        record["to"] = friend.id as NSString
+        record["name"] = item.name as NSString
         record["createdAt"] = Date() as NSDate
         let author = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
         if !author.isEmpty { record["author"] = author as NSString }
@@ -1102,7 +1118,6 @@ final class AlbumStore: ObservableObject {
             let (saved, _) = try await database(for: album).modifyRecords(saving: [record], deleting: [],
                                                                           savePolicy: .allKeys)
             if case .failure(let error)? = saved[record.recordID] { throw error }
-            status = nil
             return true
         } catch {
             status = "シールを送れませんでした：" + Self.describe(error)
@@ -1126,7 +1141,7 @@ final class AlbumStore: ObservableObject {
                       let image = UIImage(contentsOfFile: url.path) else { continue }
                 let from = (record["author"] as? String).flatMap { $0.isEmpty ? nil : $0 }
                     ?? name(of: record.creatorUserRecordID?.recordName)
-                book.receive(image, from: from, record: id.recordName)
+                book.receive(image, name: record["name"] as? String ?? "", from: from, record: id.recordName)
             }
         }
     }

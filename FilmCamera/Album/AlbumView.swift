@@ -97,6 +97,7 @@ struct AlbumView: View {
             .task {
                 AlbumNotifier.shared.requestPermission()
                 await store.refresh()
+                await StickerBook.shared.sync()
                 await store.receiveStickers()
             }
             .onChange(of: store.selectedID) { _, _ in
@@ -1032,7 +1033,7 @@ private struct AlbumViewer: View {
             }
         }
         .sheet(item: $makingSticker) { source in
-            StickerMakeSheet(source: source.image)
+            StickerMakerView(source: source.image)
         }
         .fullScreenCover(item: $doodling) { target in
             DoodleEditor(image: target.image) { result in

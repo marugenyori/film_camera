@@ -1,3 +1,4 @@
+import CloudKit
 import CoreImage
 import SwiftUI
 import UIKit
@@ -7,22 +8,52 @@ import Vision
 struct StickerItem: Codable, Identifiable, Hashable {
     let id: String
     let createdAt: Date
+    /// Discord の絵文字のような名前（:name: の中身）
+    var name: String
     /// 友だちからもらったシールなら、くれた人の名前
     var from: String?
     /// もらったばかりで、まだシール帳で見ていない
     var isNew = false
+    /// iCloud に保存済みか
+    var uploaded = false
+
+    init(id: String = UUID().uuidString, createdAt: Date = Date(), name: String, from: String? = nil,
+         isNew: Bool = false, uploaded: Bool = false) {
+        self.id = id
+        self.createdAt = createdAt
+        self.name = name
+        self.from = from
+        self.isNew = isNew
+        self.uploaded = uploaded
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        createdAt = try c.decode(Date.self, forKey: .createdAt)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? "sticker"
+        from = try c.decodeIfPresent(String.self, forKey: .from)
+        isNew = try c.decodeIfPresent(Bool.self, forKey: .isNew) ?? false
+        uploaded = try c.decodeIfPresent(Bool.self, forKey: .uploaded) ?? false
+    }
 }
 
-/// シール帳：自分で作ったシールと、友だちにもらったシール（端末の中に PNG で取っておく）。
-/// 「あげる」は共有アルバムに相手あての AlbumSticker レコードを置き、相手が受け取ってコピーを自分のシール帳に入れる
+/// シール帳：一人ひとり専用（アルバムの写真とは別）。端末の中に PNG で持ち、自分の iCloud（非公開のデータベースの
+/// 「Stickers」ゾーン）にも保存して、機種を変えても残る。友だちに「あげる」と、相手あての AlbumSticker を共有アルバムに置き、
+/// 相手のアプリが受け取って相手のシール帳にコピーを入れる
 @MainActor
 final class StickerBook: ObservableObject {
     static let shared = StickerBook()
 
     @Published private(set) var items: [StickerItem] = []
+    @Published private(set) var isSyncing = false
     private var images: [String: UIImage] = [:]
     private let folder: URL
     private static let importedKey = "stickerImportedRecords"
+    private static let deletedKey = "stickerPendingDeletes"
+    private static let tokenKey = "stickerZoneToken"
+    nonisolated static let recordType = "Sticker"
+    nonisolated static let zoneID = CKRecordZone.ID(zoneName: "Stickers", ownerName: CKCurrentUserDefaultName)
 
     private init() {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -36,7 +67,7 @@ final class StickerBook: ObservableObject {
 
     private var indexURL: URL { folder.appendingPathComponent("index.json") }
 
-    /// まだ見ていない、もらったシールの数（シール帳のキーのランプに使う）
+    /// まだ見ていない、もらったシールの数（シール帳のボタンのランプに使う）
     var unseen: Int { items.filter(\.isNew).count }
 
     func fileURL(_ item: StickerItem) -> URL { folder.appendingPathComponent(item.id + ".png") }
@@ -48,15 +79,36 @@ final class StickerBook: ObservableObject {
         return image
     }
 
-    /// シールを入れる（いちばん前に）
+    /// 名前を決める（空なら sticker、同じ名前があれば 2, 3… を付ける。Discord の絵文字と同じく英数字と _ にそろえる）
+    func uniqueName(_ wanted: String, except id: String? = nil) -> String {
+        var base = wanted.lowercased().map { ($0.isLetter || $0.isNumber || $0 == "_") ? String($0) : "_" }.joined()
+        base = String(base.prefix(24))
+        if base.isEmpty || base.allSatisfy({ $0 == "_" }) { base = "sticker" }
+        let taken = Set(items.filter { $0.id != id }.map(\.name))
+        guard taken.contains(base) else { return base }
+        var number = 2
+        while taken.contains("\(base)\(number)") { number += 1 }
+        return "\(base)\(number)"
+    }
+
+    /// シールを入れる（いちばん前に）。iCloud への保存は後ろで
     @discardableResult
-    func add(_ image: UIImage, from: String? = nil, isNew: Bool = false) -> StickerItem? {
-        let item = StickerItem(id: UUID().uuidString, createdAt: Date(), from: from, isNew: isNew)
+    func add(_ image: UIImage, name: String = "", from: String? = nil, isNew: Bool = false) -> StickerItem? {
+        let item = StickerItem(name: uniqueName(name), from: from, isNew: isNew)
         guard let data = image.pngData(), (try? data.write(to: fileURL(item))) != nil else { return nil }
         images[item.id] = image
         items.insert(item, at: 0)
         save()
+        Task { await upload() }
         return item
+    }
+
+    func rename(_ item: StickerItem, to name: String) {
+        guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
+        items[index].name = uniqueName(name, except: item.id)
+        items[index].uploaded = false
+        save()
+        Task { await upload() }
     }
 
     func remove(_ item: StickerItem) {
@@ -64,6 +116,10 @@ final class StickerBook: ObservableObject {
         images[item.id] = nil
         items.removeAll { $0.id == item.id }
         save()
+        var pending = UserDefaults.standard.stringArray(forKey: Self.deletedKey) ?? []
+        pending.append(item.id)
+        UserDefaults.standard.set(pending, forKey: Self.deletedKey)
+        Task { await upload() }
     }
 
     func markAllSeen() {
@@ -78,10 +134,10 @@ final class StickerBook: ObservableObject {
         (UserDefaults.standard.stringArray(forKey: Self.importedKey) ?? []).contains(recordName)
     }
 
-    func receive(_ image: UIImage, from: String, record recordName: String) {
+    func receive(_ image: UIImage, name: String, from: String, record recordName: String) {
         var done = UserDefaults.standard.stringArray(forKey: Self.importedKey) ?? []
         guard !done.contains(recordName) else { return }
-        guard add(image, from: from, isNew: true) != nil else { return }
+        guard add(image, name: name, from: from, isNew: true) != nil else { return }
         done.append(recordName)
         UserDefaults.standard.set(Array(done.suffix(500)), forKey: Self.importedKey)
     }
@@ -89,55 +145,225 @@ final class StickerBook: ObservableObject {
     private func save() {
         if let data = try? JSONEncoder().encode(items) { try? data.write(to: indexURL, options: .atomic) }
     }
+
+    // MARK: iCloud（自分専用）
+
+    private var db: CKDatabase { AlbumStore.container.privateCloudDatabase }
+
+    /// 端末とiCloud のシール帳をそろえる（まだ送っていない分を送り、ほかの端末で増えた・消えた分を受け取る）
+    func sync() async {
+        guard !isSyncing else { return }
+        isSyncing = true
+        defer { isSyncing = false }
+        guard (try? await AlbumStore.container.accountStatus()) == .available else { return }
+        if (try? await db.recordZone(for: Self.zoneID)) == nil {
+            guard (try? await db.save(CKRecordZone(zoneID: Self.zoneID))) != nil else { return }
+        }
+        await upload()
+        await download()
+    }
+
+    /// まだ iCloud に無いシールと、消したシールを送る
+    private func upload() async {
+        let pendingDeletes = (UserDefaults.standard.stringArray(forKey: Self.deletedKey) ?? [])
+            .map { CKRecord.ID(recordName: $0, zoneID: Self.zoneID) }
+        let records: [CKRecord] = items.filter { !$0.uploaded }.map { item in
+            let record = CKRecord(recordType: Self.recordType,
+                                  recordID: CKRecord.ID(recordName: item.id, zoneID: Self.zoneID))
+            record["image"] = CKAsset(fileURL: fileURL(item))
+            record["name"] = item.name as NSString
+            record["createdAt"] = item.createdAt as NSDate
+            if let from = item.from { record["giver"] = from as NSString }
+            return record
+        }
+        guard !records.isEmpty || !pendingDeletes.isEmpty else { return }
+        guard let response = try? await db.modifyRecords(saving: records, deleting: pendingDeletes,
+                                                          savePolicy: .allKeys, atomically: false)
+        else { return }
+        for (id, result) in response.saveResults {
+            if case .success = result, let index = items.firstIndex(where: { $0.id == id.recordName }) {
+                items[index].uploaded = true
+            }
+        }
+        let gone = Set(response.deleteResults.compactMap { id, result -> String? in
+            if case .failure(let error) = result, (error as? CKError)?.code != .unknownItem { return nil }
+            return id.recordName
+        })
+        let left = (UserDefaults.standard.stringArray(forKey: Self.deletedKey) ?? []).filter { !gone.contains($0) }
+        UserDefaults.standard.set(left, forKey: Self.deletedKey)
+        save()
+    }
+
+    /// ほかの端末で足した・消したシールを受け取る
+    private func download() async {
+        var token = UserDefaults.standard.data(forKey: Self.tokenKey)
+            .flatMap { try? NSKeyedUnarchiver.unarchivedObject(ofClass: CKServerChangeToken.self, from: $0) }
+        var more = true
+        while more {
+            guard let changes = try? await db.recordZoneChanges(inZoneWith: Self.zoneID, since: token) else { return }
+            for (id, result) in changes.modificationResultsByID {
+                guard case .success(let modification) = result else { continue }
+                let record = modification.record
+                if let index = items.firstIndex(where: { $0.id == id.recordName }) {
+                    if let name = record["name"] as? String { items[index].name = name }
+                    items[index].uploaded = true
+                    continue
+                }
+                guard let url = (record["image"] as? CKAsset)?.fileURL,
+                      let data = try? Data(contentsOf: url) else { continue }
+                let item = StickerItem(id: id.recordName,
+                                       createdAt: record["createdAt"] as? Date ?? record.creationDate ?? Date(),
+                                       name: record["name"] as? String ?? "sticker",
+                                       from: record["giver"] as? String, uploaded: true)
+                guard (try? data.write(to: fileURL(item))) != nil else { continue }
+                items.append(item)
+            }
+            for deletion in changes.deletions {
+                let name = deletion.recordID.recordName
+                try? FileManager.default.removeItem(at: folder.appendingPathComponent(name + ".png"))
+                images[name] = nil
+                items.removeAll { $0.id == name }
+            }
+            token = changes.changeToken
+            more = changes.moreComing
+        }
+        items.sort { $0.createdAt > $1.createdAt }
+        if let token, let data = try? NSKeyedArchiver.archivedData(withRootObject: token, requiringSecureCoding: true) {
+            UserDefaults.standard.set(data, forKey: Self.tokenKey)
+        }
+        save()
+    }
 }
 
-/// 写真から、写っている人や物を切り抜いて、白いふちのダイカットシールにする（iOS 17 の被写体の切り抜き）
+// MARK: - シールを作る
+
+/// 切り抜いたあとの白いふち
+enum StickerEdge: CaseIterable, Hashable {
+    case none, thin, thick
+
+    var title: String {
+        switch self {
+        case .none: return "なし"
+        case .thin: return "細い"
+        case .thick: return "太い"
+        }
+    }
+
+    /// 長い辺に対するふちの太さ
+    var ratio: CGFloat {
+        switch self {
+        case .none: return 0
+        case .thin: return 0.025
+        case .thick: return 0.05
+        }
+    }
+}
+
+/// 切り抜く形
+enum StickerShape: CaseIterable, Hashable {
+    case circle, rounded, heart, star
+
+    var title: String {
+        switch self {
+        case .circle: return "丸"
+        case .rounded: return "四角"
+        case .heart: return "ハート"
+        case .star: return "星"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .circle: return "circle"
+        case .rounded: return "square"
+        case .heart: return "heart"
+        case .star: return "star"
+        }
+    }
+
+    /// rect に収まる形の線
+    func path(in rect: CGRect) -> CGPath {
+        switch self {
+        case .circle:
+            return CGPath(ellipseIn: rect, transform: nil)
+        case .rounded:
+            let r = min(rect.width, rect.height) * 0.18
+            return CGPath(roundedRect: rect, cornerWidth: r, cornerHeight: r, transform: nil)
+        case .heart:
+            let p = CGMutablePath()
+            let w = rect.width, h = rect.height, x = rect.minX, y = rect.minY
+            p.move(to: CGPoint(x: x + w * 0.5, y: y + h * 0.95))
+            p.addCurve(to: CGPoint(x: x, y: y + h * 0.32),
+                       control1: CGPoint(x: x + w * 0.18, y: y + h * 0.72), control2: CGPoint(x: x, y: y + h * 0.55))
+            p.addCurve(to: CGPoint(x: x + w * 0.5, y: y + h * 0.2),
+                       control1: CGPoint(x: x, y: y + h * 0.02), control2: CGPoint(x: x + w * 0.4, y: y - h * 0.02))
+            p.addCurve(to: CGPoint(x: x + w, y: y + h * 0.32),
+                       control1: CGPoint(x: x + w * 0.6, y: y - h * 0.02), control2: CGPoint(x: x + w, y: y + h * 0.02))
+            p.addCurve(to: CGPoint(x: x + w * 0.5, y: y + h * 0.95),
+                       control1: CGPoint(x: x + w, y: y + h * 0.55), control2: CGPoint(x: x + w * 0.82, y: y + h * 0.72))
+            p.closeSubpath()
+            return p
+        case .star:
+            let p = CGMutablePath()
+            let center = CGPoint(x: rect.midX, y: rect.midY)
+            let outer = min(rect.width, rect.height) / 2, inner = outer * 0.48
+            for i in 0..<10 {
+                let radius = i.isMultiple(of: 2) ? outer : inner
+                let angle = -CGFloat.pi / 2 + CGFloat(i) * .pi / 5
+                let point = CGPoint(x: center.x + cos(angle) * radius, y: center.y + sin(angle) * radius)
+                if i == 0 { p.move(to: point) } else { p.addLine(to: point) }
+            }
+            p.closeSubpath()
+            return p
+        }
+    }
+}
+
+/// 写真からシールを作る道具（iOS 17 の被写体の切り抜き、指でなぞった形、決まった形、白いふち）
 enum StickerMaker {
     enum Failure: LocalizedError {
         case noSubject
         var errorDescription: String? { "写っている人や物を見つけられませんでした" }
     }
 
-    nonisolated static func make(from image: UIImage) async throws -> UIImage {
-        try await Task.detached(priority: .userInitiated) {
-            try cutout(image)
-        }.value
+    /// 被写体の切り抜きの下ごしらえ（どの被写体を使うか選べるように、結果を取っておく）
+    final class Subjects: @unchecked Sendable {
+        let observation: VNInstanceMaskObservation
+        let handler: VNImageRequestHandler
+        let size: CGSize
+
+        init(observation: VNInstanceMaskObservation, handler: VNImageRequestHandler, size: CGSize) {
+            self.observation = observation
+            self.handler = handler
+            self.size = size
+        }
+
+        var all: IndexSet { observation.allInstances }
+
+        /// 画像の中の点（左上が 0）にある被写体の番号（なければ nil）
+        func instance(at point: CGPoint) -> Int? {
+            let mask = observation.instanceMask
+            CVPixelBufferLockBaseAddress(mask, .readOnly)
+            defer { CVPixelBufferUnlockBaseAddress(mask, .readOnly) }
+            let width = CVPixelBufferGetWidth(mask), height = CVPixelBufferGetHeight(mask)
+            let x = Int(point.x / size.width * CGFloat(width)), y = Int(point.y / size.height * CGFloat(height))
+            guard (0..<width).contains(x), (0..<height).contains(y),
+                  let base = CVPixelBufferGetBaseAddress(mask) else { return nil }
+            let row = CVPixelBufferGetBytesPerRow(mask)
+            let value = Int(base.load(fromByteOffset: y * row + x, as: UInt8.self))
+            return value == 0 ? nil : value
+        }
+
+        /// 選んだ被写体だけを切り抜く（透明の背景、被写体の大きさに詰める）
+        func cut(_ instances: IndexSet) throws -> CIImage {
+            let buffer = try observation.generateMaskedImage(ofInstances: instances, from: handler,
+                                                             croppedToInstancesExtent: true)
+            return CIImage(cvPixelBuffer: buffer)
+        }
     }
 
-    nonisolated private static func cutout(_ source: UIImage) throws -> UIImage {
-        // 向きを直しながら、処理しやすい大きさに縮める
-        let upright = upright(source, maxPixel: 1400)
-        guard let cgImage = upright.cgImage else { throw Failure.noSubject }
-        let request = VNGenerateForegroundInstanceMaskRequest()
-        let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up)
-        try handler.perform([request])
-        guard let result = request.results?.first, !result.allInstances.isEmpty else { throw Failure.noSubject }
-        let buffer = try result.generateMaskedImage(ofInstances: result.allInstances, from: handler,
-                                                    croppedToInstancesExtent: true)
-        let subject = CIImage(cvPixelBuffer: buffer)
-        let extent = subject.extent
-        guard extent.width > 8, extent.height > 8 else { throw Failure.noSubject }
-
-        // 白いふち：被写体の形を白で塗り、丸く太らせて下に敷く
-        let edge = max(extent.width, extent.height) * 0.035
-        let zero = CIVector(x: 0, y: 0, z: 0, w: 0)
-        let white = subject.applyingFilter("CIColorMatrix", parameters: [
-            "inputRVector": zero, "inputGVector": zero, "inputBVector": zero,
-            "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 1),
-            "inputBiasVector": CIVector(x: 1, y: 1, z: 1, w: 0),
-        ])
-        let border = white
-            .applyingFilter("CIMorphologyMaximum", parameters: [kCIInputRadiusKey: edge])
-            .cropped(to: extent.insetBy(dx: -edge * 1.5, dy: -edge * 1.5))
-        let sticker = subject.composited(over: border)
-        let context = CIContext()
-        guard let output = context.createCGImage(sticker, from: sticker.extent) else { throw Failure.noSubject }
-        let made = UIImage(cgImage: output)
-        return upright(made, maxPixel: 800)
-    }
-
-    /// 向きを上にそろえ、長い辺を maxPixel 以下に（透明はそのまま）
-    nonisolated private static func upright(_ image: UIImage, maxPixel: CGFloat) -> UIImage {
+    /// 向きを上にそろえ、長い辺を maxPixel 以下に縮める（透明はそのまま）
+    nonisolated static func upright(_ image: UIImage, maxPixel: CGFloat) -> UIImage {
         let longest = max(image.size.width, image.size.height)
         let ratio = min(1, maxPixel / max(longest, 1))
         let size = CGSize(width: (image.size.width * ratio).rounded(), height: (image.size.height * ratio).rounded())
@@ -147,5 +373,66 @@ enum StickerMaker {
         return UIGraphicsImageRenderer(size: size, format: format).image { _ in
             image.draw(in: CGRect(origin: .zero, size: size))
         }
+    }
+
+    /// 被写体を探す（見つからなければ Failure.noSubject）
+    nonisolated static func subjects(in image: UIImage) async throws -> Subjects {
+        try await Task.detached(priority: .userInitiated) {
+            guard let cgImage = image.cgImage else { throw Failure.noSubject }
+            let request = VNGenerateForegroundInstanceMaskRequest()
+            let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up)
+            try handler.perform([request])
+            guard let result = request.results?.first, !result.allInstances.isEmpty else { throw Failure.noSubject }
+            return Subjects(observation: result, handler: handler, size: image.size)
+        }.value
+    }
+
+    /// 線（画像の中の座標、左上が 0）で切り抜く。線の外は透明、線の範囲に詰める
+    nonisolated static func cut(_ image: UIImage, along path: CGPath) -> CIImage? {
+        let bounds = path.boundingBoxOfPath.intersection(CGRect(origin: .zero, size: image.size)).integral
+        guard bounds.width > 4, bounds.height > 4 else { return nil }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let clipped = UIGraphicsImageRenderer(size: bounds.size, format: format).image { context in
+            let cg = context.cgContext
+            cg.translateBy(x: -bounds.minX, y: -bounds.minY)
+            cg.addPath(path)
+            cg.clip()
+            image.draw(at: .zero)
+        }
+        return clipped.cgImage.map { CIImage(cgImage: $0) }
+    }
+
+    /// 切り抜いたものに白いふちを付けて、シールの画像にする
+    nonisolated static func finish(_ subject: CIImage, edge: StickerEdge) -> UIImage? {
+        let extent = subject.extent
+        guard extent.width > 4, extent.height > 4 else { return nil }
+        var sticker = subject
+        if edge != .none {
+            let width = max(extent.width, extent.height) * edge.ratio
+            let zero = CIVector(x: 0, y: 0, z: 0, w: 0)
+            let white = subject.applyingFilter("CIColorMatrix", parameters: [
+                "inputRVector": zero, "inputGVector": zero, "inputBVector": zero,
+                "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 1),
+                "inputBiasVector": CIVector(x: 1, y: 1, z: 1, w: 0),
+            ])
+            let border = white
+                .applyingFilter("CIMorphologyMaximum", parameters: [kCIInputRadiusKey: width])
+                .cropped(to: extent.insetBy(dx: -width * 1.5, dy: -width * 1.5))
+            sticker = subject.composited(over: border)
+        }
+        guard let output = CIContext().createCGImage(sticker, from: sticker.extent) else { return nil }
+        return upright(UIImage(cgImage: output), maxPixel: 800)
+    }
+
+    /// まとめて作るとき：いちばん大きく写っているものを自動で切り抜き、細い白ふちを付ける（見つからなければ nil）
+    nonisolated static func autoSticker(from image: UIImage) async -> UIImage? {
+        let source = upright(image, maxPixel: 1400)
+        guard let found = try? await subjects(in: source) else { return nil }
+        return await Task.detached(priority: .userInitiated) { () -> UIImage? in
+            guard let piece = try? found.cut(found.all) else { return nil }
+            return finish(piece, edge: .thin)
+        }.value
     }
 }
