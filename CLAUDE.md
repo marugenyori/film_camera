@@ -153,6 +153,8 @@
 - 必要な Secrets：`APPLE_TEAM_ID`、`BUNDLE_ID`（`com.marugenyori.filmcamera`）、`ASC_KEY_ID`、`ASC_ISSUER_ID`、`ASC_KEY_P8`
 - Bundle ID はビルド設定 `APP_BUNDLE_ID` で渡す。`PRODUCT_BUNDLE_IDENTIFIER` をコマンドラインで上書きしない
 
+- CloudKit のスキーマ：`.github/workflows/cloudkit-schema.yml` が、`Config/CloudKitSchema.ckdb` を main に入れたとき（と手動）に `xcrun cktool import-schema` で開発用（Development）に読み込み、本番（Production）にも読み込めるか試す（Apple が受け付けなければ、Console の「Deploy Schema Changes...」を持ち主が 1 回押す）。Secrets の `CK_MANAGEMENT_TOKEN`（CloudKit Console で作る管理用トークン。データには触れない）が必要
+
 ## コードを変えるときの注意
 
 - **複数行文字列（`"""`）**：中の行が、閉じる `"""` より左に出るとコンパイルエラーになる

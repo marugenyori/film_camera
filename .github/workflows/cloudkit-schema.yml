@@ -1,0 +1,72 @@
+name: CloudKit Schema
+
+# Config/CloudKitSchema.ckdb を iCloud（CloudKit）に読み込む。
+# 開発用（Development）へ読み込んだあと、本番（Production）にも読み込めるか試す。
+# Apple が本番への直接の読み込みを受け付けないときは、CloudKit Console の「Deploy Schema Changes...」を 1 回押す必要がある
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Config/CloudKitSchema.ckdb"
+      - ".github/workflows/cloudkit-schema.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: cloudkit-schema
+  cancel-in-progress: false
+
+jobs:
+  schema:
+    name: スキーマの読み込み
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    env:
+      # CloudKit Console で作る管理用トークン（Secrets の CK_MANAGEMENT_TOKEN）
+      CLOUDKIT_MANAGEMENT_TOKEN: ${{ secrets.CK_MANAGEMENT_TOKEN }}
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      CONTAINER: iCloud.${{ secrets.BUNDLE_ID }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: トークンがあるか
+        run: |
+          if [ -z "$CLOUDKIT_MANAGEMENT_TOKEN" ]; then
+            echo "::error::Secrets に CK_MANAGEMENT_TOKEN がありません（CloudKit Console で管理用トークンを作って登録してください）"
+            exit 1
+          fi
+
+      - name: Xcode 26 を選ぶ
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -v beta | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcrun cktool --version || true
+
+      - name: 開発用（Development）に読み込む
+        run: |
+          xcrun cktool import-schema \
+            --team-id "$TEAM_ID" \
+            --container-id "$CONTAINER" \
+            --environment development \
+            --validate \
+            --file Config/CloudKitSchema.ckdb
+          echo "### 開発用（Development）に読み込みました" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 本番（Production）に読み込む（できれば）
+        id: production
+        continue-on-error: true
+        run: |
+          xcrun cktool import-schema \
+            --team-id "$TEAM_ID" \
+            --container-id "$CONTAINER" \
+            --environment production \
+            --file Config/CloudKitSchema.ckdb
+
+      - name: 結果
+        if: always()
+        run: |
+          if [ "${{ steps.production.outcome }}" = "success" ]; then
+            echo "### 本番（Production）にも反映しました。Console での作業はいりません" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### 本番（Production）へはここから反映できませんでした" >> "$GITHUB_STEP_SUMMARY"
+            echo "CloudKit Console →「Schema」→「Deploy Schema Changes...」→「Deploy」を押してください（開発用には読み込み済みです）" >> "$GITHUB_STEP_SUMMARY"
+          fi
