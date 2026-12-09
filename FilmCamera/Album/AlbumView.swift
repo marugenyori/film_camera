@@ -964,6 +964,7 @@ private struct AlbumViewer: View {
     /// 落書きする写真
     @State private var doodling: DoodleTarget?
     @State private var makingSticker: StickerSource?
+    @State private var pickingSticker = false
     /// 撮った場所の名前（写真ごと）
     @State private var places: [CKRecord.ID: String] = [:]
     @State private var confirmingRevert = false
@@ -1009,7 +1010,8 @@ private struct AlbumViewer: View {
             if danmakuOn, let photo = current {
                 DanmakuLayer(source: store.reactions[photo.id.recordName] ?? [],
                              photoID: photo.id.recordName,
-                             isMine: { store.isMine($0) })
+                             isMine: { store.isMine($0) },
+                             stickerImage: { store.stickerImage(of: $0) })
                     .id(photo.id.recordName)   // 写真ごとに流し直す
             }
 
@@ -1030,6 +1032,14 @@ private struct AlbumViewer: View {
             if let photo = current {
                 CommentsSheet(store: store, photo: photo)
                     .presentationDetents([.medium, .large])
+            }
+        }
+        .sheet(isPresented: $pickingSticker) {
+            if let photo = current {
+                StickerPickerSheet { item in
+                    Task { await store.toggleSticker(named: item.name, on: photo, from: item) }
+                }
+                .presentationDetents([.medium, .large])
             }
         }
         .sheet(item: $makingSticker) { source in
@@ -1188,6 +1198,42 @@ private struct AlbumViewer: View {
         let extra = store.emojis(of: photo).map(\.emoji).filter { !Self.quickEmojis.contains($0) }
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
+                // シールの反応（Discord の絵文字のように、同じシールを押すと自分も付けられる）
+                ForEach(store.stickers(of: photo), id: \.name) { entry in
+                    let mine = store.hasStuck(photo, name: entry.name)
+                    Button {
+                        Task { await store.toggleSticker(named: entry.name, on: photo) }
+                    } label: {
+                        HStack(spacing: 3) {
+                            Group {
+                                if let first = entry.people.first, let image = store.stickerImage(of: first) {
+                                    Image(uiImage: image).resizable().scaledToFit()
+                                } else {
+                                    Image(systemName: "seal")
+                                }
+                            }
+                            .frame(width: 26, height: 26)
+                            Text("\(entry.people.count)").font(.caption.weight(.bold).monospacedDigit())
+                        }
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(mine ? Deck.orange.opacity(0.85) : .white.opacity(0.12)))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(":\(entry.name): \(entry.people.count)")
+                    .sensoryFeedback(.selection, trigger: mine)
+                }
+                // 自分のシール帳から選んで付ける
+                Button {
+                    pickingSticker = true
+                } label: {
+                    Image(systemName: "seal")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(width: 34, height: 32)
+                        .background(Capsule().fill(.white.opacity(0.12)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("シールで反応する")
                 ForEach(Self.quickEmojis + extra, id: \.self) { emoji in
                     let mine = store.hasReacted(photo, with: emoji)
                     Button {
@@ -1403,11 +1449,13 @@ private struct DanmakuLayer: View {
     let source: [AlbumReaction]
     let photoID: String
     let isMine: (String?) -> Bool
+    let stickerImage: (AlbumReaction) -> UIImage?
 
     private struct Item {
         let text: String
         let big: Bool
         let mine: Bool
+        var image: UIImage? = nil
     }
 
     private struct Flight: Identifiable {
@@ -1458,6 +1506,13 @@ private struct DanmakuLayer: View {
     }
 
     private func draw(_ item: Item, at point: CGPoint, in context: inout GraphicsContext) {
+        if let image = item.image {
+            // シールは画像のまま流す
+            let height: CGFloat = 46
+            let width = height * image.size.width / max(image.size.height, 1)
+            context.draw(Image(uiImage: image), in: CGRect(x: point.x, y: point.y - height / 2, width: width, height: height))
+            return
+        }
         let font: Font = item.big ? .system(size: 32) : .title3.weight(.bold)
         let fill = context.resolve(Text(item.text).font(font).foregroundColor(.white))
         let edge = context.resolve(Text(item.text).font(font).foregroundColor(.black.opacity(0.75)))
@@ -1480,6 +1535,9 @@ private struct DanmakuLayer: View {
         case .like: return Item(text: "❤️", big: true, mine: isMine(reaction.creator))
         case .emoji: return Item(text: reaction.text, big: true, mine: isMine(reaction.creator))
         case .comment: return Item(text: reaction.text, big: false, mine: isMine(reaction.creator))
+        case .sticker:
+            return Item(text: ":\(reaction.text):", big: false, mine: isMine(reaction.creator),
+                        image: stickerImage(reaction))
         }
     }
 
@@ -1514,7 +1572,8 @@ private struct DanmakuLayer: View {
         let now = Date()
         let lane = (0..<lanes).first { (laneFree[$0] ?? .distantPast) <= now }
             ?? (0..<lanes).min { (laneFree[$0] ?? now) < (laneFree[$1] ?? now) } ?? 0
-        let width = CGFloat(item.text.count) * (item.big ? 36 : 21)
+        let width = item.image.map { 46 * $0.size.width / max($0.size.height, 1) }
+            ?? CGFloat(item.text.count) * (item.big ? 36 : 21)
         let speed = (size.width + width) / Self.duration
         // 前のコメントの後ろが、少し離れるまで同じ段は使わない
         laneFree[lane] = now.addingTimeInterval(Double((width + 50) / speed))

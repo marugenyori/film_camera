@@ -175,6 +175,9 @@ enum AlbumActivity {
             case "like" where mine:
                 events.append(Event(title: "❤️ \(who)さんがあなたの写真にいいね",
                                     body: "タップして写真を見る", album: albumTitle, imageURL: thumbnailFile(photo)))
+            case "sticker" where mine:
+                events.append(Event(title: "\(who)さんがあなたの写真にシール :\(text):",
+                                    body: "タップして写真を見る", album: albumTitle, imageURL: thumbnailFile(photo)))
             case "emoji" where mine:
                 events.append(Event(title: "\(who)さんがあなたの写真に \(text)",
                                     body: "タップして写真を見る", album: albumTitle, imageURL: thumbnailFile(photo)))

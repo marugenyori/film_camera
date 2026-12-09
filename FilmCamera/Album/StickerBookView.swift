@@ -635,3 +635,71 @@ private struct MakerKeyStyle: ButtonStyle {
             .animation(.snappy(duration: 0.08), value: pressed)
     }
 }
+
+// MARK: - シールで反応する
+
+/// 写真への反応に使うシールを、自分のシール帳から選ぶ（Discord の絵文字の一覧のように、名前で探せる）
+struct StickerPickerSheet: View {
+    let onPick: (StickerItem) -> Void
+    @ObservedObject private var book = StickerBook.shared
+    @Environment(\.dismiss) private var dismiss
+    @State private var search = ""
+
+    private var shown: [StickerItem] {
+        let key = search.trimmingCharacters(in: .whitespaces).lowercased()
+            .trimmingCharacters(in: CharacterSet(charactersIn: ":"))
+        guard !key.isEmpty else { return book.items }
+        return book.items.filter { $0.name.contains(key) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                if book.items.isEmpty {
+                    Text("シール帳にシールがありません。写真を開いて「シール」で作れます。")
+                        .font(.footnote)
+                        .foregroundStyle(Deck.print)
+                        .padding(24)
+                } else {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 72), spacing: 10)], spacing: 12) {
+                        ForEach(shown) { item in
+                            Button {
+                                onPick(item)
+                                dismiss()
+                            } label: {
+                                VStack(spacing: 3) {
+                                    Group {
+                                        if let image = book.image(item) {
+                                            Image(uiImage: image).resizable().scaledToFit()
+                                        } else {
+                                            Color.clear
+                                        }
+                                    }
+                                    .frame(height: 60)
+                                    Text(":\(item.name):")
+                                        .font(.caption2.monospaced())
+                                        .foregroundStyle(Deck.print)
+                                        .lineLimit(1)
+                                        .truncationMode(.middle)
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(16)
+                }
+            }
+            .background(Deck.body.ignoresSafeArea())
+            .searchable(text: $search, prompt: ":名前: で探す")
+            .navigationTitle("シールで反応")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Deck.body, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("閉じる") { dismiss() }
+                }
+            }
+        }
+    }
+}

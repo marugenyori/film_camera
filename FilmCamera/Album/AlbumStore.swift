@@ -24,12 +24,12 @@ struct AlbumPhoto: Identifiable, Equatable {
 
 /// 写真へのいいね・絵文字・コメント（レコード型 AlbumReaction。写真と同じゾーンに置くので、アルバムのメンバー全員に見える）
 struct AlbumReaction: Identifiable, Equatable {
-    enum Kind: String { case like, emoji, comment }
+    enum Kind: String { case like, emoji, comment, sticker }
     let id: CKRecord.ID
     /// どの写真への反応か（写真のレコード名）
     let photo: String
     let kind: Kind
-    /// 絵文字、またはコメントの文
+    /// 絵文字、コメントの文、またはシールの名前
     let text: String
     let creator: String?
     let createdAt: Date
@@ -266,7 +266,7 @@ final class AlbumStore: ObservableObject {
             let changes = try await db.configuredWith(configuration: Self.urgent) { db in
                 try await db.recordZoneChanges(inZoneWith: album.zoneID, since: since,
                                                desiredKeys: ["thumbnail", "takenAt", "mode", "location", "edited",
-                                                             "photo", "kind", "text", "createdAt"])
+                                                             "photo", "kind", "text", "createdAt", "sticker"])
             }
             for (_, result) in changes.modificationResultsByID {
                 guard case .success(let modification) = result else { continue }
@@ -294,6 +294,14 @@ final class AlbumStore: ObservableObject {
                     }
                 case Self.reactionType:
                     guard let photo = record["photo"] as? String, let kind = record["kind"] as? String else { continue }
+                    // シールの反応は、画像を控えに取っておく
+                    if let url = (record["sticker"] as? CKAsset)?.fileURL, let data = try? Data(contentsOf: url) {
+                        let file = cache.stickerURL(name)
+                        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(),
+                                                                 withIntermediateDirectories: true)
+                        try? data.write(to: file, options: .atomic)
+                        stickerMemory[file.path] = nil
+                    }
                     state.reactions[name] = AlbumCache.Reaction(
                         name: name, photo: photo, kind: kind,
                         text: record["text"] as? String ?? "",
@@ -520,6 +528,51 @@ final class AlbumStore: ObservableObject {
             .sorted { $0.people.count > $1.people.count || ($0.people.count == $1.people.count && $0.emoji < $1.emoji) }
     }
 
+    /// シールごとの反応（名前でまとめる。よく使われた順）
+    func stickers(of photo: AlbumPhoto) -> [(name: String, people: [AlbumReaction])] {
+        let list = (reactions[photo.id.recordName] ?? []).filter { $0.kind == .sticker }
+        return Dictionary(grouping: list, by: \.text)
+            .map { (name: $0.key, people: $0.value) }
+            .sorted { $0.people.count > $1.people.count || ($0.people.count == $1.people.count && $0.name < $1.name) }
+    }
+
+    func hasStuck(_ photo: AlbumPhoto, name: String) -> Bool {
+        stickers(of: photo).first { $0.name == name }?.people.contains { isMine($0.creator) } ?? false
+    }
+
+    private var stickerMemory: [String: UIImage] = [:]
+
+    /// シールの反応の画像
+    func stickerImage(of reaction: AlbumReaction) -> UIImage? {
+        guard let album = selected else { return nil }
+        let file = AlbumCache(albumID: album.id).stickerURL(reaction.id.recordName)
+        if let image = stickerMemory[file.path] { return image }
+        guard let image = UIImage(contentsOfFile: file.path) else { return nil }
+        stickerMemory[file.path] = image
+        return image
+    }
+
+    /// シールで反応する・外す。自分のシール帳のシールか、ほかの人が付けた同じ名前のシールの画像を使う
+    func toggleSticker(named name: String, on photo: AlbumPhoto, from item: StickerItem? = nil) async {
+        let list = reactions[photo.id.recordName] ?? []
+        if let mine = list.first(where: { $0.kind == .sticker && $0.text == name && isMine($0.creator) }) {
+            await removeReaction(mine)
+            return
+        }
+        let file: URL?
+        if let item {
+            file = StickerBook.shared.fileURL(item)
+        } else if let own = StickerBook.shared.items.first(where: { $0.name == name }) {
+            file = StickerBook.shared.fileURL(own)
+        } else if let album = selected, let other = list.first(where: { $0.kind == .sticker && $0.text == name }) {
+            file = AlbumCache(albumID: album.id).stickerURL(other.id.recordName)
+        } else {
+            file = nil
+        }
+        guard let file, FileManager.default.fileExists(atPath: file.path) else { return }
+        await addReaction(to: photo, kind: .sticker, text: name, key: "sticker-" + name, asset: file)
+    }
+
     func hasLiked(_ photo: AlbumPhoto) -> Bool { likes(of: photo).contains { isMine($0.creator) } }
 
     func hasReacted(_ photo: AlbumPhoto, with emoji: String) -> Bool {
@@ -554,7 +607,8 @@ final class AlbumStore: ObservableObject {
     }
 
     /// 反応を保存する。いいねと絵文字は「写真＋人＋種類」で 1 つだけになるよう、決まった名前のレコードにする
-    private func addReaction(to photo: AlbumPhoto, kind: AlbumReaction.Kind, text: String, key: String?) async {
+    private func addReaction(to photo: AlbumPhoto, kind: AlbumReaction.Kind, text: String, key: String?,
+                             asset: URL? = nil) async {
         guard let album = selected else { return }
         let me = myRecordName ?? CKCurrentUserDefaultName
         let name = key.map { "\($0)-\(photo.id.recordName)-\(me)" } ?? UUID().uuidString
@@ -566,6 +620,15 @@ final class AlbumStore: ObservableObject {
         record["createdAt"] = Date() as NSDate
         let author = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
         if !author.isEmpty { record["author"] = author as NSString }
+        if let asset {
+            record["sticker"] = CKAsset(fileURL: asset)
+            // すぐ画面に出せるよう、控えにも置く
+            let file = AlbumCache(albumID: album.id).stickerURL(name)
+            try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? FileManager.default.removeItem(at: file)
+            try? FileManager.default.copyItem(at: asset, to: file)
+            stickerMemory[file.path] = nil
+        }
         // 先に画面に出しておく（失敗したら戻す）
         let pending = AlbumReaction(id: recordID, photo: photo.id.recordName, kind: kind, text: text,
                                     creator: CKCurrentUserDefaultName, createdAt: Date(), author: author)

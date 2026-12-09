@@ -110,7 +110,13 @@ struct AlbumCache {
         }
     }
 
+    /// シールの反応の画像（PNG）
+    func stickerURL(_ name: String) -> URL {
+        folder.appendingPathComponent("stickers", isDirectory: true).appendingPathComponent(name + ".png")
+    }
+
     func removeImages(_ name: String) {
+        try? FileManager.default.removeItem(at: stickerURL(name))
         try? FileManager.default.removeItem(at: thumbnailURL(name))
         try? FileManager.default.removeItem(at: fullURL(name))
     }

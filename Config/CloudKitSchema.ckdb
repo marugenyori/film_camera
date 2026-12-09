@@ -30,6 +30,7 @@ DEFINE SCHEMA
         createdAt       TIMESTAMP,
         kind            STRING,
         photo           STRING,
+        sticker         ASSET,
         text            STRING,
         GRANT WRITE TO "_creator",
         GRANT CREATE TO "_icloud",
