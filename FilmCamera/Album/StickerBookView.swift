@@ -286,7 +286,7 @@ private struct BookPageView: View {
 
     /// ページごとに決まった位置のキラキラ
     private func sparkles(in size: CGSize) -> some View {
-        var generator = SeededRandom(seed: UInt64(index + 1) * 2654435761)
+        var generator = SparkleRandom(seed: UInt64(index + 1) * 2654435761)
         let points = (0..<5).map { _ in
             CGPoint(x: generator.next() * size.width, y: generator.next() * size.height)
         }
@@ -304,7 +304,7 @@ private struct BookPageView: View {
 }
 
 /// 毎回同じ並びになる乱数（キラキラの位置を、開くたびに変えないため）
-private struct SeededRandom {
+private struct SparkleRandom {
     var state: UInt64
     init(seed: UInt64) { state = seed == 0 ? 1 : seed }
     mutating func next() -> CGFloat {
