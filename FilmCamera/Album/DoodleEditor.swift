@@ -103,6 +103,26 @@ struct DoodleEditor: View {
                 modeKey("もじ", "character.cursor.ibeam", .text)
                 modeKey("スタンプ", "star.square.on.square", .sticker)
                 Spacer()
+                if let selected, mode != .pen, stickers.count > 1,
+                   let index = stickers.firstIndex(where: { $0.id == selected }) {
+                    // 重なりの上下（あとに並んでいるほど上に描かれる）
+                    Button {
+                        let sticker = stickers.remove(at: index)
+                        stickers.insert(sticker, at: min(index + 1, stickers.count))
+                    } label: {
+                        Image(systemName: "square.2.layers.3d.top.filled")
+                    }
+                    .disabled(index == stickers.count - 1)
+                    .accessibilityLabel("選んだステッカーをひとつ上へ")
+                    Button {
+                        let sticker = stickers.remove(at: index)
+                        stickers.insert(sticker, at: max(index - 1, 0))
+                    } label: {
+                        Image(systemName: "square.2.layers.3d.bottom.filled")
+                    }
+                    .disabled(index == 0)
+                    .accessibilityLabel("選んだステッカーをひとつ下へ")
+                }
                 if let selected, mode != .pen {
                     Button {
                         stickers.removeAll { $0.id == selected }

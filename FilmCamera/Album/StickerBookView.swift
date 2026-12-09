@@ -744,6 +744,30 @@ struct StickerBookView: View {
             } label: {
                 Label("はがす（シールいれへ）", systemImage: "arrow.uturn.down")
             }
+            if let position = book.layerPosition(of: item), position.count > 1 {
+                let top = position.index == position.count - 1
+                let bottom = position.index == 0
+                Menu {
+                    Button { book.reorder(item, .front) } label: {
+                        Label("いちばん上へ", systemImage: "square.3.layers.3d.top.filled")
+                    }
+                    .disabled(top)
+                    Button { book.reorder(item, .forward) } label: {
+                        Label("ひとつ上へ", systemImage: "arrow.up")
+                    }
+                    .disabled(top)
+                    Button { book.reorder(item, .backward) } label: {
+                        Label("ひとつ下へ", systemImage: "arrow.down")
+                    }
+                    .disabled(bottom)
+                    Button { book.reorder(item, .back) } label: {
+                        Label("いちばん下へ", systemImage: "square.3.layers.3d.bottom.filled")
+                    }
+                    .disabled(bottom)
+                } label: {
+                    Label("かさなり（上・下）", systemImage: "square.3.layers.3d")
+                }
+            }
         }
         Button {
             chooseFriend(for: item)

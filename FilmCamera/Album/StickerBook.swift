@@ -220,14 +220,53 @@ final class StickerBook: ObservableObject {
         }
     }
 
-    /// 動かし終わった・大きさを変え終わったときに保存する（指を動かしている間は画面の中だけで動かす）
+    /// 動かし終わった・大きさを変え終わったときに保存する（指を動かしている間は画面の中だけで動かす）。
+    /// 重なりの上下は変えない（「かさなり」で下に送ったシールが、動かしただけで上に戻らないように）
     func move(_ item: StickerItem, x: Double, y: Double, scale: Double, angle: Double) {
         let page = item.placement?.page ?? 0
-        let top = (items.compactMap { $0.placement?.page == page ? $0.placement?.z : nil }.max() ?? 0) + 1
+        let z = items.first(where: { $0.id == item.id })?.placement?.z ?? item.placement?.z ?? 0
         update(item.id) {
             $0.placement = StickerPlacement(page: page, x: min(max(x, 0), 1), y: min(max(y, 0), 1),
-                                            scale: min(max(scale, 0.3), 3), angle: angle, z: top)
+                                            scale: min(max(scale, 0.3), 3), angle: angle, z: z)
         }
+    }
+
+    // MARK: 重なりの上下
+
+    enum Layer { case front, forward, backward, back }
+
+    /// 同じページで、このシールが下から何番目か（0 始まり）と、ページのシールの数
+    func layerPosition(of item: StickerItem) -> (index: Int, count: Int)? {
+        guard let page = item.placement?.page else { return nil }
+        let stack = placed(on: page)
+        guard let index = stack.firstIndex(where: { $0.id == item.id }) else { return nil }
+        return (index, stack.count)
+    }
+
+    /// いちばん上へ・ひとつ上へ・ひとつ下へ・いちばん下へ。変えるのはこのシールの z だけ（ほかのシールは送り直さない）
+    func reorder(_ item: StickerItem, _ layer: Layer) {
+        guard let page = item.placement?.page else { return }
+        let stack = placed(on: page)
+        guard let index = stack.firstIndex(where: { $0.id == item.id }) else { return }
+        let zs = stack.map { $0.placement?.z ?? 0 }
+        let others = zs.enumerated().filter { $0.offset != index }.map(\.element)
+        let newZ: Double
+        switch layer {
+        case .front:
+            guard index < stack.count - 1 else { return }
+            newZ = (others.max() ?? 0) + 1
+        case .back:
+            guard index > 0 else { return }
+            newZ = (others.min() ?? 0) - 1
+        case .forward:
+            guard index < stack.count - 1 else { return }
+            // ひとつ上のシールと、そのさらに上のシールの間に入れる
+            newZ = index + 2 < stack.count ? (zs[index + 1] + zs[index + 2]) / 2 : zs[index + 1] + 1
+        case .backward:
+            guard index > 0 else { return }
+            newZ = index - 2 >= 0 ? (zs[index - 1] + zs[index - 2]) / 2 : zs[index - 1] - 1
+        }
+        update(item.id) { $0.placement?.z = newZ }
     }
 
     /// はがして、シールいれに戻す
