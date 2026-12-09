@@ -1077,6 +1077,60 @@ final class AlbumStore: ObservableObject {
         return UIImage(cgImage: image)
     }
 
+    // MARK: - シールのやりとり
+
+    nonisolated static let stickerType = "AlbumSticker"
+
+    /// 選んでいるアルバムの、自分以外のメンバー（シールをあげる相手）
+    var stickerFriends: [(id: String, name: String)] {
+        members.filter { !isMine($0.key) }
+            .map { (id: $0.key, name: name(of: $0.key)) }
+            .sorted { $0.name < $1.name }
+    }
+
+    /// シールのコピーを、選んでいるアルバムのメンバーにあげる（相手あてのレコードをアルバムに置く）
+    func give(_ item: StickerItem, to member: String) async -> Bool {
+        guard let album = selected else { return false }
+        let record = CKRecord(recordType: Self.stickerType,
+                              recordID: CKRecord.ID(recordName: UUID().uuidString, zoneID: album.zoneID))
+        record["image"] = CKAsset(fileURL: StickerBook.shared.fileURL(item))
+        record["to"] = member as NSString
+        record["createdAt"] = Date() as NSDate
+        let author = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !author.isEmpty { record["author"] = author as NSString }
+        do {
+            let (saved, _) = try await database(for: album).modifyRecords(saving: [record], deleting: [],
+                                                                          savePolicy: .allKeys)
+            if case .failure(let error)? = saved[record.recordID] { throw error }
+            status = nil
+            return true
+        } catch {
+            status = "シールを送れませんでした：" + Self.describe(error)
+            return false
+        }
+    }
+
+    /// 全部のアルバムから、自分あてに届いたシールを受け取ってシール帳に入れる
+    func receiveStickers() async {
+        if myRecordName == nil { myRecordName = try? await Self.container.userRecordID().recordName }
+        guard let me = myRecordName else { return }
+        let book = StickerBook.shared
+        for album in albums {
+            let query = CKQuery(recordType: Self.stickerType, predicate: NSPredicate(format: "to == %@", me))
+            // iCloud の設定（スキーマ）にまだシールが無いときなどは、そのアルバムを飛ばす
+            guard let response = try? await database(for: album)
+                .records(matching: query, inZoneWith: album.zoneID, resultsLimit: 100) else { continue }
+            for (id, result) in response.matchResults where !book.hasReceived(id.recordName) {
+                guard case .success(let record) = result,
+                      let url = (record["image"] as? CKAsset)?.fileURL,
+                      let image = UIImage(contentsOfFile: url.path) else { continue }
+                let from = (record["author"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+                    ?? name(of: record.creatorUserRecordID?.recordName)
+                book.receive(image, from: from, record: id.recordName)
+            }
+        }
+    }
+
     /// 処理が取り消されただけか（LINE などから戻ったとき、前の読み込みが取り消されて「コード 20」と出ていた）
     nonisolated private static func isCancellation(_ error: Error) -> Bool {
         if error is CancellationError { return true }

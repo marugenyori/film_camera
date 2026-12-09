@@ -5,7 +5,7 @@ import PhotosUI
 import SwiftUI
 
 /// アルバムの画面の色（カメラの画面と同じ、teenage engineering 風の灰色の筐体とオレンジ）
-private enum Deck {
+enum Deck {
     static let body = Color(red: 0.867, green: 0.863, blue: 0.843)
     static let key = Color(red: 0.961, green: 0.957, blue: 0.941)
     static let ink = Color(red: 0.11, green: 0.11, blue: 0.11)
@@ -47,6 +47,8 @@ struct AlbumView: View {
     /// 写真を地図で見る
     @State private var showingMap = false
     @State private var showingExilim = false
+    @State private var showingStickers = false
+    @ObservedObject private var book = StickerBook.shared
 
     private let columns = [GridItem(.adaptive(minimum: 104), spacing: 3)]
 
@@ -95,6 +97,7 @@ struct AlbumView: View {
             .task {
                 AlbumNotifier.shared.requestPermission()
                 await store.refresh()
+                await store.receiveStickers()
             }
             .onChange(of: store.selectedID) { _, _ in
                 personFilter = nil
@@ -163,6 +166,9 @@ struct AlbumView: View {
             }
             .fullScreenCover(isPresented: $showingExilim) {
                 ExilimView()
+            }
+            .sheet(isPresented: $showingStickers) {
+                StickerBookView(store: store)
             }
         }
     }
@@ -686,6 +692,8 @@ struct AlbumView: View {
                         gamesButton(onOpenGames)
                             .offset(x: -96)
                     }
+                    stickerButton
+                        .offset(x: 96)
                 }
             }
         }
@@ -727,6 +735,29 @@ struct AlbumView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("ゲームで遊ぶ")
+    }
+
+    /// シール帳を開く小さなボタン（カメラのボタンの右）。もらったシールがあるとランプがつく
+    private var stickerButton: some View {
+        Button {
+            showingStickers = true
+        } label: {
+            ZStack(alignment: .topTrailing) {
+                Circle()
+                    .fill(Deck.key)
+                    .shadow(color: .black.opacity(0.25), radius: 0, x: 0, y: 3)
+                Image(systemName: "seal.fill")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Deck.ink)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if book.unseen > 0 {
+                    Circle().fill(Deck.orange).frame(width: 6, height: 6).padding(9)
+                }
+            }
+            .frame(width: 54, height: 54)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(book.unseen > 0 ? "シール帳（新しいシールがあります）" : "シール帳")
     }
 
     private var selectionBar: some View {
@@ -931,6 +962,7 @@ private struct AlbumViewer: View {
     @AppStorage("albumDanmaku") private var danmakuOn = true
     /// 落書きする写真
     @State private var doodling: DoodleTarget?
+    @State private var makingSticker: StickerSource?
     /// 撮った場所の名前（写真ごと）
     @State private var places: [CKRecord.ID: String] = [:]
     @State private var confirmingRevert = false
@@ -998,6 +1030,9 @@ private struct AlbumViewer: View {
                 CommentsSheet(store: store, photo: photo)
                     .presentationDetents([.medium, .large])
             }
+        }
+        .sheet(item: $makingSticker) { source in
+            StickerMakeSheet(source: source.image)
         }
         .fullScreenCover(item: $doodling) { target in
             DoodleEditor(image: target.image) { result in
@@ -1265,6 +1300,11 @@ private struct AlbumViewer: View {
                         doodling = DoodleTarget(photo: photo, image: image)
                     } label: {
                         actionKey("落書き", systemImage: "pencil.tip.crop.circle")
+                    }
+                    Button {
+                        makingSticker = StickerSource(image: image)
+                    } label: {
+                        actionKey("シール", systemImage: "seal")
                     }
                 }
                 if store.isEdited(photo.id) {

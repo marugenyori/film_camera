@@ -13,6 +13,7 @@ struct DoodleEditor: View {
     let onSave: (UIImage) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var canvas = PKCanvasView()
+    @ObservedObject private var book = StickerBook.shared
     @State private var mode: Mode = .pen
     @State private var stickers: [Sticker] = []
     @State private var selected: UUID?
@@ -211,6 +212,22 @@ struct DoodleEditor: View {
     private var stickerTray: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
+                // シール帳のシール
+                ForEach(book.items) { item in
+                    if let picture = book.image(item) {
+                        Button {
+                            add(Sticker(kind: .custom, text: "", image: picture))
+                        } label: {
+                            Image(uiImage: picture)
+                                .resizable()
+                                .scaledToFit()
+                                .padding(4)
+                                .frame(width: 48, height: 48)
+                                .background(RoundedRectangle(cornerRadius: 10).fill(.white.opacity(0.12)))
+                        }
+                        .accessibilityLabel("シール")
+                    }
+                }
                 ForEach(Sticker.Kind.textKinds, id: \.self) { kind in
                     Button {
                         entryText = kind.defaultText
@@ -325,7 +342,7 @@ struct DoodleEditor: View {
     }
 
     private func edit(_ sticker: Sticker) {
-        guard sticker.kind != .emoji else { return }
+        guard sticker.kind != .emoji, sticker.kind != .custom else { return }
         selected = sticker.id
         entryText = sticker.text
         textEntry = TextEntry(newKind: nil, editing: sticker.id)
@@ -415,6 +432,8 @@ struct Sticker: Identifiable {
         case pixel
         /// PSP のメニューのような、細くて光る文字
         case xmb
+        /// シール帳のシール（写真から切り抜いたもの）
+        case custom
 
         static let textKinds: [Kind] = [.boxLogo, .nameTag, .caution, .dateStamp, .bubble, .tape]
         /// 文字のモードで選べる種類
@@ -432,6 +451,7 @@ struct Sticker: Identifiable {
             case .chat: return "チャット"
             case .pixel: return "ドット文字"
             case .xmb: return "XMB 風の文字"
+            case .custom: return "シール"
             }
         }
 
@@ -445,7 +465,7 @@ struct Sticker: Identifiable {
             case .dateStamp: return Self.today
             case .bubble: return "やっほー！"
             case .tape: return "memories"
-            case .chat, .pixel, .xmb: return ""
+            case .chat, .pixel, .xmb, .custom: return ""
             }
         }
 
@@ -487,11 +507,14 @@ struct Sticker: Identifiable {
     var angle: Angle = .zero
     /// 文字の色（`palette` の番号）
     var tint = 0
+    /// シール帳のシールの画像
+    var image: UIImage?
 
-    init(kind: Kind, text: String, tint: Int = 0) {
+    init(kind: Kind, text: String, tint: Int = 0, image: UIImage? = nil) {
         self.kind = kind
         self.text = text
         self.tint = tint
+        self.image = image
     }
 
     /// 文字の色：黒・白・赤・青・緑・ピンク（お絵かきチャットのような、はっきりした色）
@@ -514,6 +537,14 @@ struct StickerView: View {
         case .emoji:
             Text(sticker.text)
                 .font(.system(size: base * 0.55))
+
+        case .custom:
+            if let image = sticker.image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: base * 0.9, height: base * 0.9)
+            }
 
         case .boxLogo:
             Text(sticker.text)
