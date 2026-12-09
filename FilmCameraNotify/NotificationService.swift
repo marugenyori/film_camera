@@ -1,39 +1,95 @@
+import Foundation
 import UserNotifications
 
 /// iCloud から届いた「共有アルバムが変わった」というプッシュを、表示する前に書き換える拡張。
 /// iCloud から変更を読んで、「〇〇さんがコメントしました：本文」のような通知にする。
-/// 友だちの動きでなかったとき（自分の別の端末での変更など）は、文を空にして表示しない
+/// 友だちの動きでなかったとき（自分の別の端末での変更など）は、文を空にして表示しない。
+///
+/// iCloud のプッシュは何通か続けて届くことがある。前はそれぞれが同時に同じ位置から読みに行き、
+/// 書き換えが間に合わないと、そのままの文「新しいコメントや写真があります」が何件も並んだ（2026年12月、実機で 3 件）。
+/// いまは読み取りを 1 つずつ順番にし（あとの分は前の分が読んだ続きから読むのですぐ終わる）、
+/// 時間切れのときも、そのままの文を出すのは先頭の 1 件だけにする
 final class NotificationService: UNNotificationServiceExtension {
+    private let lock = NSLock()
     private var contentHandler: ((UNNotificationContent) -> Void)?
     private var content: UNMutableNotificationContent?
+    /// 前の読み取りの後ろに並んだか（時間切れのとき、並んでいた分は出さない）
+    private var queued = false
 
     override func didReceive(_ request: UNNotificationRequest,
                              withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void) {
-        self.contentHandler = contentHandler
         let content = (request.content.mutableCopy() as? UNMutableNotificationContent) ?? UNMutableNotificationContent()
+        lock.lock()
+        self.contentHandler = contentHandler
         self.content = content
+        lock.unlock()
         Task {
-            let events = await AlbumActivity.fetch(notify: true)
+            let (task, queued) = await FetchQueue.shared.enqueue()
+            lock.lock()
+            self.queued = queued
+            lock.unlock()
+            let events = await task.value
+            lock.lock()
             if events.isEmpty {
-                content.title = ""
-                content.subtitle = ""
-                content.body = ""
-                content.sound = nil
+                Self.hide(content)
             } else {
                 AlbumActivity.fill(content, with: events[0], others: events.count - 1)
             }
+            lock.unlock()
             finish()
         }
     }
 
-    /// 時間切れ（約 30 秒）のときは、届いたままの文で出す
+    /// 時間切れ（約 30 秒）のとき：先頭の 1 件だけ届いたままの文で出し、後ろに並んでいた分は出さない
     override func serviceExtensionTimeWillExpire() {
+        lock.lock()
+        if queued, let content { Self.hide(content) }
+        lock.unlock()
         finish()
     }
 
+    /// 文を空にすると、通知は表示されない
+    private static func hide(_ content: UNMutableNotificationContent) {
+        content.title = ""
+        content.subtitle = ""
+        content.body = ""
+        content.sound = nil
+        content.attachments = []
+    }
+
     private func finish() {
-        guard let handler = contentHandler, let content else { return }
+        lock.lock()
+        let handler = contentHandler
+        let content = self.content
         contentHandler = nil
+        lock.unlock()
+        guard let handler, let content else { return }
         handler(content)
+    }
+}
+
+/// iCloud からの読み取りを 1 つずつ順番に行う（同じ変更を何度も通知しないため）
+private actor FetchQueue {
+    static let shared = FetchQueue()
+    private var last: Task<[AlbumActivity.Event], Never>?
+    private var running = 0
+
+    /// 読み取りを予約する。前の読み取りがまだ終わっていなければ、その後ろに並んだことも返す
+    func enqueue() -> (Task<[AlbumActivity.Event], Never>, Bool) {
+        let previous = last
+        let queued = running > 0
+        running += 1
+        let task = Task { () -> [AlbumActivity.Event] in
+            _ = await previous?.value
+            let events = await AlbumActivity.fetch(notify: true)
+            await self.done()
+            return events
+        }
+        last = task
+        return (task, queued)
+    }
+
+    private func done() {
+        running -= 1
     }
 }

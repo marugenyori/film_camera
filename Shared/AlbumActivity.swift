@@ -44,10 +44,19 @@ enum AlbumActivity {
     static func fetch(notify: Bool) async -> [Event] {
         let container = Self.container
         let me = await myRecordName(container)
-        var events: [Event] = []
-        for (db, scope) in [(container.privateCloudDatabase, "private"), (container.sharedCloudDatabase, "shared")] {
-            events += await changes(in: db, scope: scope, me: me, notify: notify)
+        // 通知の拡張は約 30 秒で打ち切られる。iCloud の読み取りが後回しにされないよう優先度を上げ、
+        // 1 回の問い合わせが止まったままにならないよう時間の上限を付け、自分と友だちのアルバムを同時に読む
+        let config = CKOperation.Configuration()
+        config.qualityOfService = .userInitiated
+        config.timeoutIntervalForRequest = 10
+        config.timeoutIntervalForResource = 20
+        async let own = container.privateCloudDatabase.configuredWith(configuration: config) { db in
+            await changes(in: db, scope: "private", me: me, notify: notify)
         }
+        async let friends = container.sharedCloudDatabase.configuredWith(configuration: config) { db in
+            await changes(in: db, scope: "shared", me: me, notify: notify)
+        }
+        let events = await own + friends
         return notify ? events : []
     }
 
