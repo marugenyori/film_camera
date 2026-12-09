@@ -99,6 +99,7 @@ struct AlbumView: View {
                 await store.refresh()
                 await StickerBook.shared.sync()
                 await store.receiveStickers()
+                await store.publishStickerBook()
             }
             .onChange(of: store.selectedID) { _, _ in
                 personFilter = nil
@@ -168,7 +169,7 @@ struct AlbumView: View {
             .fullScreenCover(isPresented: $showingExilim) {
                 ExilimView()
             }
-            .sheet(isPresented: $showingStickers) {
+            .fullScreenCover(isPresented: $showingStickers) {
                 StickerBookView(store: store)
             }
         }

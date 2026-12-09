@@ -4,6 +4,17 @@ import SwiftUI
 import UIKit
 import Vision
 
+/// 台紙に貼った位置（ページの幅・高さに対する 0〜1 の位置、大きさ、向き、重なりの順）
+struct StickerPlacement: Codable, Hashable {
+    var page: Int
+    var x: Double
+    var y: Double
+    var scale: Double = 1
+    /// 度
+    var angle: Double = 0
+    var z: Double = 0
+}
+
 /// シール帳の 1 枚
 struct StickerItem: Codable, Identifiable, Hashable {
     let id: String
@@ -16,15 +27,18 @@ struct StickerItem: Codable, Identifiable, Hashable {
     var isNew = false
     /// iCloud に保存済みか
     var uploaded = false
+    /// 台紙に貼った位置（nil ならシールいれの中）
+    var placement: StickerPlacement?
 
     init(id: String = UUID().uuidString, createdAt: Date = Date(), name: String, from: String? = nil,
-         isNew: Bool = false, uploaded: Bool = false) {
+         isNew: Bool = false, uploaded: Bool = false, placement: StickerPlacement? = nil) {
         self.id = id
         self.createdAt = createdAt
         self.name = name
         self.from = from
         self.isNew = isNew
         self.uploaded = uploaded
+        self.placement = placement
     }
 
     init(from decoder: Decoder) throws {
@@ -35,25 +49,62 @@ struct StickerItem: Codable, Identifiable, Hashable {
         from = try c.decodeIfPresent(String.self, forKey: .from)
         isNew = try c.decodeIfPresent(Bool.self, forKey: .isNew) ?? false
         uploaded = try c.decodeIfPresent(Bool.self, forKey: .uploaded) ?? false
+        placement = try c.decodeIfPresent(StickerPlacement.self, forKey: .placement)
+    }
+
+    /// iCloud に置く、貼った位置の文字列（貼っていなければ空）
+    var layoutString: String {
+        guard let placement, let data = try? JSONEncoder().encode(placement) else { return "" }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    static func placement(from layout: String?) -> StickerPlacement? {
+        guard let layout, !layout.isEmpty else { return nil }
+        return try? JSONDecoder().decode(StickerPlacement.self, from: Data(layout.utf8))
     }
 }
 
-/// シール帳：一人ひとり専用（アルバムの写真とは別）。端末の中に PNG で持ち、自分の iCloud（非公開のデータベースの
-/// 「Stickers」ゾーン）にも保存して、機種を変えても残る。友だちに「あげる」と、相手あての AlbumSticker を共有アルバムに置き、
-/// 相手のアプリが受け取って相手のシール帳にコピーを入れる
+/// 台紙の柄
+enum PageStyle: String, Codable, CaseIterable, Hashable {
+    case dots, gingham, hearts, grid, lemon
+
+    var title: String {
+        switch self {
+        case .dots: return "みずたま"
+        case .gingham: return "ギンガム"
+        case .hearts: return "ハート"
+        case .grid: return "ほうがん"
+        case .lemon: return "レモン"
+        }
+    }
+}
+
+/// シール帳の 1 ページ（柄と、右のタブに出す見出し）
+struct BookPage: Codable, Hashable {
+    var style: PageStyle
+    var title: String = ""
+}
+
+/// シール帳：一人ひとり専用（アルバムの写真とは別）。台紙のページに好きな位置・向きで貼る。
+/// 端末の中に PNG と index.json・book.json で持ち、自分の iCloud（非公開のデータベースの「Stickers」ゾーン）にも保存して、
+/// 機種を変えても残る。貼ったシールとページは共有アルバムにも写して、アルバムのメンバーが見られる（`AlbumStore.publishStickerBook`）
 @MainActor
 final class StickerBook: ObservableObject {
     static let shared = StickerBook()
 
     @Published private(set) var items: [StickerItem] = []
+    @Published private(set) var pages: [BookPage] = [BookPage(style: .dots)]
     @Published private(set) var isSyncing = false
     private var images: [String: UIImage] = [:]
+    private var pagesUploaded = true
     private let folder: URL
     private static let importedKey = "stickerImportedRecords"
     private static let deletedKey = "stickerPendingDeletes"
     private static let tokenKey = "stickerZoneToken"
     nonisolated static let recordType = "Sticker"
+    nonisolated static let infoType = "StickerBookInfo"
     nonisolated static let zoneID = CKRecordZone.ID(zoneName: "Stickers", ownerName: CKCurrentUserDefaultName)
+    private static let infoName = "book-info"
 
     private init() {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -63,12 +114,43 @@ final class StickerBook: ObservableObject {
            let saved = try? JSONDecoder().decode([StickerItem].self, from: data) {
             items = saved
         }
+        if let data = try? Data(contentsOf: pagesURL),
+           let saved = try? JSONDecoder().decode(SavedPages.self, from: data), !saved.pages.isEmpty {
+            pages = saved.pages
+            pagesUploaded = saved.uploaded
+        }
+    }
+
+    private struct SavedPages: Codable {
+        var pages: [BookPage]
+        var uploaded: Bool
     }
 
     private var indexURL: URL { folder.appendingPathComponent("index.json") }
+    private var pagesURL: URL { folder.appendingPathComponent("book.json") }
 
     /// まだ見ていない、もらったシールの数（シール帳のボタンのランプに使う）
     var unseen: Int { items.filter(\.isNew).count }
+
+    /// まだ貼っていないシール（シールいれ）
+    var loose: [StickerItem] { items.filter { $0.placement == nil } }
+
+    /// あるページに貼ったシール（下から順）
+    func placed(on page: Int) -> [StickerItem] {
+        items.filter { $0.placement?.page == page }.sorted { ($0.placement?.z ?? 0) < ($1.placement?.z ?? 0) }
+    }
+
+    /// ページの中身を iCloud・共有アルバムに置く文字列
+    var pagesString: String {
+        guard let data = try? JSONEncoder().encode(pages) else { return "" }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    static func pages(from string: String?) -> [BookPage]? {
+        guard let string, let pages = try? JSONDecoder().decode([BookPage].self, from: Data(string.utf8)),
+              !pages.isEmpty else { return nil }
+        return pages
+    }
 
     func fileURL(_ item: StickerItem) -> URL { folder.appendingPathComponent(item.id + ".png") }
 
@@ -91,7 +173,7 @@ final class StickerBook: ObservableObject {
         return "\(base)\(number)"
     }
 
-    /// シールを入れる（いちばん前に）。iCloud への保存は後ろで
+    /// シールを入れる（シールいれの先頭に）。iCloud への保存は後ろで
     @discardableResult
     func add(_ image: UIImage, name: String = "", from: String? = nil, isNew: Bool = false) -> StickerItem? {
         let item = StickerItem(name: uniqueName(name), from: from, isNew: isNew)
@@ -104,11 +186,8 @@ final class StickerBook: ObservableObject {
     }
 
     func rename(_ item: StickerItem, to name: String) {
-        guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
-        items[index].name = uniqueName(name, except: item.id)
-        items[index].uploaded = false
-        save()
-        Task { await upload() }
+        let newName = uniqueName(name, except: item.id)
+        update(item.id) { $0.name = newName }
     }
 
     func remove(_ item: StickerItem) {
@@ -128,6 +207,85 @@ final class StickerBook: ObservableObject {
         save()
     }
 
+    // MARK: 貼る・動かす・はがす
+
+    /// ページに貼る（x, y は 0〜1。向きは少しだけばらつかせる）
+    func stick(_ item: StickerItem, page: Int, x: Double, y: Double) {
+        let top = (items.compactMap { $0.placement?.page == page ? $0.placement?.z : nil }.max() ?? 0) + 1
+        let placement = StickerPlacement(page: page, x: min(max(x, 0.05), 0.95), y: min(max(y, 0.05), 0.95),
+                                         scale: 1, angle: Double.random(in: -12...12), z: top)
+        update(item.id) {
+            $0.placement = placement
+            $0.isNew = false
+        }
+    }
+
+    /// 動かし終わった・大きさを変え終わったときに保存する（指を動かしている間は画面の中だけで動かす）
+    func move(_ item: StickerItem, x: Double, y: Double, scale: Double, angle: Double) {
+        let page = item.placement?.page ?? 0
+        let top = (items.compactMap { $0.placement?.page == page ? $0.placement?.z : nil }.max() ?? 0) + 1
+        update(item.id) {
+            $0.placement = StickerPlacement(page: page, x: min(max(x, 0), 1), y: min(max(y, 0), 1),
+                                            scale: min(max(scale, 0.3), 3), angle: angle, z: top)
+        }
+    }
+
+    /// はがして、シールいれに戻す
+    func peel(_ item: StickerItem) {
+        update(item.id) { $0.placement = nil }
+    }
+
+    private func update(_ id: String, _ change: (inout StickerItem) -> Void) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        change(&items[index])
+        items[index].uploaded = false
+        save()
+        Task { await upload() }
+    }
+
+    // MARK: ページ
+
+    func addPage() {
+        let styles = PageStyle.allCases
+        pages.append(BookPage(style: styles[pages.count % styles.count]))
+        pagesChanged()
+    }
+
+    func setStyle(_ style: PageStyle, page: Int) {
+        guard pages.indices.contains(page) else { return }
+        pages[page].style = style
+        pagesChanged()
+    }
+
+    func setTitle(_ title: String, page: Int) {
+        guard pages.indices.contains(page) else { return }
+        pages[page].title = String(title.trimmingCharacters(in: .whitespacesAndNewlines).prefix(8))
+        pagesChanged()
+    }
+
+    /// ページを消す（貼ってあったシールはシールいれに戻し、後ろのページを 1 つずつ前へ）
+    func removePage(_ page: Int) {
+        guard pages.count > 1, pages.indices.contains(page) else { return }
+        for index in items.indices {
+            guard let current = items[index].placement?.page else { continue }
+            if current == page {
+                items[index].placement = nil
+                items[index].uploaded = false
+            } else if current > page {
+                items[index].placement?.page = current - 1
+                items[index].uploaded = false
+            }
+        }
+        pages.remove(at: page)
+        pagesChanged()
+    }
+
+    private func pagesChanged() {
+        pagesUploaded = false
+        save()
+        Task { await upload() }
+    }
+
     // MARK: もらったシール
 
     func hasReceived(_ recordName: String) -> Bool {
@@ -144,13 +302,17 @@ final class StickerBook: ObservableObject {
 
     private func save() {
         if let data = try? JSONEncoder().encode(items) { try? data.write(to: indexURL, options: .atomic) }
+        if let data = try? JSONEncoder().encode(SavedPages(pages: pages, uploaded: pagesUploaded)) {
+            try? data.write(to: pagesURL, options: .atomic)
+        }
     }
 
     // MARK: iCloud（自分専用）
 
     private var db: CKDatabase { AlbumStore.container.privateCloudDatabase }
+    private var uploading = false
 
-    /// 端末とiCloud のシール帳をそろえる（まだ送っていない分を送り、ほかの端末で増えた・消えた分を受け取る）
+    /// 端末と iCloud のシール帳をそろえる（まだ送っていない分を送り、ほかの端末で増えた・消えた分を受け取る）
     func sync() async {
         guard !isSyncing else { return }
         isSyncing = true
@@ -163,25 +325,43 @@ final class StickerBook: ObservableObject {
         await download()
     }
 
-    /// まだ iCloud に無いシールと、消したシールを送る
+    /// まだ iCloud に無いシール・動かしたシール・ページと、消したシールを送る
     private func upload() async {
+        guard !uploading else { return }
+        uploading = true
+        defer { uploading = false }
         let pendingDeletes = (UserDefaults.standard.stringArray(forKey: Self.deletedKey) ?? [])
             .map { CKRecord.ID(recordName: $0, zoneID: Self.zoneID) }
-        let records: [CKRecord] = items.filter { !$0.uploaded }.map { item in
+        let sending = items.filter { !$0.uploaded }
+        var records: [CKRecord] = sending.map { item in
             let record = CKRecord(recordType: Self.recordType,
                                   recordID: CKRecord.ID(recordName: item.id, zoneID: Self.zoneID))
             record["image"] = CKAsset(fileURL: fileURL(item))
             record["name"] = item.name as NSString
             record["createdAt"] = item.createdAt as NSDate
+            record["layout"] = item.layoutString as NSString
             if let from = item.from { record["giver"] = from as NSString }
             return record
+        }
+        let sendingPages = !pagesUploaded
+        if sendingPages {
+            let info = CKRecord(recordType: Self.infoType,
+                                recordID: CKRecord.ID(recordName: Self.infoName, zoneID: Self.zoneID))
+            info["data"] = pagesString as NSString
+            records.append(info)
         }
         guard !records.isEmpty || !pendingDeletes.isEmpty else { return }
         guard let response = try? await db.modifyRecords(saving: records, deleting: pendingDeletes,
                                                           savePolicy: .allKeys, atomically: false)
         else { return }
         for (id, result) in response.saveResults {
-            if case .success = result, let index = items.firstIndex(where: { $0.id == id.recordName }) {
+            guard case .success = result else { continue }
+            if id.recordName == Self.infoName {
+                pagesUploaded = true
+            } else if let index = items.firstIndex(where: { $0.id == id.recordName }),
+                      let sent = sending.first(where: { $0.id == id.recordName }),
+                      items[index].name == sent.name, items[index].placement == sent.placement {
+                // 送っている間にまた動かしていなければ、送れたことにする
                 items[index].uploaded = true
             }
         }
@@ -194,7 +374,7 @@ final class StickerBook: ObservableObject {
         save()
     }
 
-    /// ほかの端末で足した・消したシールを受け取る
+    /// ほかの端末で足した・動かした・消したシールと、ページを受け取る
     private func download() async {
         var token = UserDefaults.standard.data(forKey: Self.tokenKey)
             .flatMap { try? NSKeyedUnarchiver.unarchivedObject(ofClass: CKServerChangeToken.self, from: $0) }
@@ -204,9 +384,15 @@ final class StickerBook: ObservableObject {
             for (id, result) in changes.modificationResultsByID {
                 guard case .success(let modification) = result else { continue }
                 let record = modification.record
+                if record.recordType == Self.infoType {
+                    if pagesUploaded, let saved = Self.pages(from: record["data"] as? String) { pages = saved }
+                    continue
+                }
                 if let index = items.firstIndex(where: { $0.id == id.recordName }) {
+                    // まだ送っていない手元の変更は、上書きしない
+                    guard items[index].uploaded else { continue }
                     if let name = record["name"] as? String { items[index].name = name }
-                    items[index].uploaded = true
+                    items[index].placement = StickerItem.placement(from: record["layout"] as? String)
                     continue
                 }
                 guard let url = (record["image"] as? CKAsset)?.fileURL,
@@ -214,7 +400,8 @@ final class StickerBook: ObservableObject {
                 let item = StickerItem(id: id.recordName,
                                        createdAt: record["createdAt"] as? Date ?? record.creationDate ?? Date(),
                                        name: record["name"] as? String ?? "sticker",
-                                       from: record["giver"] as? String, uploaded: true)
+                                       from: record["giver"] as? String, uploaded: true,
+                                       placement: StickerItem.placement(from: record["layout"] as? String))
                 guard (try? data.write(to: fileURL(item))) != nil else { continue }
                 items.append(item)
             }
@@ -228,6 +415,9 @@ final class StickerBook: ObservableObject {
             more = changes.moreComing
         }
         items.sort { $0.createdAt > $1.createdAt }
+        // ページより後ろに貼ってあるシールがあれば、ページを足す
+        let lastPage = items.compactMap { $0.placement?.page }.max() ?? 0
+        while pages.count <= lastPage { pages.append(BookPage(style: .dots)) }
         if let token, let data = try? NSKeyedArchiver.archivedData(withRootObject: token, requiringSecureCoding: true) {
             UserDefaults.standard.set(data, forKey: Self.tokenKey)
         }

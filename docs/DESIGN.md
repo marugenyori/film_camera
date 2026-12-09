@@ -70,6 +70,13 @@
 - すりガラス（写真を開いた画面の下の板）→ 黒い表示窓。太さ heavy → bold。角の丸みをカード 14（中の写真 8＋余白 6）、窓 16 にそろえた
 - ゲームの一覧（「ひみつのゲーム」）は別の世界観として、そのまま
 
+## 5. 別の世界：シール帳（2026年12月）
+
+シール帳（`Album/StickerBookView.swift`）だけは、持ち主の「もっとかわいくやれや」で、平成のシール帳・プリ帳のような**かわいい別の世界**にしている（ひみつのゲームと同じ扱い）。ここでは上の決まり（6 色・ぼかしなし）を当てはめない。
+- 色は `Cute`（ピンク・ラベンダー・ミント・パステルのタブ）、文字はヒラギノ丸ゴ（`HiraMaruProN-W4`）、白い丸いボタンに色の影
+- 台紙はバインダーのリング・しおりのリボン・右のインデックスのタブ、柄（みずたま・ギンガム・ハート・ほうがん・レモン）、キラキラ、ぷっくりシールのつや
+- シール帳の外（アルバム・カメラ）には持ち込まない
+
 ## 出典
 - [Stay Curious, Stay Naïve（SFMOMA、Jesper Kouthoofd のインタビュー）](https://www.sfmoma.org/read/stay-curious-stay-naive-an-interview-with-teenage-engineering-jesper-kouthoofd/)
 - [Dieter Rams の 10 の原則（Design Museum）](https://designmuseum.org/discover-design/all-stories/what-is-good-design-a-quick-look-at-dieter-rams-ten-principles)

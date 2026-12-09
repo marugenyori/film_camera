@@ -1188,6 +1188,109 @@ final class AlbumStore: ObservableObject {
         }
     }
 
+    // MARK: - シール帳を共有アルバムのメンバーに見せる
+
+    nonisolated static let bookStickerType = "BookSticker"
+    private static let publishedKey = "stickerBookPublished"
+
+    /// 台紙に貼ったシールとページを、友だちと共有しているアルバムそれぞれに写す（変わった分だけ）
+    func publishStickerBook() async {
+        if myRecordName == nil { myRecordName = try? await Self.container.userRecordID().recordName }
+        guard let me = myRecordName else { return }
+        let book = StickerBook.shared
+        let placed = book.items.filter { $0.placement != nil }
+        var desired: [String: (hash: String, item: StickerItem?)] = [:]
+        for item in placed {
+            desired["booksticker-\(item.id)-\(me)"] = (hash: item.name + "|" + item.layoutString, item: item)
+        }
+        desired["bookinfo-\(me)"] = (hash: book.pagesString, item: nil)
+        var published = UserDefaults.standard.dictionary(forKey: Self.publishedKey) as? [String: [String: String]] ?? [:]
+        for album in albums {
+            let db = database(for: album)
+            let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: album.zoneID)
+            // 共有していないアルバム（自分だけ）には写さない
+            guard let share = try? await db.record(for: shareID), share is CKShare else { continue }
+            let done = published[album.id] ?? [:]
+            var saving: [CKRecord] = []
+            for (name, entry) in desired where done[name] != entry.hash {
+                let recordID = CKRecord.ID(recordName: name, zoneID: album.zoneID)
+                if let item = entry.item {
+                    let record = CKRecord(recordType: Self.bookStickerType, recordID: recordID)
+                    record["image"] = CKAsset(fileURL: book.fileURL(item))
+                    record["name"] = item.name as NSString
+                    record["layout"] = item.layoutString as NSString
+                    record["owner"] = me as NSString
+                    saving.append(record)
+                } else {
+                    let record = CKRecord(recordType: StickerBook.infoType, recordID: recordID)
+                    record["data"] = entry.hash as NSString
+                    record["owner"] = me as NSString
+                    saving.append(record)
+                }
+            }
+            let deleting = done.keys.filter { desired[$0] == nil }.map { CKRecord.ID(recordName: $0, zoneID: album.zoneID) }
+            guard !saving.isEmpty || !deleting.isEmpty else { continue }
+            guard let response = try? await db.modifyRecords(saving: saving, deleting: deleting,
+                                                              savePolicy: .allKeys, atomically: false) else { continue }
+            var next = done
+            for (id, result) in response.saveResults {
+                if case .success = result, let entry = desired[id.recordName] { next[id.recordName] = entry.hash }
+            }
+            for (id, result) in response.deleteResults {
+                if case .failure(let error) = result, (error as? CKError)?.code != .unknownItem { continue }
+                next[id.recordName] = nil
+            }
+            published[album.id] = next
+        }
+        UserDefaults.standard.set(published, forKey: Self.publishedKey)
+    }
+
+    /// 友だちのシール帳（見るだけ）
+    struct FriendBook {
+        struct Piece: Identifiable {
+            let id: String
+            let name: String
+            let image: UIImage
+            let placement: StickerPlacement
+        }
+        var pages: [BookPage]
+        var pieces: [Piece]
+    }
+
+    func friendBook(_ friend: StickerFriend) async -> FriendBook? {
+        let db = database(for: friend.album)
+        let query = CKQuery(recordType: Self.bookStickerType, predicate: NSPredicate(format: "owner == %@", friend.id))
+        var pieces: [FriendBook.Piece] = []
+        var cursor: CKQueryOperation.Cursor?
+        do {
+            let first = try await db.records(matching: query, inZoneWith: friend.album.zoneID, resultsLimit: 200)
+            var results = first.matchResults
+            cursor = first.queryCursor
+            while let next = cursor {
+                let more = try await db.records(continuingMatchFrom: next, resultsLimit: 200)
+                results += more.matchResults
+                cursor = more.queryCursor
+            }
+            for (id, result) in results {
+                guard case .success(let record) = result,
+                      let placement = StickerItem.placement(from: record["layout"] as? String),
+                      let url = (record["image"] as? CKAsset)?.fileURL,
+                      let image = UIImage(contentsOfFile: url.path) else { continue }
+                pieces.append(FriendBook.Piece(id: id.recordName, name: record["name"] as? String ?? "sticker",
+                                               image: image, placement: placement))
+            }
+        } catch {
+            status = "シール帳を読めませんでした：" + Self.describe(error)
+            return nil
+        }
+        let infoID = CKRecord.ID(recordName: "bookinfo-\(friend.id)", zoneID: friend.album.zoneID)
+        let info = try? await db.record(for: infoID)
+        var pages = StickerBook.pages(from: info?["data"] as? String) ?? [BookPage(style: .dots)]
+        let last = pieces.map(\.placement.page).max() ?? 0
+        while pages.count <= last { pages.append(BookPage(style: .dots)) }
+        return FriendBook(pages: pages, pieces: pieces)
+    }
+
     /// 全部のアルバムから、自分あてに届いたシールを受け取ってシール帳に入れる
     func receiveStickers() async {
         if myRecordName == nil { myRecordName = try? await Self.container.userRecordID().recordName }
