@@ -162,12 +162,7 @@ struct DoodleEditor: View {
                     Button {
                         textKind = kind
                     } label: {
-                        StickerView(sticker: Sticker(kind: kind, text: kind.sampleText, tint: kind == .xmb ? 1 : textTint), base: 70)
-                            .frame(width: 96, height: 46)
-                            .clipped()
-                            .background(RoundedRectangle(cornerRadius: 10).fill(kind == .xmb ? DSStyle.xmbBack : .white))
-                            .overlay(RoundedRectangle(cornerRadius: 10)
-                                .stroke(textKind == kind ? DSStyle.lit : .black.opacity(0.12), lineWidth: textKind == kind ? 2.5 : 0.5))
+                        textSample(kind)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(kind.name)
@@ -198,6 +193,19 @@ struct DoodleEditor: View {
             }
             .padding(.horizontal, 20)
         }
+    }
+
+    /// 文字の種類の見本（XMB は PSP のメニューのような青い地に白い文字）
+    private func textSample(_ kind: Sticker.Kind) -> some View {
+        let chosen = textKind == kind
+        let tint = kind == .xmb ? 1 : textTint
+        let back: AnyShapeStyle = kind == .xmb ? AnyShapeStyle(DSStyle.xmbBack) : AnyShapeStyle(Color.white)
+        let edge: Color = chosen ? DSStyle.lit : Color.black.opacity(0.12)
+        return StickerView(sticker: Sticker(kind: kind, text: kind.sampleText, tint: tint), base: 70)
+            .frame(width: 96, height: 46)
+            .clipped()
+            .background(RoundedRectangle(cornerRadius: 10).fill(back))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(edge, lineWidth: chosen ? 2.5 : 0.5))
     }
 
     private var stickerTray: some View {
