@@ -1279,6 +1279,10 @@ final class AlbumStore: ObservableObject {
                 pieces.append(FriendBook.Piece(id: id.recordName, name: record["name"] as? String ?? "sticker",
                                                image: image, placement: placement))
             }
+        } catch let error as CKError where error.code == .unknownItem {
+            // iCloud（本番）にシール帳の種類がまだ無い：CloudKit Console の「Deploy Schema Changes...」が済んでいない
+            status = "まだ シール帳を 見られないよ（iCloud の じゅんび中）"
+            return nil
         } catch {
             status = "シール帳を読めませんでした：" + Self.describe(error)
             return nil

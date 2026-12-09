@@ -934,6 +934,11 @@ private struct FriendBookView: View {
                     }
                     .padding(.leading, 18)
                     .padding(.trailing, 30)
+                    if book.pieces.isEmpty {
+                        Text("\(friend.name)は まだ シールを はっていないよ")
+                            .font(Cute.font(13, relativeTo: .footnote))
+                            .foregroundStyle(Cute.ink)
+                    }
                     PageCounter(current: $current, count: book.pages.count)
                         .padding(.bottom, 16)
                 }
