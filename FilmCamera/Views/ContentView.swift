@@ -146,11 +146,11 @@ struct ContentView: View {
             }
             Spacer(minLength: 6)
             statusReadout
-                .font(.retro(size: 13, relativeTo: .caption))
+                .font(.caption.weight(.semibold).monospaced())
                 .lineLimit(1)
                 .padding(.horizontal, 10)
                 .frame(height: 30)
-                .lcdScreen(corner: 8)
+                .background(Panel.display, in: Capsule())
                 // 隠しボタン：長押しでジュエル塗り絵
                 .onLongPressGesture(minimumDuration: 1.0) { showingGame = true }
             Spacer(minLength: 6)
@@ -398,13 +398,12 @@ struct ContentView: View {
 
 /// 操作パネルの色（筐体はアルミのような明るい灰色。オレンジはテーマ色 `.tint`）
 private enum Panel {
-    // パールホワイトの本体（平成の携帯ゲーム機のような）。黒い小窓はバックライトの液晶
-    static let body = Retro.pearl
-    static let key = Retro.pearlKey
+    static let body = Color(hex: 0xDDDCD7)
+    static let key = Color(hex: 0xF5F4F0)
     static let ink = Color(hex: 0x1C1C1C)
     /// 筐体に印刷された小さな文字
     static let print = Color(hex: 0x76756F)
-    static let display = Retro.lcd
+    static let display = Color(hex: 0x121212)
 }
 
 /// 四角いキー。押すと沈み、選ばれているとオレンジに光る
@@ -616,8 +615,8 @@ private extension View {
     /// ズームのレバーなどに使う、小さな等幅の文字
     func hudText() -> some View {
         self
-            .font(.retro(size: 11, relativeTo: .caption2))
-            .tracking(1)
+            .font(.caption2.weight(.semibold).monospaced())
+            .tracking(1.2)
             .lineLimit(1)
     }
 

@@ -6,10 +6,6 @@
 	<true/>
 	<key>CKSharingSupported</key>
 	<true/>
-	<key>UIAppFonts</key>
-	<array>
-		<string>DotGothic16-Regular.ttf</string>
-	</array>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

@@ -6,12 +6,11 @@ import SwiftUI
 
 /// アルバムの画面の色（カメラの画面と同じ、teenage engineering 風の灰色の筐体とオレンジ）
 private enum Deck {
-    // パールホワイトの本体（平成の携帯ゲーム機のような）。黒い表示窓はバックライトの液晶（`.lcdScreen`）
-    static let body = Retro.pearl
-    static let key = Retro.pearlKey
+    static let body = Color(red: 0.867, green: 0.863, blue: 0.843)
+    static let key = Color(red: 0.961, green: 0.957, blue: 0.941)
     static let ink = Color(red: 0.11, green: 0.11, blue: 0.11)
     static let print = Color(red: 0.463, green: 0.459, blue: 0.435)
-    static let display = Retro.lcd
+    static let display = Color(red: 0.07, green: 0.07, blue: 0.07)
     static let orange = Color.accentColor
 }
 
@@ -298,7 +297,7 @@ struct AlbumView: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(12)
-        .lcdScreen(corner: 16)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Deck.display))
         .padding(.horizontal, 16)
     }
 
@@ -349,14 +348,13 @@ struct AlbumView: View {
 
     private func readout(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            // 液晶の中だけドットの文字
             Text(label)
-                .font(.retro(size: 11, relativeTo: .caption2))
+                .font(.caption2.weight(.bold).monospaced())
                 .foregroundStyle(Deck.orange)
                 .frame(width: 58, alignment: .leading)
             Text(value)
-                .font(.retro(size: 17, relativeTo: .subheadline))
-                .lcdGlow()
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .foregroundStyle(.white)
                 .lineLimit(1)
         }
     }
@@ -802,7 +800,7 @@ struct AlbumView: View {
         .foregroundStyle(Deck.orange)
         .padding(.horizontal, 18)
         .padding(.vertical, 8)
-        .lcdScreen(corner: 18)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Deck.display))
         .padding(.horizontal, 16)
     }
 
