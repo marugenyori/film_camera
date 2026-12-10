@@ -357,8 +357,13 @@ final class StickerBook: ObservableObject {
         isSyncing = true
         defer { isSyncing = false }
         guard (try? await AlbumStore.container.accountStatus()) == .available else { return }
-        if (try? await db.recordZone(for: Self.zoneID)) == nil {
+        // ゾーンは本当に無いときだけ作る（作り直すたびにプッシュが飛ぶ）
+        do {
+            _ = try await db.recordZone(for: Self.zoneID)
+        } catch let error as CKError where error.code == .zoneNotFound || error.code == .unknownItem {
             guard (try? await db.save(CKRecordZone(zoneID: Self.zoneID))) != nil else { return }
+        } catch {
+            return
         }
         await upload()
         await download()

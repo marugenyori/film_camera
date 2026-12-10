@@ -40,10 +40,12 @@ final class NotificationService: UNNotificationServiceExtension {
         }
     }
 
-    /// 時間切れ（約 30 秒）のとき：先頭の 1 件だけ届いたままの文で出し、後ろに並んでいた分は出さない
+    /// 時間切れ（約 30 秒）のとき：届いたままの文「新しいコメントや写真があります」は出さない。
+    /// 先頭の 1 件だけ出す作りだったが、プッシュのたびに先頭になって 49 件並んだ（2026年12月10日、実機）。
+    /// 読めなかった分は、次にアプリを開いたときの読み取り（AlbumNotifier.catchUp）で通知する
     override func serviceExtensionTimeWillExpire() {
         lock.lock()
-        if queued, let content { Self.hide(content) }
+        if let content { Self.hide(content) }
         lock.unlock()
         finish()
     }

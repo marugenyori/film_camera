@@ -1080,8 +1080,17 @@ final class AlbumStore: ObservableObject {
 
     nonisolated private static func ensureZone(_ zoneID: CKRecordZone.ID) async throws {
         let db = container.privateCloudDatabase
-        if (try? await db.recordZone(for: zoneID)) != nil { return }
-        _ = try await db.save(CKRecordZone(zoneID: zoneID))
+        // 本当に無いときだけ作る。読み取りが一時的に失敗しただけで作り直すと、ゾーンが変わったとして
+        // 友だちと自分の端末にプッシュが飛ぶ（アプリを開いている間は、プッシュ → 読み直し → また作る、と回り続けた）
+        do {
+            _ = try await db.recordZone(for: zoneID)
+            return
+        } catch let error as CKError where error.code == .zoneNotFound || error.code == .unknownItem {
+            _ = try await db.save(CKRecordZone(zoneID: zoneID))
+        } catch let error as CKError where error.code == .partialFailure
+                    && error.partialErrorsByItemID?.values.contains(where: { ($0 as? CKError)?.code == .zoneNotFound }) == true {
+            _ = try await db.save(CKRecordZone(zoneID: zoneID))
+        }
     }
 
     /// アルバムの共有の題名と、作った人の名前（共有していなければどちらも nil）
