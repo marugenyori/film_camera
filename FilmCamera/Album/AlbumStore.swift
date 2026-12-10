@@ -510,6 +510,36 @@ final class AlbumStore: ObservableObject {
         AlbumActivity.memberNames(of: share)
     }
 
+    // MARK: - 書き込みの緊急ブレーキ
+
+    /// 共有アルバムへの書き込みは、1 回ごとにメンバー全員へプッシュ（通知のもと）が飛ぶ。
+    /// 2026年12月10日、iOS 27（ベータ）の端末 1 台が保存と削除を毎秒くり返し、全員に通知が 100 件近く届いた。
+    /// 原因が何であっても嵐にならないよう、1 分間に 20 回を超えたら 5 分間書き込みを止める
+    private var recentWrites: [Date] = []
+    private var writesPausedUntil: Date?
+    private var lastToggle: [String: Date] = [:]
+
+    private func allowWrite() -> Bool {
+        let now = Date()
+        if let until = writesPausedUntil, now < until { return false }
+        recentWrites = recentWrites.filter { now.timeIntervalSince($0) < 60 }
+        guard recentWrites.count < 20 else {
+            writesPausedUntil = now.addingTimeInterval(300)
+            status = "短い間に書き込みが多すぎたので、5 分間止めています"
+            return false
+        }
+        recentWrites.append(now)
+        return true
+    }
+
+    /// 同じ反応の付ける・外すは、1 秒以上あけないと受け付けない（連打や、画面の不具合で何度も呼ばれたとき）
+    private func canToggle(_ key: String) -> Bool {
+        let now = Date()
+        if let last = lastToggle[key], now.timeIntervalSince(last) < 1 { return false }
+        lastToggle[key] = now
+        return true
+    }
+
     // MARK: - いいね・絵文字・コメント
 
     func likes(of photo: AlbumPhoto) -> [AlbumReaction] {
@@ -554,6 +584,7 @@ final class AlbumStore: ObservableObject {
 
     /// シールで反応する・外す。自分のシール帳のシールか、ほかの人が付けた同じ名前のシールの画像を使う
     func toggleSticker(named name: String, on photo: AlbumPhoto, from item: StickerItem? = nil) async {
+        guard canToggle("sticker-\(name)-\(photo.id.recordName)") else { return }
         let list = reactions[photo.id.recordName] ?? []
         if let mine = list.first(where: { $0.kind == .sticker && $0.text == name && isMine($0.creator) }) {
             await removeReaction(mine)
@@ -581,6 +612,7 @@ final class AlbumStore: ObservableObject {
 
     /// いいねを付ける・外す
     func toggleLike(_ photo: AlbumPhoto) async {
+        guard canToggle("like-\(photo.id.recordName)") else { return }
         if let mine = likes(of: photo).first(where: { isMine($0.creator) }) {
             await removeReaction(mine)
         } else {
@@ -590,6 +622,7 @@ final class AlbumStore: ObservableObject {
 
     /// 絵文字の反応を付ける・外す
     func toggleEmoji(_ emoji: String, on photo: AlbumPhoto) async {
+        guard canToggle("emoji-\(emoji)-\(photo.id.recordName)") else { return }
         let mine = (reactions[photo.id.recordName] ?? [])
             .first { $0.kind == .emoji && $0.text == emoji && isMine($0.creator) }
         if let mine {
@@ -609,7 +642,7 @@ final class AlbumStore: ObservableObject {
     /// 反応を保存する。いいねと絵文字は「写真＋人＋種類」で 1 つだけになるよう、決まった名前のレコードにする
     private func addReaction(to photo: AlbumPhoto, kind: AlbumReaction.Kind, text: String, key: String?,
                              asset: URL? = nil) async {
-        guard let album = selected else { return }
+        guard let album = selected, allowWrite() else { return }
         let me = myRecordName ?? CKCurrentUserDefaultName
         let name = key.map { "\($0)-\(photo.id.recordName)-\(me)" } ?? UUID().uuidString
         let recordID = CKRecord.ID(recordName: name, zoneID: album.zoneID)
@@ -650,7 +683,7 @@ final class AlbumStore: ObservableObject {
     }
 
     func removeReaction(_ reaction: AlbumReaction) async {
-        guard let album = selected else { return }
+        guard let album = selected, allowWrite() else { return }
         let backup = reactions[reaction.photo]
         reactions[reaction.photo]?.removeAll { $0.id == reaction.id }
         do {
@@ -1177,6 +1210,7 @@ final class AlbumStore: ObservableObject {
 
     /// シールのコピーを友だちにあげる（相手あてのレコードを、相手と共有しているアルバムに置く）
     func give(_ item: StickerItem, to friend: StickerFriend) async -> Bool {
+        guard allowWrite() else { return false }
         let album = friend.album
         let record = CKRecord(recordType: Self.stickerType,
                               recordID: CKRecord.ID(recordName: UUID().uuidString, zoneID: album.zoneID))
@@ -1207,6 +1241,7 @@ final class AlbumStore: ObservableObject {
     func publishStickerBook() async {
         // 書き込みは 1 分に 1 回まで（共有アルバムに書くと、メンバー全員にプッシュが飛ぶ）
         if let last = lastPublish, Date().timeIntervalSince(last) < 60 { return }
+        guard allowWrite() else { return }
         lastPublish = Date()
         if myRecordName == nil { myRecordName = try? await Self.container.userRecordID().recordName }
         guard let me = myRecordName else { return }
