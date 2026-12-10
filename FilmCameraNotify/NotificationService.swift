@@ -19,6 +19,8 @@ final class NotificationService: UNNotificationServiceExtension {
     override func didReceive(_ request: UNNotificationRequest,
                              withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void) {
         let content = (request.content.mutableCopy() as? UNMutableNotificationContent) ?? UNMutableNotificationContent()
+        let started = Date()
+        DebugLog.add("プッシュが届いた（拡張） id=\(request.identifier.prefix(8))")
         lock.lock()
         self.contentHandler = contentHandler
         self.content = content
@@ -29,6 +31,7 @@ final class NotificationService: UNNotificationServiceExtension {
             self.queued = queued
             lock.unlock()
             let events = await task.value
+            DebugLog.add("拡張が読み終えた できごと \(events.count) 件 並んだ=\(queued) \(String(format: "%.1f", Date().timeIntervalSince(started))) 秒")
             lock.lock()
             if events.isEmpty {
                 Self.hide(content)
@@ -44,6 +47,7 @@ final class NotificationService: UNNotificationServiceExtension {
     /// 先頭の 1 件だけ出す作りだったが、プッシュのたびに先頭になって 49 件並んだ（2026年12月10日、実機）。
     /// 読めなかった分は、次にアプリを開いたときの読み取り（AlbumNotifier.catchUp）で通知する
     override func serviceExtensionTimeWillExpire() {
+        DebugLog.add("⚠️ 拡張が時間切れ（文を消して出さない）")
         lock.lock()
         if let content { Self.hide(content) }
         lock.unlock()

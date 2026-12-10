@@ -18,6 +18,7 @@ struct FilmCameraApp: App {
 final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        DebugLog.add("アプリが起動した " + DebugLog.header.trimmingCharacters(in: .newlines))
         AlbumNotifier.shared.start()
         return true
     }
@@ -25,6 +26,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     /// 共有アルバムに変更があったとき（iCloud の見張りから）
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any],
                      fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+        DebugLog.add("音の出ないプッシュでアプリが起こされた")
         Task {
             await AlbumNotifier.shared.catchUp(notify: true)
             completionHandler(.newData)
@@ -60,7 +62,12 @@ final class SceneDelegate: NSObject, UIWindowSceneDelegate {
     }
 
     /// アプリに戻ってきたとき、プッシュが届かなかった分の反応も確かめる
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        DebugLog.add("アプリが裏に回った")
+    }
+
     func sceneDidBecomeActive(_ scene: UIScene) {
+        DebugLog.add("アプリが前に出た")
         Task { await AlbumNotifier.shared.catchUp(notify: true) }
     }
 

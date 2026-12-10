@@ -52,6 +52,9 @@ final class AlbumNotifier: NSObject, UNUserNotificationCenterDelegate {
         where defaults.bool(forKey: "subscribed-" + id) {
             if (try? await db.deleteSubscription(withID: id)) != nil {
                 defaults.set(false, forKey: "subscribed-" + id)
+                DebugLog.add("古い iCloud の見張りを消した \(id)")
+            } else {
+                DebugLog.add("古い iCloud の見張りを消せなかった \(id)")
             }
         }
         // 見張りの登録（一度だけ）：写真（AlbumPhoto）と反応（AlbumReaction）が変わったときだけ、目に見える通知で届け、
@@ -70,6 +73,9 @@ final class AlbumNotifier: NSObject, UNUserNotificationCenterDelegate {
                 subscription.notificationInfo = info
                 if (try? await db.save(subscription)) != nil {
                     defaults.set(true, forKey: "subscribed-" + id)
+                    DebugLog.add("iCloud の見張りを登録 \(id)")
+                } else {
+                    DebugLog.add("iCloud の見張りの登録に失敗 \(id)")
                 }
             }
         }
@@ -85,6 +91,7 @@ final class AlbumNotifier: NSObject, UNUserNotificationCenterDelegate {
         running = true
         defer { running = false }
         let events = await AlbumActivity.fetch(notify: notify)
+        DebugLog.add("変更を読んだ（アプリ） notify=\(notify) できごと \(events.count) 件")
         guard notify, !events.isEmpty else { return }
         await post(events)
     }
@@ -115,6 +122,7 @@ final class AlbumNotifier: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         let content = notification.request.content
+        DebugLog.add("通知を画面に出す前（アプリが前） ck=\(content.userInfo["ck"] != nil) 「\(content.title)」「\(content.body.prefix(30))」")
         // iCloud からの通知で、開いているアルバムを読み直すのはやめた。読み直しが iCloud への書き込みを起こすと、
         // それがまたプッシュになって回り続けた（2026年12月10日、3 分で 90 件）。アルバムは開いたとき・引っぱったときに読む
         // 拡張が「友だちの動きなし」として文を空にしたものは出さない

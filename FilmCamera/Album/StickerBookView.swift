@@ -493,8 +493,12 @@ struct StickerBookView: View {
         .sensoryFeedback(.impact(weight: .light), trigger: stuck)
         .photosPicker(isPresented: $pickingOne, selection: $oneItem, matching: .images)
         .photosPicker(isPresented: $pickingMany, selection: $manyItems, maxSelectionCount: 20, matching: .images)
-        .task { await refresh() }
+        .task {
+            DebugLog.add("シール帳を開いた")
+            await refresh()
+        }
         .onDisappear {
+            DebugLog.add("シール帳が閉じた")
             book.markAllSeen()
             Task {
                 await book.sync()

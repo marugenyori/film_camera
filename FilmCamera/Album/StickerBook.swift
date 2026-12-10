@@ -366,6 +366,7 @@ final class StickerBook: ObservableObject {
         do {
             _ = try await db.recordZone(for: Self.zoneID)
         } catch let error as CKError where error.code == .zoneNotFound || error.code == .unknownItem {
+            DebugLog.add("シール帳のゾーンを作る（無かった）")
             guard (try? await db.save(CKRecordZone(zoneID: Self.zoneID))) != nil else { return }
         } catch {
             return
@@ -400,6 +401,7 @@ final class StickerBook: ObservableObject {
             records.append(info)
         }
         guard !records.isEmpty || !pendingDeletes.isEmpty else { return }
+        DebugLog.add("シール帳を自分の iCloud へ: 保存 \(records.count) 件・削除 \(pendingDeletes.count) 件")
         guard let response = try? await db.modifyRecords(saving: records, deleting: pendingDeletes,
                                                           savePolicy: .allKeys, atomically: false)
         else { return }

@@ -164,6 +164,7 @@ final class AlbumStore: ObservableObject {
 
     /// アルバムの一覧と、選んでいるアルバムの写真を読み直す
     func refresh() async {
+        DebugLog.add("アルバムを読み直す [\(Self.appState)]")
         isLoading = true
         defer { isLoading = false }
         do {
@@ -519,23 +520,42 @@ final class AlbumStore: ObservableObject {
     private var writesPausedUntil: Date?
     private var lastToggle: [String: Date] = [:]
 
-    private func allowWrite() -> Bool {
+    private func allowWrite(_ what: String, file: String = #fileID, line: Int = #line) -> Bool {
         let now = Date()
-        if let until = writesPausedUntil, now < until { return false }
+        let state = Self.appState
+        if let until = writesPausedUntil, now < until {
+            DebugLog.add("書き込みを止めた（ブレーキ中）: \(what) [\(state)]", file: file, line: line)
+            return false
+        }
         recentWrites = recentWrites.filter { now.timeIntervalSince($0) < 60 }
         guard recentWrites.count < 20 else {
             writesPausedUntil = now.addingTimeInterval(300)
             status = "短い間に書き込みが多すぎたので、5 分間止めています"
+            DebugLog.add("⚠️ ブレーキ：1 分に 20 回をこえた。5 分止める: \(what) [\(state)]", file: file, line: line)
             return false
         }
         recentWrites.append(now)
+        DebugLog.add("書き込み: \(what) [\(state)]", file: file, line: line)
         return true
+    }
+
+    /// アプリの今の状態（記録用）
+    static var appState: String {
+        switch UIApplication.shared.applicationState {
+        case .active: return "前"
+        case .inactive: return "切り替え中"
+        case .background: return "裏"
+        @unknown default: return "?"
+        }
     }
 
     /// 同じ反応の付ける・外すは、1 秒以上あけないと受け付けない（連打や、画面の不具合で何度も呼ばれたとき）
     private func canToggle(_ key: String) -> Bool {
         let now = Date()
-        if let last = lastToggle[key], now.timeIntervalSince(last) < 1 { return false }
+        if let last = lastToggle[key], now.timeIntervalSince(last) < 1 {
+            DebugLog.add("付け外しが 1 秒以内にまた呼ばれたので無視: \(key) [\(Self.appState)]")
+            return false
+        }
         lastToggle[key] = now
         return true
     }
@@ -642,7 +662,7 @@ final class AlbumStore: ObservableObject {
     /// 反応を保存する。いいねと絵文字は「写真＋人＋種類」で 1 つだけになるよう、決まった名前のレコードにする
     private func addReaction(to photo: AlbumPhoto, kind: AlbumReaction.Kind, text: String, key: String?,
                              asset: URL? = nil) async {
-        guard let album = selected, allowWrite() else { return }
+        guard let album = selected, allowWrite("反応を保存 \(kind.rawValue) \(text.prefix(20)) 写真=\(photo.id.recordName.prefix(8)) アルバム=\(album.zoneID.zoneName)") else { return }
         let me = myRecordName ?? CKCurrentUserDefaultName
         let name = key.map { "\($0)-\(photo.id.recordName)-\(me)" } ?? UUID().uuidString
         let recordID = CKRecord.ID(recordName: name, zoneID: album.zoneID)
@@ -683,7 +703,7 @@ final class AlbumStore: ObservableObject {
     }
 
     func removeReaction(_ reaction: AlbumReaction) async {
-        guard let album = selected, allowWrite() else { return }
+        guard let album = selected, allowWrite("反応を削除 \(reaction.kind.rawValue) \(reaction.text.prefix(20)) 写真=\(reaction.photo.prefix(8)) アルバム=\(album.zoneID.zoneName)") else { return }
         let backup = reactions[reaction.photo]
         reactions[reaction.photo]?.removeAll { $0.id == reaction.id }
         do {
@@ -719,6 +739,7 @@ final class AlbumStore: ObservableObject {
 
     /// 落書きした画像で写真を上書きする。元の写真は original に取っておく（2 回目以降の落書きでは、最初の元の写真を残す）
     func applyDoodle(to photo: AlbumPhoto, image: UIImage) async -> Bool {
+        DebugLog.add("書き込み: 落書きで写真を上書き \(photo.id.recordName.prefix(8)) [\(Self.appState)]")
         guard let album = selected, let jpeg = image.jpegData(compressionQuality: 0.9) else { return false }
         let db = database(for: album)
         let folder = FileManager.default.temporaryDirectory
@@ -758,6 +779,7 @@ final class AlbumStore: ObservableObject {
 
     /// 落書きを消して、元の写真に戻す
     func revertDoodle(_ photo: AlbumPhoto) async -> Bool {
+        DebugLog.add("書き込み: 落書きを元に戻す \(photo.id.recordName.prefix(8)) [\(Self.appState)]")
         guard let album = selected else { return false }
         let db = database(for: album)
         let folder = FileManager.default.temporaryDirectory
@@ -842,6 +864,7 @@ final class AlbumStore: ObservableObject {
 
     /// 写真を元の画質のまま、ほかのアルバムにも入れる
     func copy(_ photo: AlbumPhoto, to target: AlbumRef) async -> Bool {
+        DebugLog.add("書き込み: 写真をほかのアルバムへ \(target.zoneID.zoneName) [\(Self.appState)]")
         guard let url = await fullFile(of: photo), let data = try? Data(contentsOf: url) else { return false }
         let type = CGImageSourceCreateWithData(data as CFData, nil)
             .flatMap { CGImageSourceGetType($0) as String? } ?? "public.jpeg"
@@ -854,6 +877,7 @@ final class AlbumStore: ObservableObject {
 
     /// 写真を消す（消せないものは飛ばす）
     func delete(_ targets: [AlbumPhoto]) async {
+        DebugLog.add("書き込み: 写真を \(targets.count) 枚削除 [\(Self.appState)]")
         guard let album = selected else { return }
         let ids = targets.filter { canDelete($0) }.map(\.id)
         guard !ids.isEmpty else { return }
@@ -927,8 +951,10 @@ final class AlbumStore: ObservableObject {
 
     /// 写真をアルバムに入れて、うまくいったかを返す（失敗したら呼んだ側で取っておいて、あとでやり直せる）
     @discardableResult
+    // 写真の保存は upload の中で記録する
     func upload(data: Data, type: String, thumbnail: UIImage?, mode: String, location: CLLocation? = nil,
                 to target: AlbumRef? = nil) async -> Bool {
+        DebugLog.add("書き込み: 写真を保存 \(mode) [\(Self.appState)]")
         do {
             if albums.isEmpty { await refresh() }
             guard let album = target ?? selected else {
@@ -1119,6 +1145,7 @@ final class AlbumStore: ObservableObject {
             _ = try await db.recordZone(for: zoneID)
             return
         } catch let error as CKError where error.code == .zoneNotFound || error.code == .unknownItem {
+            DebugLog.add("ゾーンを作る \(zoneID.zoneName)（無かった）")
             _ = try await db.save(CKRecordZone(zoneID: zoneID))
         } catch let error as CKError where error.code == .partialFailure
                     && error.partialErrorsByItemID?.values.contains(where: { ($0 as? CKError)?.code == .zoneNotFound }) == true {
@@ -1210,7 +1237,7 @@ final class AlbumStore: ObservableObject {
 
     /// シールのコピーを友だちにあげる（相手あてのレコードを、相手と共有しているアルバムに置く）
     func give(_ item: StickerItem, to friend: StickerFriend) async -> Bool {
-        guard allowWrite() else { return false }
+        guard allowWrite("シールをあげる :\(item.name): → \(friend.name) アルバム=\(friend.album.zoneID.zoneName)") else { return false }
         let album = friend.album
         let record = CKRecord(recordType: Self.stickerType,
                               recordID: CKRecord.ID(recordName: UUID().uuidString, zoneID: album.zoneID))
@@ -1241,7 +1268,7 @@ final class AlbumStore: ObservableObject {
     func publishStickerBook() async {
         // 書き込みは 1 分に 1 回まで（共有アルバムに書くと、メンバー全員にプッシュが飛ぶ）
         if let last = lastPublish, Date().timeIntervalSince(last) < 60 { return }
-        guard allowWrite() else { return }
+        guard allowWrite("シール帳の写しを確かめる") else { return }
         lastPublish = Date()
         if myRecordName == nil { myRecordName = try? await Self.container.userRecordID().recordName }
         guard let me = myRecordName else { return }
@@ -1278,6 +1305,7 @@ final class AlbumStore: ObservableObject {
             }
             let deleting = done.keys.filter { desired[$0] == nil }.map { CKRecord.ID(recordName: $0, zoneID: album.zoneID) }
             guard !saving.isEmpty || !deleting.isEmpty else { continue }
+            DebugLog.add("シール帳の写し: 保存 \(saving.count) 件・削除 \(deleting.count) 件 アルバム=\(album.zoneID.zoneName)")
             guard let response = try? await db.modifyRecords(saving: saving, deleting: deleting,
                                                               savePolicy: .allKeys, atomically: false) else { continue }
             var next = done

@@ -48,6 +48,7 @@ struct AlbumView: View {
     @State private var showingMap = false
     @State private var showingExilim = false
     @State private var showingStickers = false
+    @State private var showingDebug = false
     @ObservedObject private var book = StickerBook.shared
 
     private let columns = [GridItem(.adaptive(minimum: 104), spacing: 3)]
@@ -94,7 +95,10 @@ struct AlbumView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Deck.body, for: .navigationBar)
             .toolbar { toolbar }
+            .onAppear { DebugLog.add("アルバムの画面を開いた") }
+            .onDisappear { DebugLog.add("アルバムの画面が閉じた") }
             .task {
+                DebugLog.add("アルバムの画面の最初の読み込みを始めた")
                 AlbumNotifier.shared.requestPermission()
                 await store.refresh()
                 await StickerBook.shared.sync()
@@ -171,6 +175,9 @@ struct AlbumView: View {
             }
             .fullScreenCover(isPresented: $showingStickers) {
                 StickerBookView(store: store)
+            }
+            .sheet(isPresented: $showingDebug) {
+                DebugLogView()
             }
         }
     }
@@ -915,6 +922,11 @@ struct AlbumView: View {
                 }
                 .disabled(store.selected == nil)
                 Button {
+                    showingDebug = true
+                } label: {
+                    Label("デバッグの記録", systemImage: "ladybug")
+                }
+                Button {
                     nameField = ""
                     showingNewAlbum = true
                 } label: {
@@ -1058,6 +1070,8 @@ private struct AlbumViewer: View {
                 }
             }
         }
+        .onAppear { DebugLog.add("写真を大きく見る画面を開いた") }
+        .onDisappear { DebugLog.add("写真を大きく見る画面が閉じた") }
         .task(id: index) { await lookUpPlace() }
         // 前後 2 枚ずつを先に読んでおく
         .task(id: index) {
