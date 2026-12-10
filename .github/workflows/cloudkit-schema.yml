@@ -61,6 +61,22 @@ jobs:
             --environment production \
             --file Config/CloudKitSchema.ckdb
 
+      - name: 本番（Production）のスキーマを確かめる
+        if: always()
+        continue-on-error: true
+        run: |
+          xcrun cktool export-schema \
+            --team-id "$TEAM_ID" \
+            --container-id "$CONTAINER" \
+            --environment production \
+            --output-file production.ckdb
+          echo "### 本番（Production）にある型" >> "$GITHUB_STEP_SUMMARY"
+          grep -o "RECORD TYPE [A-Za-z\"._]*" production.ckdb | tee -a "$GITHUB_STEP_SUMMARY"
+          for t in Sticker AlbumSticker BookSticker StickerBookInfo; do
+            if grep -q "RECORD TYPE $t (" production.ckdb; then echo "OK $t"; else echo "MISSING $t"; fi
+          done | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -A14 "RECORD TYPE AlbumReaction" production.ckdb | grep -E "author|sticker" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: 結果
         if: always()
         run: |
