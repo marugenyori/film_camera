@@ -1200,10 +1200,14 @@ final class AlbumStore: ObservableObject {
     // MARK: - シール帳を共有アルバムのメンバーに見せる
 
     nonisolated static let bookStickerType = "BookSticker"
+    private var lastPublish: Date?
     private static let publishedKey = "stickerBookPublished"
 
     /// 台紙に貼ったシールとページを、友だちと共有しているアルバムそれぞれに写す（変わった分だけ）
     func publishStickerBook() async {
+        // 書き込みは 1 分に 1 回まで（共有アルバムに書くと、メンバー全員にプッシュが飛ぶ）
+        if let last = lastPublish, Date().timeIntervalSince(last) < 60 { return }
+        lastPublish = Date()
         if myRecordName == nil { myRecordName = try? await Self.container.userRecordID().recordName }
         guard let me = myRecordName else { return }
         let book = StickerBook.shared

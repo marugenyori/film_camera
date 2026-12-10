@@ -54,7 +54,10 @@ struct StickerItem: Codable, Identifiable, Hashable {
 
     /// iCloud に置く、貼った位置の文字列（貼っていなければ空）
     var layoutString: String {
-        guard let placement, let data = try? JSONEncoder().encode(placement) else { return "" }
+        // キーの並び順を固定する（並びが変わると、同じ位置でも「変わった」とみなして書き直してしまう）
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        guard let placement, let data = try? encoder.encode(placement) else { return "" }
         return String(decoding: data, as: UTF8.self)
     }
 
@@ -142,7 +145,9 @@ final class StickerBook: ObservableObject {
 
     /// ページの中身を iCloud・共有アルバムに置く文字列
     var pagesString: String {
-        guard let data = try? JSONEncoder().encode(pages) else { return "" }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        guard let data = try? encoder.encode(pages) else { return "" }
         return String(decoding: data, as: UTF8.self)
     }
 
