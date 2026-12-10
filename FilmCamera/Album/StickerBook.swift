@@ -181,7 +181,7 @@ final class StickerBook: ObservableObject {
         images[item.id] = image
         items.insert(item, at: 0)
         save()
-        Task { await upload() }
+        // iCloud には、シール帳を閉じたとき・アプリを開いたときにまとめて送る（1 回ごとに送ると、友だちや自分の別の端末に通知のもとが何度も飛ぶ）
         return item
     }
 
@@ -198,7 +198,7 @@ final class StickerBook: ObservableObject {
         var pending = UserDefaults.standard.stringArray(forKey: Self.deletedKey) ?? []
         pending.append(item.id)
         UserDefaults.standard.set(pending, forKey: Self.deletedKey)
-        Task { await upload() }
+        // iCloud には、シール帳を閉じたとき・アプリを開いたときにまとめて送る（1 回ごとに送ると、友だちや自分の別の端末に通知のもとが何度も飛ぶ）
     }
 
     func markAllSeen() {
@@ -279,7 +279,7 @@ final class StickerBook: ObservableObject {
         change(&items[index])
         items[index].uploaded = false
         save()
-        Task { await upload() }
+        // iCloud には、シール帳を閉じたとき・アプリを開いたときにまとめて送る（1 回ごとに送ると、友だちや自分の別の端末に通知のもとが何度も飛ぶ）
     }
 
     // MARK: ページ
@@ -322,7 +322,7 @@ final class StickerBook: ObservableObject {
     private func pagesChanged() {
         pagesUploaded = false
         save()
-        Task { await upload() }
+        // iCloud には、シール帳を閉じたとき・アプリを開いたときにまとめて送る（1 回ごとに送ると、友だちや自分の別の端末に通知のもとが何度も飛ぶ）
     }
 
     // MARK: もらったシール
