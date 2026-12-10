@@ -115,10 +115,8 @@ final class AlbumNotifier: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         let content = notification.request.content
-        // iCloud からの通知なら、開いているアルバムも読み直す
-        if content.userInfo["ck"] != nil {
-            Task { @MainActor in await AlbumStore.shared.refresh() }
-        }
+        // iCloud からの通知で、開いているアルバムを読み直すのはやめた。読み直しが iCloud への書き込みを起こすと、
+        // それがまたプッシュになって回り続けた（2026年12月10日、3 分で 90 件）。アルバムは開いたとき・引っぱったときに読む
         // 拡張が「友だちの動きなし」として文を空にしたものは出さない
         if content.title.isEmpty && content.body.isEmpty {
             completionHandler([])
