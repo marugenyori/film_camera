@@ -11,6 +11,15 @@ on:
       - "Shared/**"
       - "FilmCamera.xcodeproj/**"
       - ".github/workflows/ios-build.yml"
+  # プルリクエスト（友だちのフォークからも）：署名なしのビルド確認だけ。Secrets は使わない
+  pull_request:
+    paths:
+      - "FilmCamera/**"
+      - "FilmCameraWidget/**"
+      - "FilmCameraNotify/**"
+      - "Shared/**"
+      - "FilmCamera.xcodeproj/**"
+      - ".github/workflows/ios-build.yml"
   workflow_dispatch:
     inputs:
       testflight:

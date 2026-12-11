@@ -149,6 +149,8 @@
 
 ## ビルドと配信
 
+- 友だちもプルリクエストを出す（リポジトリは公開）。手順と決まりは `CONTRIBUTING.md`、ひな形は `.github/pull_request_template.md`。プルリクエストでは `ios-build.yml` の build（署名なし）だけが動き、Secrets を使う testflight は手動の実行だけ。フォークからのプルリクエストには GitHub の決まりで Secrets が渡らない
+
 - ビルドは Intel の Mac（`runs-on: macos-26-intel`）で、入っている Xcode 26 のいちばん新しいものを選んで使う（2026年10月、Apple シリコンの Mac（macos-26・macos-15）が混んで割り当てられず「The job was not acquired by Runner」で何度も打ち切られたため変えた。空いたら macos-26 に戻してよい）
 
 - `main` に push すると、署名なしのシミュレータ向けビルドが自動で走る（エラーは実行結果ページの「ビルド結果」にまとまる）
