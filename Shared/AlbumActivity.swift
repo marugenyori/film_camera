@@ -106,6 +106,14 @@ enum AlbumActivity {
                 for (_, outcome) in result.modificationResultsByID {
                     guard case .success(let modification) = outcome else { continue }
                     let record = modification.record
+                    // 何が変わったかを記録に残す（通知が来た理由をあとで調べられるように）
+                    if notify {
+                        let by = record.lastModifiedUserRecordID?.recordName ?? record.creatorUserRecordID?.recordName ?? "?"
+                        let detail = record.recordType == reactionType
+                            ? "\(record["kind"] as? String ?? "?") 「\((record["text"] as? String ?? "").prefix(12))」 対象=\((record["photo"] as? String ?? "").prefix(10))"
+                            : record.recordType == photoType ? (isNew(record) ? "新しい写真" : "写真の書き換え") : ""
+                        DebugLog.add("変更: \(record.recordType) \(detail) だれ=\(by.prefix(10))\(by == me || by == CKCurrentUserDefaultName ? "（自分）" : "") \(zone.zoneName.prefix(14))")
+                    }
                     if record.recordType == reactionType {
                         reactions.append(record)
                     } else if record.recordType == photoType {
@@ -115,6 +123,10 @@ enum AlbumActivity {
                             doodled.append(record)
                         }
                     }
+                }
+                if notify && !result.deletions.isEmpty {
+                    let kinds = Set(result.deletions.map(\.recordType)).joined(separator: "・")
+                    DebugLog.add("変更: 削除 \(result.deletions.count) 件（\(kinds)） \(zone.zoneName.prefix(14))")
                 }
                 token = result.changeToken
                 more = result.moreComing
