@@ -75,8 +75,6 @@ struct AlbumView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     albumStrip
                     infoPanel
-                    // 写真がまだ無いアルバムでは、今日の一句を下に出す（写真があれば TODAY の写真の上に乗る）
-                    if store.selected != nil && store.photos.isEmpty { HaikuCorner(store: store) }
                     if !people.isEmpty { personChips }
                     messages
                     if showingMap { mapSection } else { photoSections }
@@ -259,55 +257,12 @@ struct AlbumView: View {
     // MARK: - アルバムの情報（黒い表示窓）
 
     private var infoPanel: some View {
-        let hasPick = !store.photos.isEmpty
-        // 写真以外（数字・メンバー・招待・自動追加）は左に細くまとめ、残りの幅いっぱいに今日の一枚を出す
-        return HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 8) {
-                readout("PHOTOS", "\(store.photos.count)")
-                readout("MEMBERS", "\(max(store.members.count, 1))")
-                readout("LATEST", store.photos.first.map { $0.takenAt.formatted(.dateTime.month().day()) } ?? "—")
-                if !store.members.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 4) {
-                            ForEach(store.members.values.sorted(), id: \.self) { name in
-                                HStack(spacing: 4) {
-                                    Text(String(name.prefix(1)))
-                                        .font(.caption2.weight(.bold))
-                                        .foregroundStyle(Deck.display)
-                                        .frame(width: 16, height: 16)
-                                        .background(Circle().fill(.white.opacity(0.85)))
-                                    Text(name)
-                                        .font(.caption2.weight(.semibold))
-                                        .foregroundStyle(.white.opacity(0.9))
-                                        .lineLimit(1)
-                                }
-                                .padding(.leading, 2)
-                                .padding(.trailing, 7)
-                                .padding(.vertical, 2)
-                                .background(Capsule().fill(.white.opacity(0.1)))
-                            }
-                        }
-                    }
-                }
-                Spacer(minLength: 0)
-                if store.selected?.isOwner == true { shareRow }
-                HStack(spacing: 4) {
-                    Image(systemName: "bolt.horizontal.circle")
-                    Text("自動で入れる")
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    Spacer(minLength: 2)
-                    Toggle("撮った写真を自動でこのアルバムに入れる", isOn: $store.autoAdd)
-                        .labelsHidden()
-                        .tint(Deck.orange)
-                        .scaleEffect(0.75)
-                        .frame(width: 40, height: 24)
-                }
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.9))
-            }
-            .frame(maxWidth: hasPick ? 128 : .infinity, alignment: .leading)
-            .frame(maxHeight: .infinity, alignment: .top)
+        // 左に今日の一句（縦書き）、右に今日の一枚。数字やメンバーの情報は「いらない」と言われて外した。
+        // 招待と「自動で入れる」は右上の「…」のメニューへ移した
+        HStack(alignment: .top, spacing: 12) {
+            HaikuColumn(store: store)
+                .frame(maxWidth: store.photos.isEmpty ? .infinity : 128)
+                .frame(maxHeight: .infinity, alignment: .top)
             todayPick
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -339,8 +294,6 @@ struct AlbumView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("今日の一枚（\(photo.takenAt.formatted(.dateTime.year().month().day()))）")
-                // 今日の一句を、写真の上に縦書きで乗せる
-                .overlay { HaikuOnPhoto(store: store) }
             }
             .frame(maxWidth: .infinity)
         }
@@ -360,57 +313,6 @@ struct AlbumView: View {
         let index = Int.random(in: photos.indices)
         defaults.set(["day": day, "photo": photos[index].id.recordName], forKey: key)
         return index
-    }
-
-    private func readout(_ label: String, _ value: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(label)
-                .font(.caption2.weight(.bold).monospaced())
-                .foregroundStyle(Deck.orange)
-                .frame(width: 58, alignment: .leading)
-            Text(value)
-                .font(.subheadline.weight(.semibold).monospacedDigit())
-                .foregroundStyle(.white)
-                .lineLimit(1)
-        }
-    }
-
-    /// 招待の状態と、招待を作る・送るボタン
-    private var shareRow: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(store.share == nil
-                 ? "まだ共有していません"
-                 : store.participantNames.isEmpty ? "招待の準備ができました" : "共有中")
-                .font(.caption2)
-                .foregroundStyle(.white.opacity(0.6))
-                .lineLimit(2)
-            if let url = store.share?.url {
-                ShareLink(item: url,
-                          subject: Text("フィルムカメラの共有アルバム"),
-                          message: Text("フィルムカメラの共有アルバムに招待します。リンクを開くと参加できます。")) {
-                    pill("招待を送る", systemImage: "paperplane.fill")
-                }
-            } else if store.isPreparingShare {
-                ProgressView().tint(.white)
-            } else {
-                Button {
-                    Task { await store.makeShare() }
-                } label: {
-                    pill("招待する", systemImage: "person.crop.circle.badge.plus")
-                }
-            }
-        }
-    }
-
-    private func pill(_ title: String, systemImage: String) -> some View {
-        Label(title, systemImage: systemImage)
-            .font(.caption.weight(.bold))
-            .foregroundStyle(.white)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(Capsule().fill(Deck.orange))
     }
 
     // MARK: - 入れた人で絞り込み
@@ -913,6 +815,27 @@ struct AlbumView: View {
                 .disabled(store.selected == nil)
             }
             Menu {
+                if store.selected?.isOwner == true {
+                    if let url = store.share?.url {
+                        ShareLink(item: url,
+                                  subject: Text("フィルムカメラの共有アルバム"),
+                                  message: Text("フィルムカメラの共有アルバムに招待します。リンクを開くと参加できます。")) {
+                            Label("招待を送る", systemImage: "paperplane")
+                        }
+                    } else {
+                        Button {
+                            Task { await store.makeShare() }
+                        } label: {
+                            Label(store.isPreparingShare ? "招待を準備しています" : "友だちを招待する",
+                                  systemImage: "person.crop.circle.badge.plus")
+                        }
+                        .disabled(store.isPreparingShare)
+                    }
+                }
+                Toggle(isOn: $store.autoAdd) {
+                    Label("撮った写真を自動でこのアルバムに入れる", systemImage: "bolt.horizontal.circle")
+                }
+                Divider()
                 Button {
                     selecting = true
                 } label: {

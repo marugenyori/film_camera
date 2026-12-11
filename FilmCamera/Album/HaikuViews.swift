@@ -314,60 +314,61 @@ private struct HaikuArchive: View {
     }
 }
 
-/// TODAY の写真の上に乗る今日の一句（いちばん新しい句から順に、数秒ごとに入れ替わる）。
-/// 句を押すと今日の句の一覧、まだ無ければ「一句よむ」
-struct HaikuOnPhoto: View {
+/// アルバムの黒い窓の左に書く今日の一句（縦書き、白い字。写真には重ねない）。
+/// 今日の句が何句かあれば 5 秒ごとに入れ替わる。押すと今日の句の一覧（よむ・いいね・これまでの句）
+struct HaikuColumn: View {
     @ObservedObject var store: AlbumStore
     @State private var showingSheet = false
-    @State private var composing = false
 
     var body: some View {
         let today = store.todayHaikus
-        ZStack(alignment: .topTrailing) {
-            if today.isEmpty {
-                Button {
-                    composing = true
-                } label: {
-                    Label("一句よむ", systemImage: "pencil.line")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(.black.opacity(0.45)))
-                }
-                .buttonStyle(.plain)
-                .padding(6)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-            } else {
-                TimelineView(.periodic(from: .now, by: 5)) { context in
-                    let pick = today[Int(context.date.timeIntervalSinceReferenceDate / 5) % today.count]
-                    // 写真の右上の半透明の短冊に乗せる（写真の柄に関係なく読める）。字の所を押すと今日の句の一覧
-                    Button {
-                        showingSheet = true
-                    } label: {
-                        VStack(alignment: .trailing, spacing: 6) {
-                            VerticalHaiku(text: pick.text, size: 12, color: .white, indent: false)
-                            Text(store.name(of: pick) + (today.count > 1 ? "\n＋\(today.count - 1)句" : ""))
-                                .font(.system(size: 9, weight: .semibold))
-                                .foregroundStyle(.white.opacity(0.75))
-                                .multilineTextAlignment(.trailing)
-                                .lineLimit(2)
-                        }
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 8)
-                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(.black.opacity(0.62)))
-                        .padding(6)
-                        .contentShape(Rectangle())
+        Button {
+            showingSheet = true
+        } label: {
+            VStack(alignment: .trailing, spacing: 8) {
+                Text("今日の一句")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.white.opacity(0.5))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if today.isEmpty {
+                    Spacer(minLength: 0)
+                    VStack(spacing: 8) {
+                        Image(systemName: "pencil.line")
+                            .font(.title3.weight(.semibold))
+                        Text("一句よむ")
+                            .font(.caption.weight(.bold))
                     }
-                    .buttonStyle(.plain)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .id(pick.id)
-                    .transition(.opacity)
-                    .animation(.easeInOut(duration: 0.6), value: pick.id)
-                    .accessibilityLabel("今日の一句：\(store.name(of: pick))「\(pick.text.replacingOccurrences(of: "\n", with: "、"))」")
+                    .foregroundStyle(.white.opacity(0.85))
+                    .frame(maxWidth: .infinity)
+                    Spacer(minLength: 0)
+                } else {
+                    TimelineView(.periodic(from: .now, by: 5)) { context in
+                        let pick = today[Int(context.date.timeIntervalSinceReferenceDate / 5) % today.count]
+                        VStack(alignment: .trailing, spacing: 10) {
+                            VerticalHaiku(text: pick.text, size: 15, color: .white)
+                                .frame(maxWidth: .infinity, alignment: .topTrailing)
+                            Text(store.name(of: pick))
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.white.opacity(0.6))
+                                .lineLimit(1)
+                            if today.count > 1 {
+                                Text("今日 \(today.count) 句")
+                                    .font(.caption2.monospacedDigit())
+                                    .foregroundStyle(.white.opacity(0.4))
+                            }
+                        }
+                        .id(pick.id)
+                        .transition(.opacity)
+                        .animation(.easeInOut(duration: 0.6), value: pick.id)
+                    }
+                    Spacer(minLength: 0)
                 }
             }
+            .frame(maxHeight: .infinity, alignment: .top)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(today.isEmpty ? "今日の一句をよむ" : "今日の一句")
         .sheet(isPresented: $showingSheet) {
             NavigationStack {
                 ScrollView {
@@ -384,9 +385,6 @@ struct HaikuOnPhoto: View {
                 }
             }
             .presentationDetents([.medium, .large])
-        }
-        .sheet(isPresented: $composing) {
-            HaikuComposer(store: store)
         }
     }
 }
