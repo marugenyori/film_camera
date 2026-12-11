@@ -306,5 +306,91 @@
     }
    ]
   }
+ ],
+ "sites": [
+  {
+   "id": "ia-flash",
+   "title": "Internet Archive：Flash ソフトウェアライブラリ",
+   "tag": "アーカイブ",
+   "note": "世界中の Flash 作品をまとめた保存庫。多くはブラウザでそのまま再生できる（Ruffle）。",
+   "url": "https://archive.org/details/softwarelibrary_flash"
+  },
+  {
+   "id": "ia-flash-anime",
+   "title": "Internet Archive：Flash アニメーション",
+   "tag": "アーカイブ",
+   "note": "Flash のアニメだけを集めたコレクション。",
+   "url": "https://archive.org/details/softwarelibrary_flash_animation"
+  },
+  {
+   "id": "ia-flash-games",
+   "title": "Internet Archive：Flash ゲーム",
+   "tag": "アーカイブ",
+   "note": "Flash のゲームを集めたコレクション。",
+   "url": "https://archive.org/details/softwarelibrary_flash_games"
+  },
+  {
+   "id": "wayback",
+   "title": "Wayback Machine",
+   "tag": "アーカイブ",
+   "note": "消えてしまったサイトを、当時のまま見られる。作者の昔の公式サイトを探すときに。",
+   "url": "https://web.archive.org/"
+  },
+  {
+   "id": "flashpoint",
+   "title": "Flashpoint Archive",
+   "tag": "アーカイブ",
+   "note": "Flash のゲームとアニメを保存しているプロジェクト。パソコンに入れて遊ぶ。",
+   "url": "https://flashpointarchive.org/"
+  },
+  {
+   "id": "flashpoint-db",
+   "title": "Flashpoint の作品データベース",
+   "tag": "アーカイブ",
+   "note": "Flashpoint に入っている作品を、ブラウザで名前から探せる。",
+   "url": "https://flashpointproject.github.io/flashpoint-database/"
+  },
+  {
+   "id": "jfwda",
+   "title": "Japanese Flash Web Design Archives",
+   "tag": "リンク集",
+   "note": "2000〜2010年代の、Flash を使った日本語のウェブサイトを 1400 件以上集めたアーカイブ集。当時のページへ案内してくれる。",
+   "url": "https://tters.jp/jfwda"
+  },
+  {
+   "id": "ruffle",
+   "title": "Ruffle",
+   "tag": "道具",
+   "note": "いまのブラウザで Flash を動かす仕組み。Internet Archive の再生もこれ。手元の swf を開くこともできる。",
+   "url": "https://ruffle.rs/"
+  },
+  {
+   "id": "karzsp-flash",
+   "title": "かーずSPのインターネット回顧録：Flash黄金時代",
+   "tag": "読みもの",
+   "note": "2001〜2002年ごろの名作を、年表のように振り返る（ねとらぼ）。",
+   "url": "https://nlab.itmedia.co.jp/cont/articles/3266637/"
+  },
+  {
+   "id": "karzsp-aa",
+   "title": "かーずSPのインターネット回顧録：AA文化を Flash で",
+   "tag": "読みもの",
+   "note": "モナー、ギコ猫、しぃ… 2ちゃんねるのAA文化を Flash で振り返る（ねとらぼ）。",
+   "url": "https://nlab.itmedia.co.jp/cont/articles/3272038/"
+  },
+  {
+   "id": "karzsp-talk",
+   "title": "かーずSPのインターネット回顧録：Flash 座談会",
+   "tag": "読みもの",
+   "note": "当時を知る人たちが Flash の全盛期を語る（ねとらぼ）。",
+   "url": "https://nlab.itmedia.co.jp/cont/articles/3264436/"
+  },
+  {
+   "id": "nicopedia",
+   "title": "ニコニコ大百科：FLASH黄金時代",
+   "tag": "読みもの",
+   "note": "FLASH黄金時代の作品や流れがまとまった記事。",
+   "url": "https://dic.nicovideo.jp/a/flash%E9%BB%84%E9%87%91%E6%99%82%E4%BB%A3"
+  }
  ]
 }

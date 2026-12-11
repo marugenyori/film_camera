@@ -157,6 +157,7 @@
 
 - 持ち主の希望で、2000年代のおもしろフラッシュの名作へのリンク集を「ひみつのゲーム」の一覧に置いた（アプリの中だけ。サイトは作らない）
 - **作品そのものは他人の著作物なので入れない**。作者の公式サイト・Internet Archive（Ruffle でブラウザ再生できる「再生できる」もの）・当時のページ（Wayback Machine）・解説記事（ねとらぼ「かーずSPのインターネット回顧録」など）へのリンクだけ。アプリの中のブラウザ（`SFSafariViewController`）で開く
+- 画面は「リンクバンク」（`sites`：Internet Archive の Flash コレクション、Wayback Machine、Flashpoint、Japanese Flash Web Design Archives、Ruffle、かーずSPの回顧録などのアーカイブ・リンク集・読みもの。持ち主の「アーカイブサイトへのリンクを貼るだけでもいい」「おすすめのリンク集など bank を作りたい」）と「名作」（`works`）の 2 つ
 - 一覧は `FilmCamera/Game/Flash/flash_links.json`。アプリは GitHub の main にある最新版を読むので、**main に入れるだけで増やせる（TestFlight に出し直さなくてよい）**。足すときはリンクが開けるか確かめ、作者・年・ひとことを書く。事件や実在の人をからかう不謹慎な作品は入れない
 
 ## ビルドと配信
