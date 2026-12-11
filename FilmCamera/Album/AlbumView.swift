@@ -1554,6 +1554,10 @@ private struct DanmakuLayer: View {
         case .sticker:
             return Item(text: ":\(reaction.text):", big: false, mine: isMine(reaction.creator),
                         image: stickerImage(reaction))
+        case .haiku:
+            // 句は写真には付かないので、ここには来ない
+            return Item(text: reaction.text.replacingOccurrences(of: "\n", with: "　"), big: false,
+                        mine: isMine(reaction.creator))
         }
     }
 
