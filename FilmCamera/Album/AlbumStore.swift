@@ -747,10 +747,13 @@ final class AlbumStore: ObservableObject {
                 _ = try await database(for: album).modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
             }
             status = nil
+            DebugLog.add("反応を保存できた \(kind.rawValue) \(name)")
             return true
         } catch {
             reactions[target]?.removeAll { $0.id == recordID }
-            status = (kind == .comment ? "コメントできませんでした：" : "反応できませんでした：") + Self.describe(error)
+            status = (kind == .comment ? "コメントできませんでした：" : kind == .haiku ? "句を保存できませんでした：" : "反応できませんでした：")
+                + Self.describe(error)
+            DebugLog.add("⚠️ 反応の保存に失敗 \(kind.rawValue) \(name): \(error)")
             return false
         }
     }
@@ -764,6 +767,7 @@ final class AlbumStore: ObservableObject {
         } catch let error as CKError where error.code == .unknownItem {
             // もう消えている
         } catch {
+            DebugLog.add("⚠️ 反応の削除に失敗 \(reaction.id.recordName): \(error)")
             reactions[reaction.photo] = backup
             status = "取り消せませんでした：" + Self.describe(error)
         }
