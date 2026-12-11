@@ -117,26 +117,38 @@ struct VerticalHaiku: View {
     let text: String
     let size: CGFloat
     var color: Color = Deck.ink
+    /// 2 行目・3 行目を少しずつ下げる（短冊の書き方）。写真の上では下まで伸びないよう、下げない
+    var indent = true
 
     var body: some View {
         let lines = text.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
         HStack(alignment: .top, spacing: size * 0.45) {
             ForEach(Array(Array(lines.enumerated()).reversed()), id: \.offset) { index, line in
                 VStack(spacing: 0) {
-                    ForEach(Array(line.enumerated()), id: \.offset) { _, char in
+                    ForEach(Array(Self.upright(line).enumerated()), id: \.offset) { _, char in
                         glyph(char)
                     }
                 }
                 // 2 行目・3 行目を少しずつ下げる（短冊の書き方）
-                .padding(.top, CGFloat(index) * size * 0.9)
+                .padding(.top, indent ? CGFloat(index) * size * 0.9 : 0)
             }
         }
         .foregroundStyle(color)
     }
 
+    /// 半角の英数字は、縦書きでも字の太さがそろうよう全角に直す
+    static func upright(_ line: String) -> String {
+        String(line.unicodeScalars.map { scalar -> Character in
+            if (0x21...0x7E).contains(scalar.value), let wide = Unicode.Scalar(scalar.value + 0xFEE0) {
+                return Character(wide)
+            }
+            return Character(scalar)
+        })
+    }
+
     @ViewBuilder
     private func glyph(_ char: Character) -> some View {
-        let rotated: Set<Character> = ["ー", "〜", "～", "…", "‥", "-", "―", "(", ")", "（", "）", "「", "」"]
+        let rotated: Set<Character> = ["ー", "〜", "～", "…", "‥", "-", "－", "―", "(", ")", "（", "）", "「", "」"]
         let small: Set<Character> = ["ゃ", "ゅ", "ょ", "っ", "ぁ", "ぃ", "ぅ", "ぇ", "ぉ", "ャ", "ュ", "ョ", "ッ", "ァ", "ィ", "ゥ", "ェ", "ォ"]
         let label = Text(String(char)).font(.custom("HiraMinProN-W6", size: size, relativeTo: .body))
         if rotated.contains(char) {
@@ -329,31 +341,26 @@ struct HaikuOnPhoto: View {
             } else {
                 TimelineView(.periodic(from: .now, by: 5)) { context in
                     let pick = today[Int(context.date.timeIntervalSinceReferenceDate / 5) % today.count]
-                    ZStack(alignment: .topTrailing) {
-                        // 句が読めるよう、右側だけ少し暗く（ここは押しても写真が開く）
-                        LinearGradient(colors: [.black.opacity(0.55), .black.opacity(0)],
-                                       startPoint: .trailing, endPoint: .center)
-                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                            .allowsHitTesting(false)
-                        // 句の字の所だけ押せる（今日の句の一覧を開く）
-                        Button {
-                            showingSheet = true
-                        } label: {
-                            VerticalHaiku(text: pick.text, size: 13, color: .white)
-                                .shadow(color: .black.opacity(0.6), radius: 1.5)
-                                .padding(.top, 8)
-                                .padding(.trailing, 6)
-                                .contentShape(Rectangle())
+                    // 写真の右上の半透明の短冊に乗せる（写真の柄に関係なく読める）。字の所を押すと今日の句の一覧
+                    Button {
+                        showingSheet = true
+                    } label: {
+                        VStack(alignment: .trailing, spacing: 6) {
+                            VerticalHaiku(text: pick.text, size: 12, color: .white, indent: false)
+                            Text(store.name(of: pick) + (today.count > 1 ? "\n＋\(today.count - 1)句" : ""))
+                                .font(.system(size: 9, weight: .semibold))
+                                .foregroundStyle(.white.opacity(0.75))
+                                .multilineTextAlignment(.trailing)
+                                .lineLimit(2)
                         }
-                        .buttonStyle(.plain)
-                        Text(store.name(of: pick) + (today.count > 1 ? "　ほか\(today.count - 1)句" : ""))
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .shadow(color: .black.opacity(0.6), radius: 1.5)
-                            .padding(6)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                            .allowsHitTesting(false)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 8)
+                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(.black.opacity(0.62)))
+                        .padding(6)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .id(pick.id)
                     .transition(.opacity)
                     .animation(.easeInOut(duration: 0.6), value: pick.id)
