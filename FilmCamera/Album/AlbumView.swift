@@ -75,7 +75,8 @@ struct AlbumView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     albumStrip
                     infoPanel
-                    if store.selected != nil { HaikuCorner(store: store) }
+                    // 写真がまだ無いアルバムでは、今日の一句を下に出す（写真があれば TODAY の写真の上に乗る）
+                    if store.selected != nil && store.photos.isEmpty { HaikuCorner(store: store) }
                     if !people.isEmpty { personChips }
                     messages
                     if showingMap { mapSection } else { photoSections }
@@ -320,13 +321,13 @@ struct AlbumView: View {
     private var todayPick: some View {
         if let index = Self.todayIndex(photos: store.photos, album: store.selectedID) {
             let photo = store.photos[index]
-            Button {
-                viewing = ViewerStart(photos: store.photos, index: index)
-            } label: {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("TODAY")
-                        .font(.caption2.weight(.bold).monospaced())
-                        .foregroundStyle(.white.opacity(0.5))
+            VStack(alignment: .leading, spacing: 4) {
+                Text("TODAY")
+                    .font(.caption2.weight(.bold).monospaced())
+                    .foregroundStyle(.white.opacity(0.5))
+                Button {
+                    viewing = ViewerStart(photos: store.photos, index: index)
+                } label: {
                     Color.white.opacity(0.1)
                         .aspectRatio(1, contentMode: .fit)
                         .overlay {
@@ -336,10 +337,12 @@ struct AlbumView: View {
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
-                .frame(maxWidth: .infinity)
+                .buttonStyle(.plain)
+                .accessibilityLabel("今日の一枚（\(photo.takenAt.formatted(.dateTime.year().month().day()))）")
+                // 今日の一句を、写真の上に縦書きで乗せる
+                .overlay { HaikuOnPhoto(store: store) }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("今日の一枚（\(photo.takenAt.formatted(.dateTime.year().month().day()))）")
+            .frame(maxWidth: .infinity)
         }
     }
 

@@ -116,6 +116,7 @@ private struct TanzakuCard: View {
 struct VerticalHaiku: View {
     let text: String
     let size: CGFloat
+    var color: Color = Deck.ink
 
     var body: some View {
         let lines = text.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
@@ -130,7 +131,7 @@ struct VerticalHaiku: View {
                 .padding(.top, CGFloat(index) * size * 0.9)
             }
         }
-        .foregroundStyle(Deck.ink)
+        .foregroundStyle(color)
     }
 
     @ViewBuilder
@@ -297,6 +298,88 @@ private struct HaikuArchive: View {
                     Button("閉じる") { dismiss() }
                 }
             }
+        }
+    }
+}
+
+/// TODAY の写真の上に乗る今日の一句（いちばん新しい句から順に、数秒ごとに入れ替わる）。
+/// 句を押すと今日の句の一覧、まだ無ければ「一句よむ」
+struct HaikuOnPhoto: View {
+    @ObservedObject var store: AlbumStore
+    @State private var showingSheet = false
+    @State private var composing = false
+
+    var body: some View {
+        let today = store.todayHaikus
+        ZStack(alignment: .topTrailing) {
+            if today.isEmpty {
+                Button {
+                    composing = true
+                } label: {
+                    Label("一句よむ", systemImage: "pencil.line")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(.black.opacity(0.45)))
+                }
+                .buttonStyle(.plain)
+                .padding(6)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+            } else {
+                TimelineView(.periodic(from: .now, by: 5)) { context in
+                    let pick = today[Int(context.date.timeIntervalSinceReferenceDate / 5) % today.count]
+                    ZStack(alignment: .topTrailing) {
+                        // 句が読めるよう、右側だけ少し暗く（ここは押しても写真が開く）
+                        LinearGradient(colors: [.black.opacity(0.55), .black.opacity(0)],
+                                       startPoint: .trailing, endPoint: .center)
+                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .allowsHitTesting(false)
+                        // 句の字の所だけ押せる（今日の句の一覧を開く）
+                        Button {
+                            showingSheet = true
+                        } label: {
+                            VerticalHaiku(text: pick.text, size: 13, color: .white)
+                                .shadow(color: .black.opacity(0.6), radius: 1.5)
+                                .padding(.top, 8)
+                                .padding(.trailing, 6)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        Text(store.name(of: pick) + (today.count > 1 ? "　ほか\(today.count - 1)句" : ""))
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .shadow(color: .black.opacity(0.6), radius: 1.5)
+                            .padding(6)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                            .allowsHitTesting(false)
+                    }
+                    .id(pick.id)
+                    .transition(.opacity)
+                    .animation(.easeInOut(duration: 0.6), value: pick.id)
+                    .accessibilityLabel("今日の一句：\(store.name(of: pick))「\(pick.text.replacingOccurrences(of: "\n", with: "、"))」")
+                }
+            }
+        }
+        .sheet(isPresented: $showingSheet) {
+            NavigationStack {
+                ScrollView {
+                    HaikuCorner(store: store).padding(.vertical, 16)
+                }
+                .background(Deck.body.ignoresSafeArea())
+                .navigationTitle("今日の一句")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbarBackground(Deck.body, for: .navigationBar)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("閉じる") { showingSheet = false }
+                    }
+                }
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $composing) {
+            HaikuComposer(store: store)
         }
     }
 }
