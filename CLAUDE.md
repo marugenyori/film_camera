@@ -148,6 +148,11 @@
 - **見た目に手を入れる前に `docs/DESIGN.md` を読む**（元のデザインの決まりの分解と、失敗の記録）
 - 調べ物のメモ `docs/DESIGN_Y2K.md` は参考として残している（落書きの DS Lite 風の画面はこの流れで作り、そのまま残っている）
 
+## iCloud に書き込むときの注意（実際にはまった点）
+
+- `modifyRecords` は 1 件ごとの失敗を**エラーとして投げず**、結果（`saveResults` / `deleteResults`）に入れる。`_ = try await ...modifyRecords(...)` のように結果を捨てると、保存できていないのに成功扱いになる（2026年12月11日、今日の一句が画面に出たあと、読み直すと消えた）。1 件なら `saveOne`、まとめてなら結果を 1 件ずつ見る
+- 共有アルバムへの書き込みは 1 回ごとにメンバー全員へプッシュが飛ぶ。緊急ブレーキ（`allowWrite`：1 分に 20 回をこえたら 5 分止める）を通す。何をどこから書いたかは「デバッグの記録」（`Shared/DebugLog.swift`）に残る
+
 ## ビルドと配信
 
 - 友だちもプルリクエストを出す（リポジトリは公開）。手順と決まりは `CONTRIBUTING.md`、ひな形は `.github/pull_request_template.md`。プルリクエストでは `ios-build.yml` の build（署名なし）だけが動き、Secrets を使う testflight は手動の実行だけ。フォークからのプルリクエストには GitHub の決まりで Secrets が渡らない

@@ -739,12 +739,12 @@ final class AlbumStore: ObservableObject {
         reactions[target, default: []].append(pending)
         do {
             do {
-                _ = try await database(for: album).modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
+                try await saveOne(record, in: album)
             } catch let error as CKError where record["author"] != nil
                         && [.serverRejectedRequest, .invalidArguments, .partialFailure].contains(error.code) {
                 // iCloud の設定（スキーマ）に名前の欄がまだ無いときは、名前なしで保存し直す
                 record["author"] = nil
-                _ = try await database(for: album).modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
+                try await saveOne(record, in: album)
             }
             status = nil
             DebugLog.add("反応を保存できた \(kind.rawValue) \(name)")
@@ -756,6 +756,13 @@ final class AlbumStore: ObservableObject {
             DebugLog.add("⚠️ 反応の保存に失敗 \(kind.rawValue) \(name): \(error)")
             return false
         }
+    }
+
+    /// 1 件を保存する。まとめて送る方式（modifyRecords）は 1 件ごとの失敗をエラーとして上げず結果の欄に入れるので、
+    /// それを取り出して投げる（見落とすと、保存できていないのに画面には出たままになり、読み直すと消えた：2026年12月11日の句）
+    private func saveOne(_ record: CKRecord, in album: AlbumRef) async throws {
+        let (saved, _) = try await database(for: album).modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
+        if case .failure(let error)? = saved[record.recordID] { throw error }
     }
 
     func removeReaction(_ reaction: AlbumReaction) async {
@@ -822,8 +829,10 @@ final class AlbumStore: ObservableObject {
             record["image"] = CKAsset(fileURL: imageURL)
             record["thumbnail"] = CKAsset(fileURL: thumbURL)
             record["edited"] = 1 as Int64
-            _ = try await Self.retrying {
-                try await db.modifyRecords(saving: [record], deleting: [], savePolicy: .changedKeys)
+            try await Self.retrying { () async throws -> Void in
+                // 1 件ごとの失敗は結果の欄に入るので、取り出して投げる（見落とすと保存できたことになってしまう）
+                let (saved, _) = try await db.modifyRecords(saving: [record], deleting: [], savePolicy: .changedKeys)
+                if case .failure(let error)? = saved[record.recordID] { throw error }
             }
             updateLocally(photo, full: image, edited: true)
             status = nil
@@ -864,8 +873,10 @@ final class AlbumStore: ObservableObject {
             record["image"] = CKAsset(fileURL: url)
             record["original"] = nil
             record["edited"] = nil
-            _ = try await Self.retrying {
-                try await db.modifyRecords(saving: [record], deleting: [], savePolicy: .changedKeys)
+            try await Self.retrying { () async throws -> Void in
+                // 1 件ごとの失敗は結果の欄に入るので、取り出して投げる（見落とすと保存できたことになってしまう）
+                let (saved, _) = try await db.modifyRecords(saving: [record], deleting: [], savePolicy: .changedKeys)
+                if case .failure(let error)? = saved[record.recordID] { throw error }
             }
             updateLocally(photo, full: full, edited: false)
             status = nil
