@@ -13,6 +13,8 @@ enum AlbumActivity {
         let album: String
         /// 通知に添える写真（一覧用の小さい画像を一時ファイルに写したもの）
         var imageURL: URL? = nil
+        /// 控えめに出す（音もバナーもなし、通知センターに静かに入る）。自分に関係の薄い動き
+        var quiet = false
     }
 
     static let photoType = "AlbumPhoto"
@@ -193,8 +195,15 @@ enum AlbumActivity {
             case "emoji" where mine:
                 events.append(Event(title: "\(who)さんがあなたの写真に \(text)",
                                     body: "タップして写真を見る", album: albumTitle, imageURL: thumbnailFile(photo)))
+            case "like", "emoji", "sticker":
+                // ほかの人の写真・句への反応も、控えめに出す。iOS 27 では、拡張が文を空にして「出さない」としても
+                // 元の「新しいコメントや写真があります」が出てしまうので、0 件にしないで中身を書く（2026年12月12日）
+                let isHaiku = (record["photo"] as? String) == nil || photo == nil
+                let what = isHaiku ? "句" : whose(photo)
+                let mark = kind == "like" ? "❤️" : kind == "sticker" ? ":\(text):" : text
+                events.append(Event(title: "\(who)さんが\(what)に \(mark)", body: "タップしてアルバムを見る",
+                                    album: albumTitle, imageURL: thumbnailFile(photo), quiet: true))
             default:
-                // ほかの人の写真へのいいね・絵文字は通知しない（多くなりすぎるため）
                 continue
             }
         }
@@ -289,8 +298,9 @@ enum AlbumActivity {
         content.title = event.title
         content.subtitle = event.album
         content.body = others > 0 ? "\(event.body)\n（ほか \(others) 件）" : event.body
-        content.sound = .default
-        content.threadIdentifier = "album"
+        content.sound = event.quiet ? nil : .default
+        content.interruptionLevel = event.quiet ? .passive : .active
+        content.threadIdentifier = "album-" + event.album
         content.userInfo["album"] = true
         if let url = event.imageURL,
            let attachment = try? UNNotificationAttachment(identifier: "photo", url: url,

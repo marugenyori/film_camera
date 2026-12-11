@@ -55,11 +55,16 @@ final class NotificationService: UNNotificationServiceExtension {
     }
 
     /// 文を空にすると、通知は表示されない
+    /// 友だちの動きが見つからなかった・時間切れのとき。iOS では、文を空にしても届いたままの文
+    /// 「新しいコメントや写真があります」が出てしまう（2026年12月12日、iOS 27 の実機で確認）。
+    /// 消せないので、音もバナーもない控えめな通知にして、通知センターに静かに入れる
     private static func hide(_ content: UNMutableNotificationContent) {
-        content.title = ""
+        content.title = "共有アルバム"
         content.subtitle = ""
-        content.body = ""
+        content.body = "アルバムが少し更新されました"
         content.sound = nil
+        content.interruptionLevel = .passive
+        content.threadIdentifier = "album-quiet"
         content.attachments = []
     }
 
