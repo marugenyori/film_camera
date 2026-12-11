@@ -8,7 +8,7 @@ struct GameHubView: View {
     @State private var playing: Game?
 
     enum Game: String, Identifiable {
-        case jewel, candy, romance, chameleon, hakoniwa, civ, mart, puni
+        case jewel, candy, romance, chameleon, hakoniwa, civ, mart, puni, flash
         var id: String { rawValue }
     }
 
@@ -36,6 +36,8 @@ struct GameHubView: View {
                            systemImage: "house.lodge.fill", colors: [.mint, .blue]) { playing = .hakoniwa }
                 gameButton(title: "ふたりの文明", subtitle: "2 人で一緒に文明を育てる。近くでも、離れていても",
                            systemImage: "globe.asia.australia.fill", colors: [.orange, .indigo]) { playing = .civ }
+                gameButton(title: "おもしろフラッシュ館", subtitle: "2000年代のフラッシュの名作へのリンク集",
+                           systemImage: "play.rectangle.on.rectangle.fill", colors: [.red, .yellow]) { playing = .flash }
                 Button("カメラに戻る") { dismiss() }
                     .padding(.vertical, 24)
             }
@@ -56,6 +58,7 @@ struct GameHubView: View {
             case .civ: CivGameView()
             case .mart: MartGameView()
             case .puni: PuniGameView()
+            case .flash: FlashArchiveView()
             }
         }
     }

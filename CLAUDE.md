@@ -153,6 +153,12 @@
 - `modifyRecords` は 1 件ごとの失敗を**エラーとして投げず**、結果（`saveResults` / `deleteResults`）に入れる。`_ = try await ...modifyRecords(...)` のように結果を捨てると、保存できていないのに成功扱いになる（2026年12月11日、今日の一句が画面に出たあと、読み直すと消えた）。1 件なら `saveOne`、まとめてなら結果を 1 件ずつ見る
 - 共有アルバムへの書き込みは 1 回ごとにメンバー全員へプッシュが飛ぶ。緊急ブレーキ（`allowWrite`：1 分に 20 回をこえたら 5 分止める）を通す。何をどこから書いたかは「デバッグの記録」（`Shared/DebugLog.swift`）に残る
 
+## おもしろフラッシュ館（`FilmCamera/Game/Flash/`）
+
+- 持ち主の希望で、2000年代のおもしろフラッシュの名作へのリンク集を「ひみつのゲーム」の一覧に置いた（アプリの中だけ。サイトは作らない）
+- **作品そのものは他人の著作物なので入れない**。作者の公式サイト・Internet Archive（Ruffle でブラウザ再生できる「再生できる」もの）・当時のページ（Wayback Machine）・解説記事（ねとらぼ「かーずSPのインターネット回顧録」など）へのリンクだけ。アプリの中のブラウザ（`SFSafariViewController`）で開く
+- 一覧は `FilmCamera/Game/Flash/flash_links.json`。アプリは GitHub の main にある最新版を読むので、**main に入れるだけで増やせる（TestFlight に出し直さなくてよい）**。足すときはリンクが開けるか確かめ、作者・年・ひとことを書く。事件や実在の人をからかう不謹慎な作品は入れない
+
 ## ビルドと配信
 
 - 友だちもプルリクエストを出す（リポジトリは公開）。手順と決まりは `CONTRIBUTING.md`、ひな形は `.github/pull_request_template.md`。プルリクエストでは `ios-build.yml` の build（署名なし）だけが動き、Secrets を使う testflight は手動の実行だけ。フォークからのプルリクエストには GitHub の決まりで Secrets が渡らない

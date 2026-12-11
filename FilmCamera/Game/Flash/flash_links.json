@@ -1,0 +1,310 @@
+{
+ "updated": "2026-12-11",
+ "note": "作品そのものは載せず、作者の公式サイト・Internet Archive・当時のページ（Wayback Machine）・解説記事へのリンクだけを並べる",
+ "works": [
+  {
+   "id": "gonorego",
+   "title": "ゴノレゴ",
+   "author": "ポエ山",
+   "year": "2001",
+   "tag": "ギャグ",
+   "note": "2ちゃんねるの吉野家コピペを、ゴルゴ13風の合成音声で淡々と語らせた伝説の一本。",
+   "links": [
+    {
+     "label": "Internet Archive で見る（再生できる）",
+     "url": "https://archive.org/details/gonorego_202205"
+    },
+    {
+     "label": "当時の公式ページ（Wayback）",
+     "url": "http://web.archive.org/web/20041230202811/http://www.poeyama.com:80/gonorego/"
+    },
+    {
+     "label": "ポエ山 公式サイト",
+     "url": "https://poeyama.com/"
+    },
+    {
+     "label": "解説（ねとらぼ）",
+     "url": "https://nlab.itmedia.co.jp/cont/articles/3266637/"
+    }
+   ]
+  },
+  {
+   "id": "quino",
+   "title": "quino エピソード1",
+   "author": "ポエ山",
+   "year": "2001",
+   "tag": "アニメ",
+   "note": "ゴノレゴと同じころの、ジブリ風のSFファンタジー。ギャグだけじゃないポエ山の一面。",
+   "links": [
+    {
+     "label": "当時の公式ページ（Wayback）",
+     "url": "http://web.archive.org/web/20050102023132/http://www.poeyama.com:80/quino/"
+    },
+    {
+     "label": "解説（ねとらぼ）",
+     "url": "https://nlab.itmedia.co.jp/cont/articles/3266637/"
+    }
+   ]
+  },
+  {
+   "id": "tsukinohashizuku",
+   "title": "つきのはしずく",
+   "author": "森野あるじ",
+   "year": "2001",
+   "tag": "泣ける",
+   "note": "魔法使いと大星獣の物語を描いた、アニメ系フラッシュの代表作。",
+   "links": [
+    {
+     "label": "当時の公式サイト（Wayback）",
+     "url": "http://web.archive.org/web/20050115031420/http://www.morinono.net:80/"
+    },
+    {
+     "label": "解説（ねとらぼ）",
+     "url": "https://nlab.itmedia.co.jp/cont/articles/3266637/"
+    }
+   ]
+  },
+  {
+   "id": "kimitoboku",
+   "title": "キミとボク",
+   "author": "やまがらしげと",
+   "year": "2001",
+   "tag": "泣ける",
+   "note": "青年と飼い猫の日常と別れを描いた紙芝居フラッシュ。当時たくさんの人を泣かせた。",
+   "links": [
+    {
+     "label": "UNIVERSAL RADIO（作者の公式サイト）",
+     "url": "https://universal-radio.jp/"
+    },
+    {
+     "label": "当時の公式サイト（Wayback）",
+     "url": "http://web.archive.org/web/20050119021634/http://universal-radio.jp:80/"
+    },
+    {
+     "label": "解説（ねとらぼ）",
+     "url": "https://nlab.itmedia.co.jp/cont/articles/3266637/"
+    }
+   ]
+  },
+  {
+   "id": "hatten",
+   "title": "Hatten är din",
+   "author": "マーティン・ホルムシュトロム",
+   "year": "2001",
+   "tag": "空耳",
+   "note": "アラブ歌謡を空耳ネタにしたスウェーデン発のフラッシュ。日本でも大流行した。",
+   "links": [
+    {
+     "label": "解説（ねとらぼ）",
+     "url": "https://nlab.itmedia.co.jp/cont/articles/3266637/"
+    }
+   ]
+  },
+  {
+   "id": "dooraemon",
+   "title": "どおらえもん",
+   "author": "ドラわさび",
+   "year": "2001",
+   "tag": "空耳",
+   "note": "洋楽をドラえもんの空耳に置き換えた、空耳フラッシュの先がけ。",
+   "links": [
+    {
+     "label": "解説（ねとらぼ）",
+     "url": "https://nlab.itmedia.co.jp/cont/articles/3266637/"
+    }
+   ]
+  },
+  {
+   "id": "waiting",
+   "title": "Waiting For The >>1 Love",
+   "author": "不明",
+   "year": "2001",
+   "tag": "AA",
+   "note": ">>1さんと八頭身モナーの追いかけっこ。2ちゃんねるのAAキャラが動き出した。",
+   "links": [
+    {
+     "label": "解説（ねとらぼ）",
+     "url": "https://nlab.itmedia.co.jp/cont/articles/3266637/"
+    }
+   ]
+  },
+  {
+   "id": "muneohouse",
+   "title": "ムネオハウス",
+   "author": "きれいな核兵器",
+   "year": "2002",
+   "tag": "音楽",
+   "note": "国会答弁をサンプリングしてハウスにした曲と、そのPV風フラッシュ。",
+   "links": [
+    {
+     "label": "Internet Archive（音源）",
+     "url": "https://archive.org/details/TheMuneoHouse"
+    },
+    {
+     "label": "解説（ねとらぼ）",
+     "url": "https://nlab.itmedia.co.jp/cont/articles/3266637/"
+    }
+   ]
+  },
+  {
+   "id": "lupin",
+   "title": "ルパンIII世風タイトルメーカー",
+   "author": "不明",
+   "year": "2002",
+   "tag": "テンプレ",
+   "note": "好きな文字を入れると、あのタイトル画面風に1文字ずつ出てくる。みんなで遊んだテンプレ系。",
+   "links": [
+    {
+     "label": "解説（ねとらぼ）",
+     "url": "https://nlab.itmedia.co.jp/cont/articles/3266637/"
+    }
+   ]
+  },
+  {
+   "id": "kita1000",
+   "title": "1000ｷﾀ━━━",
+   "author": "スキマ産業",
+   "year": "2002",
+   "tag": "音楽",
+   "note": "2ちゃんねるの「1000取り合戦」をかっこいいモーショングラフィックスにした作品。",
+   "links": [
+    {
+     "label": "スキマ産業（作者のサイト）",
+     "url": "https://sound.jp/scheme_a/"
+    },
+    {
+     "label": "当時のサイト（Wayback）",
+     "url": "http://web.archive.org/web/20041212190218/http://sound.jp:80/scheme_a/"
+    },
+    {
+     "label": "解説（ねとらぼ）",
+     "url": "https://nlab.itmedia.co.jp/cont/articles/3266637/"
+    }
+   ]
+  },
+  {
+   "id": "catman",
+   "title": "CATMAN",
+   "author": "青池良輔",
+   "year": "2002",
+   "tag": "アニメ",
+   "note": "自由を求める一匹狼の猫が主人公のハードボイルド。のちにDVDにもなったシリーズの第1弾。",
+   "links": [
+    {
+     "label": "当時の公式サイト（Wayback）",
+     "url": "http://web.archive.org/web/20041205093859/http://www.aoike.ca:80/"
+    },
+    {
+     "label": "解説（ねとらぼ）",
+     "url": "https://nlab.itmedia.co.jp/cont/articles/3266637/"
+    }
+   ]
+  },
+  {
+   "id": "torino",
+   "title": "TORINO :::",
+   "author": "Type-R",
+   "year": "2002",
+   "tag": "アニメ",
+   "note": "2ちゃんねるの「紅白FLASH合戦」に出場した作品。",
+   "links": [
+    {
+     "label": "解説（ねとらぼ）",
+     "url": "https://nlab.itmedia.co.jp/cont/articles/3266637/"
+    }
+   ]
+  },
+  {
+   "id": "chibashigasaga",
+   "title": "千葉滋賀佐賀",
+   "author": "不明",
+   "year": "",
+   "tag": "ギャグ",
+   "note": "ラーメンズのコント「日本語学校イタリア編」が元ネタ。声に出して言いたくなる。",
+   "links": [
+    {
+     "label": "解説（ねとらぼ）",
+     "url": "https://nlab.itmedia.co.jp/cont/articles/3264436/"
+    }
+   ]
+  },
+  {
+   "id": "ionazun",
+   "title": "イオナズン",
+   "author": "不明",
+   "year": "",
+   "tag": "AA",
+   "note": "2ちゃんねるの「イオナズンのガイドライン」をフラッシュにしたもの。",
+   "links": [
+    {
+     "label": "解説（ねとらぼ）",
+     "url": "https://nlab.itmedia.co.jp/cont/articles/3264436/"
+    }
+   ]
+  },
+  {
+   "id": "nightmarecity",
+   "title": "Nightmare City",
+   "author": "みーや",
+   "year": "",
+   "tag": "アニメ",
+   "note": "とにかく絵と動きがきれいで、謎めいたストーリーの作品。",
+   "links": [
+    {
+     "label": "解説（ねとらぼ）",
+     "url": "https://nlab.itmedia.co.jp/cont/articles/3264436/"
+    }
+   ]
+  },
+  {
+   "id": "currypan",
+   "title": "カレーパンのうた",
+   "author": "ラレコ",
+   "year": "2003",
+   "tag": "音楽",
+   "note": "のちに「やわらか戦車」を作るラレコの出世作。ゆるい歌がくせになる。",
+   "links": [
+    {
+     "label": "Internet Archive で見る（再生できる）",
+     "url": "https://archive.org/details/flash_currybread"
+    },
+    {
+     "label": "ラレコのインタビュー（ITmedia）",
+     "url": "https://www.itmedia.co.jp/news/article/0811/10/1081110031/"
+    }
+   ]
+  },
+  {
+   "id": "yawarakasensha",
+   "title": "やわらか戦車",
+   "author": "ラレコ",
+   "year": "2005",
+   "tag": "ギャグ",
+   "note": "「退却〜！」でおなじみ、戦わずに逃げる、やわらかい戦車。グッズまで出た大ヒット。",
+   "links": [
+    {
+     "label": "当時の記事（ITmedia）",
+     "url": "https://www.itmedia.co.jp/mobile/articles/0602/27/news042.html"
+    },
+    {
+     "label": "Internet Archive で探す",
+     "url": "https://archive.org/search?query=%E3%82%84%E3%82%8F%E3%82%89%E3%81%8B%E6%88%A6%E8%BB%8A"
+    }
+   ]
+  },
+  {
+   "id": "badgers",
+   "title": "Badger Badger Badger",
+   "author": "Weebl（イギリス）",
+   "year": "2003",
+   "tag": "音楽",
+   "note": "アナグマ、アナグマ、キノコ…が延々と続く、世界中で流行した中毒系フラッシュ。",
+   "links": [
+    {
+     "label": "当時のページ（Wayback）",
+     "url": "http://web.archive.org/web/20050523232618/http://www.weebls-stuff.com:80/toons/badgers/"
+    }
+   ]
+  }
+ ]
+}
