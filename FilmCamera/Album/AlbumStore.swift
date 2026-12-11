@@ -24,7 +24,7 @@ struct AlbumPhoto: Identifiable, Equatable {
 
 /// 写真へのいいね・絵文字・コメント（レコード型 AlbumReaction。写真と同じゾーンに置くので、アルバムのメンバー全員に見える）
 struct AlbumReaction: Identifiable, Equatable {
-    enum Kind: String { case like, emoji, comment, sticker }
+    enum Kind: String { case like, emoji, comment, sticker, haiku }
     let id: CKRecord.ID
     /// どの写真への反応か（写真のレコード名）
     let photo: String
@@ -511,6 +511,49 @@ final class AlbumStore: ObservableObject {
         AlbumActivity.memberNames(of: share)
     }
 
+    // MARK: - 今日の一句
+
+    /// 一句の反応の target（句はすべてここにまとめる）
+    nonisolated static let haikuTarget = "haiku"
+
+    /// 選んでいるアルバムの句（新しい順）
+    var haikus: [AlbumReaction] {
+        (reactions[Self.haikuTarget] ?? []).filter { $0.kind == .haiku }.sorted { $0.createdAt > $1.createdAt }
+    }
+
+    /// 今日よまれた句
+    var todayHaikus: [AlbumReaction] { haikus.filter { Calendar.current.isDateInToday($0.createdAt) } }
+
+    var myTodayHaiku: AlbumReaction? { todayHaikus.first { isMine($0.creator) } }
+
+    /// 今日の一句をよむ（1 日 1 句。同じ日にもう一度よむと書き直し）
+    func postHaiku(_ text: String) async -> Bool {
+        let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !body.isEmpty else { return false }
+        let day = Self.dayStamp.string(from: Date())
+        return await addReaction(target: Self.haikuTarget, kind: .haiku, text: String(body.prefix(60)), key: "haiku-" + day)
+    }
+
+    func haikuLikes(_ haiku: AlbumReaction) -> [AlbumReaction] {
+        (reactions[haiku.id.recordName] ?? []).filter { $0.kind == .like }
+    }
+
+    func toggleHaikuLike(_ haiku: AlbumReaction) async {
+        guard canToggle("like-\(haiku.id.recordName)") else { return }
+        if let mine = haikuLikes(haiku).first(where: { isMine($0.creator) }) {
+            await removeReaction(mine)
+        } else {
+            await addReaction(target: haiku.id.recordName, kind: .like, text: "", key: "like")
+        }
+    }
+
+    private static let dayStamp: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyyMMdd"
+        return f
+    }()
+
     // MARK: - 書き込みの緊急ブレーキ
 
     /// 共有アルバムへの書き込みは、1 回ごとにメンバー全員へプッシュ（通知のもと）が飛ぶ。
@@ -662,12 +705,19 @@ final class AlbumStore: ObservableObject {
     /// 反応を保存する。いいねと絵文字は「写真＋人＋種類」で 1 つだけになるよう、決まった名前のレコードにする
     private func addReaction(to photo: AlbumPhoto, kind: AlbumReaction.Kind, text: String, key: String?,
                              asset: URL? = nil) async {
-        guard let album = selected, allowWrite("反応を保存 \(kind.rawValue) \(text.prefix(20)) 写真=\(photo.id.recordName.prefix(8)) アルバム=\(album.zoneID.zoneName)") else { return }
+        await addReaction(target: photo.id.recordName, kind: kind, text: text, key: key, asset: asset)
+    }
+
+    /// 反応を保存する（target は写真のレコード名、今日の一句なら "haiku"、句へのいいねなら句のレコード名）
+    @discardableResult
+    private func addReaction(target: String, kind: AlbumReaction.Kind, text: String, key: String?,
+                             asset: URL? = nil) async -> Bool {
+        guard let album = selected, allowWrite("反応を保存 \(kind.rawValue) \(text.prefix(20)) 対象=\(target.prefix(12)) アルバム=\(album.zoneID.zoneName)") else { return false }
         let me = myRecordName ?? CKCurrentUserDefaultName
-        let name = key.map { "\($0)-\(photo.id.recordName)-\(me)" } ?? UUID().uuidString
+        let name = key.map { "\($0)-\(target)-\(me)" } ?? UUID().uuidString
         let recordID = CKRecord.ID(recordName: name, zoneID: album.zoneID)
         let record = CKRecord(recordType: Self.reactionType, recordID: recordID)
-        record["photo"] = photo.id.recordName as NSString
+        record["photo"] = target as NSString
         record["kind"] = kind.rawValue as NSString
         record["text"] = text as NSString
         record["createdAt"] = Date() as NSDate
@@ -683,9 +733,10 @@ final class AlbumStore: ObservableObject {
             stickerMemory[file.path] = nil
         }
         // 先に画面に出しておく（失敗したら戻す）
-        let pending = AlbumReaction(id: recordID, photo: photo.id.recordName, kind: kind, text: text,
+        let pending = AlbumReaction(id: recordID, photo: target, kind: kind, text: text,
                                     creator: CKCurrentUserDefaultName, createdAt: Date(), author: author)
-        reactions[photo.id.recordName, default: []].append(pending)
+        reactions[target, default: []].removeAll { $0.id == recordID }
+        reactions[target, default: []].append(pending)
         do {
             do {
                 _ = try await database(for: album).modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
@@ -696,9 +747,11 @@ final class AlbumStore: ObservableObject {
                 _ = try await database(for: album).modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
             }
             status = nil
+            return true
         } catch {
-            reactions[photo.id.recordName]?.removeAll { $0.id == recordID }
+            reactions[target]?.removeAll { $0.id == recordID }
             status = (kind == .comment ? "コメントできませんでした：" : "反応できませんでした：") + Self.describe(error)
+            return false
         }
     }
 

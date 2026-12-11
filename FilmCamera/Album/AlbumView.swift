@@ -75,6 +75,7 @@ struct AlbumView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     albumStrip
                     infoPanel
+                    if store.selected != nil { HaikuCorner(store: store) }
                     if !people.isEmpty { personChips }
                     messages
                     if showingMap { mapSection } else { photoSections }
