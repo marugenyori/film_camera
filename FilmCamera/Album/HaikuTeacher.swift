@@ -45,24 +45,84 @@ enum HaikuTeacher {
         if let reason = unavailableReason { throw Failure.unavailable(reason) }
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *) {
-            let session = LanguageModelSession(instructions: """
+            let instructions = """
             あなたは、辛口だけれど愛のある俳句の先生です。生徒が詠んだ句を査定します。
             査定は「才能あり」「凡人」「才能なし」のどれか一つです。
             講評は 120 字以内で、良いところと直すところを具体的に。季語があるか、何の季節かにも触れてください。
             添削した句は、元の句の気持ちを残して、五・七・五の 3 行にしてください。
             下品な言葉や、人を傷つける言い方はしないでください。
-            """)
+            """
             do {
+                let session = LanguageModelSession(instructions: instructions)
                 let response = try await session.respond(to: "生徒の句：\n\(haiku)", generating: TeacherAnswer.self)
                 let answer = response.content
                 return AlbumStore.HaikuReview(rank: answer.rank, comment: answer.comment, revised: answer.revised)
             } catch let error as LanguageModelSession.GenerationError {
+                DebugLog.add("AI 先生：1 回目が止められた \(error)")
+                guard case .guardrailViolation = error else { throw error }
+            }
+            // 「恋」「愛してる」などで安全装置（ガードレール）が慎重すぎて止まることがある（2026年12月12日）。
+            // 文章で答える形なら、入力を言い換える用の ゆるい設定（permissiveContentTransformations）が使えるので、決まった書式で答えさせて読み取る
+            do {
+                let model = SystemLanguageModel(guardrails: .permissiveContentTransformations)
+                let session = LanguageModelSession(model: model, instructions: instructions + """
+
+                答えは、次の書式だけで書いてください。
+                査定：（才能あり・凡人・才能なしのどれか）
+                講評：（120 字以内）
+                添削：
+                （五）
+                （七）
+                （五）
+                """)
+                let text = try await session.respond(to: "生徒の句：\n\(haiku)").content
+                if let review = parse(text) { return review }
+                DebugLog.add("AI 先生：書式が読めなかった \(text.prefix(200))")
+                throw Failure.refused
+            } catch let error as LanguageModelSession.GenerationError {
+                DebugLog.add("AI 先生：2 回目も止められた \(error)")
                 if case .guardrailViolation = error { throw Failure.refused }
                 throw error
             }
         }
         #endif
         throw Failure.unavailable("先生を呼ぶには iOS 26 以降が必要です")
+    }
+
+    /// 「査定：…／講評：…／添削：（3 行）」の文章から読み取る
+    static func parse(_ text: String) -> AlbumStore.HaikuReview? {
+        var rank = "", comment = "", revised: [String] = []
+        var inRevised = false
+        for raw in text.components(separatedBy: .newlines) {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            if line.isEmpty { continue }
+            if let value = value(of: line, key: "査定") {
+                rank = value; inRevised = false
+            } else if let value = value(of: line, key: "講評") {
+                comment = value; inRevised = false
+            } else if let value = value(of: line, key: "添削") {
+                inRevised = true
+                if !value.isEmpty { revised.append(value) }
+            } else if inRevised {
+                revised.append(line)
+            } else if !comment.isEmpty {
+                comment += line
+            }
+        }
+        for candidate in ["才能なし", "才能あり", "凡人"] where rank.contains(candidate) {
+            rank = candidate
+            break
+        }
+        guard !rank.isEmpty, !comment.isEmpty else { return nil }
+        return AlbumStore.HaikuReview(rank: rank, comment: comment, revised: revised.prefix(3).joined(separator: "\n"))
+    }
+
+    private static func value(of line: String, key: String) -> String? {
+        let stripped = line.replacingOccurrences(of: "*", with: "")
+        for separator in ["：", ":"] where stripped.hasPrefix(key + separator) {
+            return String(stripped.dropFirst(key.count + 1)).trimmingCharacters(in: .whitespaces)
+        }
+        return nil
     }
 }
 
