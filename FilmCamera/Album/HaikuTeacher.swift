@@ -31,11 +31,13 @@ enum HaikuTeacher {
     enum Failure: LocalizedError {
         case unavailable(String)
         case refused
+        case unreadable
 
         var errorDescription: String? {
             switch self {
             case .unavailable(let reason): return reason
-            case .refused: return "先生が答えられない句でした。言葉を変えてもう一度どうぞ"
+            case .refused: return "先生が答えられない句でした（iPhone の AI の安全装置に止められました）。言葉を変えてもう一度どうぞ"
+            case .unreadable: return "先生の答えをうまく読み取れませんでした。もう一度どうぞ"
             }
         }
     }
@@ -64,32 +66,52 @@ enum HaikuTeacher {
                 guard case .guardrailViolation = error else { throw error }
             }
             // 「恋」「愛してる」などで安全装置（ガードレール）が慎重すぎて止まることがある（2026年12月12日）。
-            // 文章で答える形なら、入力を言い換える用の ゆるい設定（permissiveContentTransformations）が使えるので、決まった書式で答えさせて読み取る
-            do {
-                let model = SystemLanguageModel(guardrails: .permissiveContentTransformations)
-                let session = LanguageModelSession(model: model, instructions: instructions + """
-
-                答えは、次の書式だけで書いてください。
-                査定：（才能あり・凡人・才能なしのどれか）
-                講評：（200 字以内）
-                添削：
-                （五）
-                （七）
-                （五）
-                """)
-                let text = try await session.respond(to: "生徒の句：\n\(haiku)").content
-                if let review = parse(text) { return review }
-                DebugLog.add("AI 先生：書式が読めなかった \(text.prefix(200))")
-                throw Failure.refused
-            } catch let error as LanguageModelSession.GenerationError {
-                DebugLog.add("AI 先生：2 回目も止められた \(error)")
-                if case .guardrailViolation = error { throw Failure.refused }
-                throw error
+            // 文章で答える形なら、入力を言い換える用の ゆるい設定（permissiveContentTransformations）が使えるので、決まった書式で答えさせて読み取る。
+            // それでも止まるときは、指示の「毒舌」「傷つける」などの強い言葉が引っかかっている場合があるので、おだやかな指示でもう一度
+            let gentle = """
+            あなたは俳句の先生です。生徒の句を読んで、査定と講評と添削をします。
+            査定は「才能あり」「凡人」「才能なし」のどれか一つで、甘くつけないでください。
+            講評は 200 字以内で、直したところを「『元の言葉』→『直した言葉』」の形で具体的に挙げ、季語にも触れてください。
+            添削した句は、言葉を大胆に入れ替えて良くし、五・七・五の 3 行にしてください。
+            """
+            var lastError: Error = Failure.refused
+            for (index, base) in [instructions, gentle].enumerated() {
+                do {
+                    if let review = try await plain(haiku, instructions: base) { return review }
+                    lastError = Failure.unreadable
+                } catch let error as LanguageModelSession.GenerationError {
+                    DebugLog.add("AI 先生：\(index + 2) 回目も止められた \(error)")
+                    guard case .guardrailViolation = error else { throw error }
+                    lastError = Failure.refused
+                }
             }
+            throw lastError
         }
         #endif
         throw Failure.unavailable("先生を呼ぶには iOS 26 以降が必要です")
     }
+
+    #if canImport(FoundationModels)
+    /// ゆるい安全設定で、決まった書式の文章として答えさせる（読み取れなければ nil）
+    @available(iOS 26.0, *)
+    private static func plain(_ haiku: String, instructions: String) async throws -> AlbumStore.HaikuReview? {
+        let model = SystemLanguageModel(guardrails: .permissiveContentTransformations)
+        let session = LanguageModelSession(model: model, instructions: instructions + """
+
+        答えは、次の書式だけで書いてください。
+        査定：（才能あり・凡人・才能なしのどれか）
+        講評：（200 字以内）
+        添削：
+        （五）
+        （七）
+        （五）
+        """)
+        let text = try await session.respond(to: "生徒の句：\n\(haiku)").content
+        if let review = parse(text) { return review }
+        DebugLog.add("AI 先生：書式が読めなかった \(text.prefix(200))")
+        return nil
+    }
+    #endif
 
     /// 「査定：…／講評：…／添削：（3 行）」の文章から読み取る
     static func parse(_ text: String) -> AlbumStore.HaikuReview? {
