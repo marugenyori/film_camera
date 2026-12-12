@@ -576,6 +576,7 @@ final class AlbumStore: ObservableObject {
             .sorted { $0.createdAt > $1.createdAt }
             .lazy.compactMap { try? JSONDecoder().decode(HaikuReview.self, from: Data($0.text.utf8)) }
             .first { $0.original == nil || $0.original == haiku.text }
+            .map { HaikuReview(rank: $0.rank, comment: $0.comment, revised: HaikuTeacher.clean($0.revised), original: $0.original) }
     }
 
     /// 査定をアルバムに残す（みんなが見られる。同じ人がもう一度査定してもらうと上書き）

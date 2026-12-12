@@ -60,7 +60,7 @@ enum HaikuTeacher {
                 let session = LanguageModelSession(instructions: instructions)
                 let response = try await session.respond(to: "生徒の句：\n\(haiku)", generating: TeacherAnswer.self)
                 let answer = response.content
-                return AlbumStore.HaikuReview(rank: answer.rank, comment: answer.comment, revised: answer.revised)
+                return AlbumStore.HaikuReview(rank: answer.rank, comment: answer.comment, revised: clean(answer.revised))
             } catch let error as LanguageModelSession.GenerationError {
                 DebugLog.add("AI 先生：1 回目が止められた \(error)")
                 guard case .guardrailViolation = error else { throw error }
@@ -164,6 +164,26 @@ enum HaikuTeacher {
         return AlbumStore.HaikuReview(rank: found, comment: comment, revised: revised.joined(separator: "\n"))
     }
 
+    /// 添削した句から「（五）」「(七)」「添削1：」などの見出しを外す（AI がよく書き写す。保存済みの古い査定にも使う）
+    static func clean(_ revised: String) -> String {
+        revised.components(separatedBy: .newlines).compactMap { raw -> String? in
+            var line = raw.trimmingCharacters(in: .whitespaces)
+            for key in ["添削1", "添削2", "添削3"] {
+                if let value = value(of: line, key: key) { line = value }
+            }
+            var changed = true
+            while changed {
+                changed = false
+                for mark in ["（五）", "（七）", "(五)", "(七)", "［五］", "［七］", "【五】", "【七】"] where line.hasPrefix(mark) {
+                    line = String(line.dropFirst(mark.count)).trimmingCharacters(in: .whitespaces)
+                    changed = true
+                }
+            }
+            return line.isEmpty ? nil : line
+        }
+        .joined(separator: "\n")
+    }
+
     private static func value(of line: String, key: String) -> String? {
         let stripped = line.replacingOccurrences(of: "*", with: "")
         for separator in ["：", ":"] where stripped.hasPrefix(key + separator) {
@@ -181,7 +201,7 @@ private struct TeacherAnswer {
     var rank: String
     @Guide(description: "講評。200 字以内。一言でズバッと言い切ってから、『元の言葉』→『直した言葉』の形で直したところと理由、季語について")
     var comment: String
-    @Guide(description: "大胆に直した句。元の句とほとんど同じではいけない。五・七・五の 3 行を改行で区切る")
+    @Guide(description: "大胆に直した句。元の句とほとんど同じではいけない。五・七・五の 3 行を改行で区切る。「（五）」などの見出しは付けず、句の言葉だけを書く")
     var revised: String
 }
 #endif
