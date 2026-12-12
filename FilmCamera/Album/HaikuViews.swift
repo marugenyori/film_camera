@@ -193,7 +193,9 @@ private struct HaikuReviewSheet: View {
                             .fill(review == nil ? Deck.orange : Deck.key)
                             .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
                         .disabled(thinking)
-                    Text("iPhone の中の AI（Apple Intelligence）が査定します。句はネットに送りません。査定はアルバムのみんなにも見えます。")
+                    Text(HaikuTeacher.cloud != nil
+                         ? "AI 先生（Claude）が査定します。句は先生のサーバーに送ります。査定はアルバムのみんなにも見えます。"
+                         : "iPhone の中の AI（Apple Intelligence）が査定します。句はネットに送りません。査定はアルバムのみんなにも見えます。")
                         .font(.caption2)
                         .foregroundStyle(Deck.print)
                         .multilineTextAlignment(.center)

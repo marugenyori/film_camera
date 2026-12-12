@@ -121,6 +121,9 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       # Spotify のアプリの Client ID（ラジオ）。無ければラジオは「準備がまだ」になるだけ
       SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+      # 今日の一句の AI 先生（Claude）の中継サーバー。無ければ iPhone の中の AI で添削する
+      TEACHER_URL: ${{ secrets.TEACHER_URL }}
+      TEACHER_APP_TOKEN: ${{ secrets.TEACHER_APP_TOKEN }}
     steps:
       - uses: actions/checkout@v5
 
@@ -179,6 +182,8 @@ jobs:
             CODE_SIGN_STYLE=Automatic \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             SPOTIFY_CLIENT_ID="$SPOTIFY_CLIENT_ID" \
+            TEACHER_URL="$TEACHER_URL" \
+            TEACHER_APP_TOKEN="$TEACHER_APP_TOKEN" \
             archive 2>&1 | tee archive.log
 
       - name: 署名プロファイルの確認（失敗したときだけ）

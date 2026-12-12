@@ -1,0 +1,5 @@
+# 今日の一句の AI 先生（Claude）の中継サーバー。デプロイは GitHub Actions の「AI 先生のサーバー」から
+name = "haiku-teacher"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]

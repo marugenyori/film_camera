@@ -36,6 +36,10 @@
 	</array>
 	<key>SpotifyClientID</key>
 	<string>$(SPOTIFY_CLIENT_ID)</string>
+	<key>TeacherURL</key>
+	<string>$(TEACHER_URL)</string>
+	<key>TeacherToken</key>
+	<string>$(TEACHER_APP_TOKEN)</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

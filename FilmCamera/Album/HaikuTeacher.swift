@@ -3,12 +3,26 @@ import Foundation
 import FoundationModels
 #endif
 
-/// 辛口の AI 先生が、今日の一句を査定して添削する。
-/// iPhone の中の AI（Apple Intelligence の Foundation Models、iOS 26 以降の対応機種）を使うので、
-/// 句はネットに送らず、お金もかからない。実在の人の名前やなりきりは使わない（「辛口の AI 先生」）
+/// 辛口の AI 先生が、今日の一句を査定して添削する。実在の人の名前やなりきりは使わない（「辛口の AI 先生」）。
+/// 中継サーバー（server/teacher、Cloudflare Workers）があれば Claude に頼む（API キーはサーバーにだけ置く）。
+/// 無いとき・つながらないときは iPhone の中の AI（Apple Intelligence の Foundation Models、iOS 26 以降の対応機種）
 enum HaikuTeacher {
+    /// Claude の先生（中継サーバー）。GitHub の Secrets の TEACHER_URL / TEACHER_APP_TOKEN がビルドで Info.plist に入る
+    static var cloud: (url: URL, token: String)? {
+        let info = Bundle.main.infoDictionary ?? [:]
+        guard let text = info["TeacherURL"] as? String, text.hasPrefix("https://"), let url = URL(string: text),
+              let token = info["TeacherToken"] as? String, !token.isEmpty, !token.hasPrefix("$(") else { return nil }
+        return (url, token)
+    }
+
     /// 使えないときの理由（使えるなら nil）
     static var unavailableReason: String? {
+        if cloud != nil { return nil }
+        return onDeviceUnavailableReason
+    }
+
+    /// iPhone の中の AI（Apple Intelligence）が使えない理由
+    static var onDeviceUnavailableReason: String? {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *) {
             switch SystemLanguageModel.default.availability {
@@ -29,6 +43,7 @@ enum HaikuTeacher {
     }
 
     enum Failure: LocalizedError {
+        case server(String)
         case unavailable(String)
         case refused
         case unreadable
@@ -36,6 +51,7 @@ enum HaikuTeacher {
         var errorDescription: String? {
             switch self {
             case .unavailable(let reason): return reason
+            case .server(let reason): return reason
             case .refused: return "先生が答えられない句でした（iPhone の AI の安全装置に止められました）。言葉を変えてもう一度どうぞ"
             case .unreadable: return "先生の答えをうまく読み取れませんでした。もう一度どうぞ"
             }
@@ -44,7 +60,17 @@ enum HaikuTeacher {
 
     /// 句を査定する
     static func review(_ haiku: String) async throws -> AlbumStore.HaikuReview {
-        if let reason = unavailableReason { throw Failure.unavailable(reason) }
+        // Claude の先生が使えれば、まずそちら（持ち主の希望。iPhone の中の AI は小さく、添削が句になっていなかった）
+        if let cloud {
+            do {
+                return try await askClaude(haiku, url: cloud.url, token: cloud.token)
+            } catch {
+                DebugLog.add("AI 先生：Claude に頼めなかった \(error)")
+                // iPhone の中の AI が使えれば、そちらで続ける
+                guard onDeviceUnavailableReason == nil else { throw error }
+            }
+        }
+        if let reason = onDeviceUnavailableReason { throw Failure.unavailable(reason) }
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *) {
             // 「控えめすぎる」と言われたので（2026年12月12日）、テレビの辛口査定のように はっきり言わせる。
@@ -94,6 +120,27 @@ enum HaikuTeacher {
         }
         #endif
         throw Failure.unavailable("先生を呼ぶには iOS 26 以降が必要です")
+    }
+
+    /// Claude の先生に頼む（中継サーバーへ句を送り、査定・講評・添削を受け取る）
+    private static func askClaude(_ haiku: String, url: URL, token: String) async throws -> AlbumStore.HaikuReview {
+        var request = URLRequest(url: url, timeoutInterval: 90)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "content-type")
+        request.setValue(token, forHTTPHeaderField: "x-app-token")
+        request.httpBody = try JSONEncoder().encode(["haiku": haiku])
+        let (data, response) = try await URLSession.shared.data(for: request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        struct Answer: Decodable { let rank: String?; let comment: String?; let revised: String?; let error: String? }
+        let answer = try? JSONDecoder().decode(Answer.self, from: data)
+        guard status == 200, let rank = answer?.rank, let comment = answer?.comment, let revised = answer?.revised else {
+            switch answer?.error {
+            case "refused": throw Failure.refused
+            case "busy": throw Failure.server("先生がいそがしいみたい。少ししてからもう一度どうぞ")
+            default: throw Failure.server("先生のサーバーにつながりませんでした（\(status) \(answer?.error ?? "")）")
+            }
+        }
+        return AlbumStore.HaikuReview(rank: rank, comment: comment, revised: clean(revised))
     }
 
     #if canImport(FoundationModels)
