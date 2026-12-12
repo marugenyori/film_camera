@@ -19,7 +19,7 @@ enum AlbumActivity {
         var albumID = ""
         /// タップしたときに飛ぶ先："photo:写真のレコード名"、"haiku"（今日の一句）、"radio"（ラジオ）。nil ならアルバムだけ
         var target: String? = nil
-        /// 取り消し・削除など、ほかに出すものが無いときだけ出す小さな動き
+        /// 前の版のアプリの査定など、ほかに出すものが無いときだけ出す小さな動き
         var minor = false
     }
 
@@ -104,7 +104,6 @@ enum AlbumActivity {
         var reactions: [CKRecord] = []
         var photos: [CKRecord] = []
         var doodled: [CKRecord] = []
-        var deleted: [(id: CKRecord.ID, type: String)] = []
         do {
             var more = true
             while more {
@@ -131,7 +130,6 @@ enum AlbumActivity {
                         }
                     }
                 }
-                deleted += result.deletions.map { ($0.recordID, $0.recordType) }
                 if notify && !result.deletions.isEmpty {
                     let kinds = Set(result.deletions.map(\.recordType)).joined(separator: "・")
                     DebugLog.add("変更: 削除 \(result.deletions.count) 件（\(kinds)） \(zone.zoneName.prefix(14))")
@@ -155,18 +153,7 @@ enum AlbumActivity {
         let freshReactions = reactions.filter { !isMine($0.creatorUserRecordID?.recordName) }
         let freshPhotos = photos.filter { !isMine($0.creatorUserRecordID?.recordName) }
         let freshDoodles = doodled.filter { !isMine($0.lastModifiedUserRecordID?.recordName) }
-        // 取り消し・削除（レコード名の頭で何かわかる：like- / emoji- / sticker- / haiku- …。最後の「-_…」が消した人）
-        func deleter(_ id: CKRecord.ID) -> String? {
-            guard let range = id.recordName.range(of: "-_", options: .backwards) else { return nil }
-            return String(id.recordName[id.recordName.index(after: range.lowerBound)...])
-        }
-        // シール帳の写し・ゲームなど、通知に関係ない種類の削除は数えない
-        let freshDeletions = deleted.filter { item in
-            guard item.type == photoType || item.type == reactionType else { return false }
-            guard let who = deleter(item.id) else { return true }
-            return !isMine(who)
-        }
-        guard !freshReactions.isEmpty || !freshPhotos.isEmpty || !freshDoodles.isEmpty || !freshDeletions.isEmpty else { return [] }
+        guard !freshReactions.isEmpty || !freshPhotos.isEmpty || !freshDoodles.isEmpty else { return [] }
         let albumID = "\(zone.ownerName)/\(zone.zoneName)"
 
         // 名前とアルバムの題名は、アルバムの共有（招待）から読む
@@ -284,37 +271,6 @@ enum AlbumActivity {
             events.append(Event(title: "✏️ \(who)さんが\(owner)に落書き",
                                 body: "タップして見る", album: albumTitle, imageURL: thumb,
                                 albumID: albumID, target: "photo:" + record.recordID.recordName))
-        }
-        // 取り消し・削除は、ほかに出すものが無いときだけ（iOS 27 では通知を出さないことができないので、何が起きたかを書く）
-        if !freshDeletions.isEmpty {
-            var lines: [String] = []
-            let photosGone = freshDeletions.filter { $0.type == photoType }.count
-            if photosGone > 0 { lines.append("写真が \(photosGone) 枚削除されました") }
-            for item in freshDeletions where item.type != photoType {
-                let recordName = item.id.recordName
-                let who = deleter(item.id).map { name(CKRecord.ID(recordName: $0)) } ?? "だれか"
-                let what: String
-                if recordName.hasPrefix("like-") {
-                    what = "いいね"
-                } else if recordName.hasPrefix("emoji-") {
-                    what = "絵文字"
-                } else if recordName.hasPrefix("sticker-") {
-                    what = "シール"
-                } else if recordName.hasPrefix("haiku-") {
-                    what = "今日の一句"
-                } else if recordName.hasPrefix("review-") || recordName.hasPrefix("note-review-") {
-                    what = "AI 先生の添削"
-                } else {
-                    what = "コメントかリクエスト"
-                }
-                lines.append(who == "だれか" ? "\(what)が取り消されました" : "\(who)さんが\(what)を取り消しました")
-            }
-            let unique = Array(NSOrderedSet(array: lines)) as? [String] ?? lines
-            if let first = unique.first {
-                events.append(Event(title: "↩️ \(first)",
-                                    body: unique.count > 1 ? unique.dropFirst().joined(separator: "、") : "タップしてアルバムを見る",
-                                    album: albumTitle, imageURL: nil, quiet: true, albumID: albumID, minor: true))
-            }
         }
         return events
     }
