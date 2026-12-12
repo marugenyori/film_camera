@@ -60,6 +60,9 @@ final class AlbumStore: ObservableObject {
     nonisolated static let container = CKContainer.default()
     nonisolated static let recordType = "AlbumPhoto"
     nonisolated static let reactionType = "AlbumReaction"
+    /// 通知を出さない書き込み（AI 先生の査定）。通知の見張り（CKDatabaseSubscription）は AlbumPhoto と AlbumReaction だけなので、
+    /// この種類で保存すればプッシュ自体が飛ばない（「添削は通知いかないようにして」、2026年12月12日）。欄は AlbumReaction と同じ
+    nonisolated static let noteType = "AlbumNote"
     nonisolated static let ownZoneID = CKRecordZone.ID(zoneName: "SharedAlbum", ownerName: CKCurrentUserDefaultName)
     /// 追加で作ったアルバムのゾーン名の頭
     nonisolated static let albumZonePrefix = "Album-"
@@ -293,7 +296,7 @@ final class AlbumStore: ObservableObject {
                         cache.store(image, at: cache.thumbnailURL(name), quality: 0.8)
                         thumbMemory[album.id + "|" + name] = image
                     }
-                case Self.reactionType:
+                case Self.reactionType, Self.noteType:
                     guard let photo = record["photo"] as? String, let kind = record["kind"] as? String else { continue }
                     // シールの反応は、画像を控えに取っておく
                     if let url = (record["sticker"] as? CKAsset)?.fileURL, let data = try? Data(contentsOf: url) {
@@ -584,8 +587,9 @@ final class AlbumStore: ObservableObject {
         var review = review
         review.original = haiku.text
         guard let data = try? JSONEncoder().encode(review) else { return false }
+        // 前の版は AlbumReaction の review-… に置いていた。種類の違うレコードは同じ名前にできないので、名前を分ける
         return await addReaction(target: haiku.id.recordName, kind: .review, text: String(decoding: data, as: UTF8.self),
-                                 key: "review")
+                                 key: "note-review")
     }
 
     func haikuLikes(_ haiku: AlbumReaction) -> [AlbumReaction] {
@@ -796,7 +800,8 @@ final class AlbumStore: ObservableObject {
         let me = myRecordName ?? CKCurrentUserDefaultName
         let name = key.map { "\($0)-\(target)-\(me)" } ?? UUID().uuidString
         let recordID = CKRecord.ID(recordName: name, zoneID: album.zoneID)
-        let record = CKRecord(recordType: Self.reactionType, recordID: recordID)
+        // 査定は通知の見張りの外（AlbumNote）に置く
+        let record = CKRecord(recordType: kind == .review ? Self.noteType : Self.reactionType, recordID: recordID)
         record["photo"] = target as NSString
         record["kind"] = kind.rawValue as NSString
         record["text"] = text as NSString
@@ -819,7 +824,16 @@ final class AlbumStore: ObservableObject {
         reactions[target, default: []].append(pending)
         do {
             do {
-                try await saveOne(record, in: album)
+                do {
+                    try await saveOne(record, in: album)
+                } catch let error as CKError where record.recordType == Self.noteType
+                            && ![.networkUnavailable, .networkFailure, .requestRateLimited, .serviceUnavailable].contains(error.code) {
+                    // 本番の iCloud に AlbumNote がまだ無い（スキーマを本番へ出す前）ときは、これまでどおり AlbumReaction に置く（通知は出る）
+                    DebugLog.add("AlbumNote に保存できなかったので AlbumReaction に置く \(error)")
+                    let fallback = CKRecord(recordType: Self.reactionType, recordID: recordID)
+                    for key in record.allKeys() { fallback[key] = record[key] }
+                    try await saveOne(fallback, in: album)
+                }
             } catch let error as CKError where record["author"] != nil
                         && [.serverRejectedRequest, .invalidArguments, .partialFailure].contains(error.code) {
                 // iCloud の設定（スキーマ）に名前の欄がまだ無いときは、名前なしで保存し直す
