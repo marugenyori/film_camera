@@ -110,10 +110,15 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
     private func playOnSpotify(from start: Int) async {
         do {
             var device = try await pickDevice()
-            if device == nil, let url = URL(string: "spotify:") {
-                // Spotify アプリが眠っていると機器に出てこないので、一度起こす（戻ってくると流れはじめる）
-                notice = "Spotify アプリを起こしています…（流れはじめたら、このアプリに戻ってきてください）"
-                await UIApplication.shared.open(url)
+            if device == nil, let track = current {
+                // Spotify アプリが眠っていると機器に出てこないので、公式の SDK で起こす（流しはじめて、自動でこのアプリに戻る）
+                notice = "Spotify アプリを起こしています…（すぐ戻ってきます）"
+                guard await SpotifyWaker.wake(playing: track.uri) else {
+                    notice = "Spotify アプリを起こせませんでした。試聴で流します"
+                    load(current, play: true)
+                    return
+                }
+                notice = "つないでいます…"
                 for _ in 0..<10 {
                     try? await Task.sleep(for: .seconds(1.5))
                     device = try await pickDevice()

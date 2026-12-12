@@ -60,7 +60,11 @@ struct RootView: View {
             album.openCamera = false
             showingCamera = true
         }
-        .onOpenURL { album.open($0) }
+        .onOpenURL { url in
+            // Spotify アプリから戻ってきたとき（ラジオのフル再生）は SpotifyWaker が受け取る
+            if SpotifyWaker.handle(url) { return }
+            album.open(url)
+        }
         // EXILIM から受け取って、まだ共有アルバムに送れていない写真があれば送る
         .task {
             guard ExilimPending.count > 0 else { return }

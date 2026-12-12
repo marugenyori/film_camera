@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		B7C8D9E0F1A200000000001B /* FilmCameraWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B7C8D9E0F1A2000000000010 /* FilmCameraWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B7C8D9E0F1A2000000000021 /* FilmCameraNotify.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B7C8D9E0F1A2000000000020 /* FilmCameraNotify.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B7C8D9E0F1A2000000000040 /* SpotifyiOS in Frameworks */ = {isa = PBXBuildFile; productRef = B7C8D9E0F1A2000000000042 /* SpotifyiOS */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -77,6 +78,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B7C8D9E0F1A2000000000040 /* SpotifyiOS in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -142,6 +144,7 @@
 			);
 			name = FilmCamera;
 			packageProductDependencies = (
+				B7C8D9E0F1A2000000000042 /* SpotifyiOS */,
 			);
 			productName = FilmCamera;
 			productReference = B7C8D9E0F1A2000000000001 /* FilmCamera.app */;
@@ -224,6 +227,9 @@
 			);
 			mainGroup = B7C8D9E0F1A2000000000004;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B7C8D9E0F1A2000000000041 /* XCRemoteSwiftPackageReference "ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B7C8D9E0F1A2000000000005 /* Products */;
 			projectDirPath = "";
@@ -581,6 +587,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		B7C8D9E0F1A2000000000041 /* XCRemoteSwiftPackageReference "ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/spotify/ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.0.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B7C8D9E0F1A2000000000042 /* SpotifyiOS */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B7C8D9E0F1A2000000000041 /* XCRemoteSwiftPackageReference "ios-sdk" */;
+			productName = SpotifyiOS;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = B7C8D9E0F1A200000000000A /* Project object */;
 }

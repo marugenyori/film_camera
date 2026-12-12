@@ -11,6 +11,10 @@
 		<key>UIColorName</key>
 		<string>LaunchBackground</string>
 	</dict>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>spotify</string>
+	</array>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -19,6 +23,14 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>filmcamera</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>filmcamera-radio</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>filmcamera-radio</string>
 			</array>
 		</dict>
 	</array>
