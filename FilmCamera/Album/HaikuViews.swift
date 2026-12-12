@@ -342,24 +342,15 @@ struct HaikuColumn: View {
                     .frame(maxWidth: .infinity)
                     Spacer(minLength: 0)
                 } else {
-                    TimelineView(.periodic(from: .now, by: 5)) { context in
-                        let pick = today[Int(context.date.timeIntervalSinceReferenceDate / 5) % today.count]
-                        VStack(alignment: .trailing, spacing: 10) {
-                            VerticalHaiku(text: pick.text, size: 15, color: .white)
-                                .frame(maxWidth: .infinity, alignment: .topTrailing)
-                            Text(store.name(of: pick))
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(.white.opacity(0.6))
-                                .lineLimit(1)
-                            if today.count > 1 {
-                                Text("今日 \(today.count) 句")
-                                    .font(.caption2.monospacedDigit())
-                                    .foregroundStyle(.white.opacity(0.4))
-                            }
+                    // 今日よんだ全員の句を横に並べる（縦書きなので右から読む。新しい句ほど右）。
+                    // 入りきれば右に寄せて並べ、入りきらなければ横にスクロール（はじめは右端＝新しい句）
+                    ViewThatFits(in: .horizontal) {
+                        haikuRow(today)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            haikuRow(today)
                         }
-                        .id(pick.id)
-                        .transition(.opacity)
-                        .animation(.easeInOut(duration: 0.6), value: pick.id)
+                        .defaultScrollAnchor(.trailing)
                     }
                     Spacer(minLength: 0)
                 }
@@ -385,6 +376,22 @@ struct HaikuColumn: View {
                 }
             }
             .presentationDetents([.medium, .large])
+        }
+    }
+
+    private func haikuRow(_ today: [AlbumReaction]) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            ForEach(today.reversed()) { haiku in
+                VStack(spacing: 6) {
+                    VerticalHaiku(text: haiku.text, size: 12, color: .white)
+                    Text(store.name(of: haiku))
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.55))
+                        .lineLimit(1)
+                        .frame(maxWidth: 64)
+                }
+                .fixedSize()
+            }
         }
     }
 }
