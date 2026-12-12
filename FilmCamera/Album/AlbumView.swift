@@ -75,6 +75,7 @@ struct AlbumView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     albumStrip
                     infoPanel
+                    if store.selected != nil { RadioStrip(store: store) }
                     if !people.isEmpty { personChips }
                     messages
                     if showingMap { mapSection } else { photoSections }
@@ -1480,8 +1481,8 @@ private struct DanmakuLayer: View {
         case .sticker:
             return Item(text: ":\(reaction.text):", big: false, mine: isMine(reaction.creator),
                         image: stickerImage(reaction))
-        case .haiku:
-            // 句は写真には付かないので、ここには来ない
+        case .haiku, .radio:
+            // 句とラジオは写真には付かないので、ここには来ない
             return Item(text: reaction.text.replacingOccurrences(of: "\n", with: "　"), big: false,
                         mine: isMine(reaction.creator))
         }

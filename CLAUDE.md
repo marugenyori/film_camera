@@ -154,6 +154,14 @@
 - 共有アルバムへの書き込みは 1 回ごとにメンバー全員へプッシュが飛ぶ。緊急ブレーキ（`allowWrite`：1 分に 20 回をこえたら 5 分止める）を通す。何をどこから書いたかは「デバッグの記録」（`Shared/DebugLog.swift`）に残る
 - **通知の拡張は通知を「出さない」ことができない**：文を空にしても、iOS 27 では届いたままの文「新しいコメントや写真があります」が出た（2026年12月12日）。完全に消すには Apple の許可（`com.apple.developer.usernotifications.filtering`）が要る。なので、ほかの人の写真・句へのいいね・絵文字・シールも中身を書いて控えめ（`Event.quiet`：音なし・`.passive`）に出し、それでも 0 件・時間切れのときは「アルバムが少し更新されました」を控えめに出す。通知はアルバムごとに重ねる（`threadIdentifier`）
 
+## ラジオ（Spotify、`FilmCamera/Album/Radio/`）
+
+- 共有アルバムごとに、メンバーが Spotify の曲を「リクエスト」して持ち寄る（アルバムの黒い窓の下の帯 `RadioStrip` → `RadioSheet`）。DJ のひとこと付き。押すと Spotify で聴く（`https://open.spotify.com/track/ID`）。「プレイリストにする」で、集まった曲を自分の Spotify に非公開のプレイリストとして作って開く
+- リクエストは `AlbumReaction`（kind `radio`、photo `"radio"`、text は `RadioPost` の JSON：track（id・name・artist・image）と comment）。スキーマの変更なし。友だちのリクエストは通知（📻）
+- Spotify とのつなぎは `SpotifyClient`（Web API、PKCE、外部ライブラリなし、ログインは SwiftUI の `webAuthenticationSession`、refresh token はキーチェーン）。リダイレクト URI は `filmcamera-radio://callback`
+- **Spotify の 2026年2月からの決まり**：開発モードのアプリは、持ち主＋ダッシュボードの User Management に登録した **5 人まで**（Spotify のメールアドレスが完全一致）。**持ち主は Premium が必要**。検索は 1 回 10 曲まで。プレイリストは `POST /me/playlists` と `POST /playlists/{id}/items`（古い `/users/{id}/playlists` と `/tracks` は使えない）。429（QUOTA_EXCEEDED）は自動でやり直さない
+- Client ID は GitHub の Secrets `SPOTIFY_CLIENT_ID` → TestFlight のビルドで `SPOTIFY_CLIENT_ID` → Info.plist の `SpotifyClientID`。無ければ「準備がまだ」と出て、聴くことだけできる
+
 ## おもしろフラッシュ館（`FilmCamera/Game/Flash/`）
 
 - 持ち主の希望で、2000年代のおもしろフラッシュの名作へのリンク集を「ひみつのゲーム」の一覧に置いた（アプリの中だけ。サイトは作らない）

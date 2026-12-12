@@ -24,7 +24,7 @@ struct AlbumPhoto: Identifiable, Equatable {
 
 /// 写真へのいいね・絵文字・コメント（レコード型 AlbumReaction。写真と同じゾーンに置くので、アルバムのメンバー全員に見える）
 struct AlbumReaction: Identifiable, Equatable {
-    enum Kind: String { case like, emoji, comment, sticker, haiku }
+    enum Kind: String { case like, emoji, comment, sticker, haiku, radio }
     let id: CKRecord.ID
     /// どの写真への反応か（写真のレコード名）
     let photo: String
@@ -553,6 +553,32 @@ final class AlbumStore: ObservableObject {
         f.dateFormat = "yyyyMMdd"
         return f
     }()
+
+    // MARK: - ラジオ（Spotify の曲のリクエスト）
+
+    /// 一曲のリクエスト（AlbumReaction の text に JSON で入れる。kind = radio、photo = "radio"）
+    struct RadioPost: Codable {
+        let track: SpotifyTrack
+        let comment: String
+    }
+
+    nonisolated static let radioTarget = "radio"
+
+    /// 選んでいるアルバムのリクエスト（新しい順）
+    var radioPosts: [(reaction: AlbumReaction, post: RadioPost)] {
+        (reactions[Self.radioTarget] ?? []).filter { $0.kind == .radio }
+            .compactMap { reaction in
+                (try? JSONDecoder().decode(RadioPost.self, from: Data(reaction.text.utf8))).map { (reaction, $0) }
+            }
+            .sorted { $0.reaction.createdAt > $1.reaction.createdAt }
+    }
+
+    /// 曲をリクエストする（DJ のひとことつき）
+    func postRadio(_ track: SpotifyTrack, comment: String) async -> Bool {
+        let post = RadioPost(track: track, comment: String(comment.trimmingCharacters(in: .whitespacesAndNewlines).prefix(140)))
+        guard let data = try? JSONEncoder().encode(post) else { return false }
+        return await addReaction(target: Self.radioTarget, kind: .radio, text: String(decoding: data, as: UTF8.self), key: nil)
+    }
 
     // MARK: - 書き込みの緊急ブレーキ
 

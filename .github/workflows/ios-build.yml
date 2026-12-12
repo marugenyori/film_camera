@@ -119,6 +119,8 @@ jobs:
       BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      # Spotify のアプリの Client ID（ラジオ）。無ければラジオは「準備がまだ」になるだけ
+      SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v5
 
@@ -176,6 +178,7 @@ jobs:
             APP_BUNDLE_ID="$BUNDLE_ID" \
             CODE_SIGN_STYLE=Automatic \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            SPOTIFY_CLIENT_ID="$SPOTIFY_CLIENT_ID" \
             archive 2>&1 | tee archive.log
 
       - name: 署名プロファイルの確認（失敗したときだけ）
