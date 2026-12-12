@@ -10,8 +10,11 @@ enum HaikuTeacher {
     /// Claude の先生（中継サーバー）。GitHub の Secrets の TEACHER_URL / TEACHER_APP_TOKEN がビルドで Info.plist に入る
     static var cloud: (url: URL, token: String)? {
         let info = Bundle.main.infoDictionary ?? [:]
-        guard let text = info["TeacherURL"] as? String, text.hasPrefix("https://"), let url = URL(string: text),
-              let token = info["TeacherToken"] as? String, !token.isEmpty, !token.hasPrefix("$(") else { return nil }
+        // Secrets にコピーで入った前後の空白・改行は取る（サーバー側も同じように取っている）
+        guard let text = (info["TeacherURL"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+              text.hasPrefix("https://"), let url = URL(string: text),
+              let token = (info["TeacherToken"] as? String)?.filter({ !$0.isWhitespace }),
+              !token.isEmpty, !token.hasPrefix("$(") else { return nil }
         return (url, token)
     }
 
