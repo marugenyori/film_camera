@@ -61,7 +61,11 @@ enum HaikuTeacher {
                 let session = LanguageModelSession(instructions: instructions)
                 let response = try await session.respond(to: "生徒の句：\n\(haiku)", generating: TeacherAnswer.self)
                 let answer = response.content
-                return AlbumStore.HaikuReview(rank: answer.rank, comment: answer.comment, revised: clean(answer.revised))
+                let revised = clean([answer.upper, answer.middle, answer.lower].joined(separator: "\n"))
+                if isHaiku(revised) {
+                    return AlbumStore.HaikuReview(rank: answer.rank, comment: answer.comment, revised: revised)
+                }
+                DebugLog.add("AI 先生：1 回目の添削が句になっていない \(revised.replacingOccurrences(of: "\n", with: "／"))")
             } catch let error as LanguageModelSession.GenerationError {
                 DebugLog.add("AI 先生：1 回目が止められた \(error)")
                 guard case .guardrailViolation = error else { throw error }
@@ -99,15 +103,17 @@ enum HaikuTeacher {
         let model = SystemLanguageModel(guardrails: .permissiveContentTransformations)
         let session = LanguageModelSession(model: model, instructions: instructions + """
 
-        答えは、次の 5 行の書式だけで書いてください（かっこの中は説明なので、書き写さず中身に置き換える）。
-        査定：（才能あり・凡人・才能なしのどれか一つ）
-        講評：（200 字以内の講評）
-        添削1：（添削した句の五音）
-        添削2：（添削した句の七音）
-        添削3：（添削した句の五音）
+        答えは、次の例と同じ 5 行の書式だけで書いてください。上の句・中の句・下の句には、添削した句の言葉そのものを書きます。
+
+        例（生徒の句が「朝の駅／人がいっぱい／眠いなあ」のとき）
+        上の句：冬の駅
+        中の句：人いっぱいの
+        下の句：息白し
+        講評：「眠いなあ」は気持ちを言っただけで景色が見えない。『朝の駅』→『冬の駅』、『眠いなあ』→『息白し』に直して、季語「息白し」で冬の朝の寒さと人いきれが見えるようにした。
+        査定：凡人
         """)
         let text = try await session.respond(to: "生徒の句：\n\(haiku)").content
-        if let review = parse(text) { return review }
+        if let review = parse(text), isHaiku(review.revised) { return review }
         DebugLog.add("AI 先生：書式が読めなかった \(text.prefix(200))")
         return nil
     }
@@ -132,8 +138,8 @@ enum HaikuTeacher {
                 line = value
                 if line.isEmpty { continue }
             }
-            // 「添削1：」「（五）」「(七)」などの見出しを外す
-            for key in ["添削1", "添削2", "添削3", "一行目", "二行目", "三行目"] {
+            // 「添削1：」「上の句：」「（五）」「(七)」などの見出しを外す
+            for key in ["添削1", "添削2", "添削3", "一行目", "二行目", "三行目", "上の句", "中の句", "下の句"] {
                 if let value = value(of: line, key: key) { line = value; section = "revised" }
             }
             for mark in ["（五）", "（七）", "(五)", "(七)", "［五］", "［七］"] where line.hasPrefix(mark) {
@@ -169,9 +175,11 @@ enum HaikuTeacher {
     static func clean(_ revised: String) -> String {
         revised.components(separatedBy: .newlines).compactMap { raw -> String? in
             var line = raw.trimmingCharacters(in: .whitespaces)
-            for key in ["添削1", "添削2", "添削3"] {
+            for key in ["添削1", "添削2", "添削3", "上の句", "中の句", "下の句"] {
                 if let value = value(of: line, key: key) { line = value }
             }
+            // AI がよく付ける かぎかっこを外す（「ひらり」→ ひらり）
+            line = line.trimmingCharacters(in: CharacterSet(charactersIn: "「」『』\"“”"))
             var changed = true
             while changed {
                 changed = false
@@ -183,6 +191,19 @@ enum HaikuTeacher {
             return line.isEmpty ? nil : line
         }
         .joined(separator: "\n")
+    }
+
+    /// 添削した句が句になっているか（3 行・それぞれ 2〜15 字・「長音」「五音」などの説明の書き写しではない）。
+    /// 2026年12月12日、「ひらり／風の音／春の息」のような単語だけや、「長音／長音／短音」が返ってきた
+    static func isHaiku(_ revised: String) -> Bool {
+        let lines = revised.components(separatedBy: "\n").filter { !$0.isEmpty }
+        let placeholders = ["長音", "短音", "五音", "七音", "上の句", "中の句", "下の句"]
+        guard lines.count == 3 else { return false }
+        for line in lines {
+            let count = line.filter { !$0.isWhitespace }.count
+            guard (2...15).contains(count), !placeholders.contains(where: line.contains) else { return false }
+        }
+        return lines.reduce(0) { $0 + $1.count } >= 9
     }
 
     private static func value(of line: String, key: String) -> String? {
@@ -198,11 +219,16 @@ enum HaikuTeacher {
 @available(iOS 26.0, *)
 @Generable
 private struct TeacherAnswer {
-    @Guide(description: "査定。「才能あり」「凡人」「才能なし」のどれか一つ")
-    var rank: String
-    @Guide(description: "講評。200 字以内。一言でズバッと言い切ってから、『元の言葉』→『直した言葉』の形で直したところと理由、季語について")
+    // 書く順番に並べる：先に添削した句、それを説明する講評、最後に査定（講評と査定が食い違わないように）
+    @Guide(description: "添削した句の上の句（五音）。元の句の言葉をできるだけ残す。例：冬の駅")
+    var upper: String
+    @Guide(description: "添削した句の中の句（七音）。元の句の言葉をできるだけ残す。例：人いっぱいの")
+    var middle: String
+    @Guide(description: "添削した句の下の句（五音）。元の句の言葉をできるだけ残す。例：息白し")
+    var lower: String
+    @Guide(description: "講評。200 字以内。一言でズバッと言い切ってから、『元の言葉』→『直した言葉』の形で、上の添削で直したところと理由、季語について")
     var comment: String
-    @Guide(description: "添削した句。元の句の題材・固有名詞・言葉を残し、直すのは 1〜3 か所だけ。全部別の句にしない。五・七・五の 3 行を改行で区切る。「（五）」などの見出しは付けず、句の言葉だけを書く")
-    var revised: String
+    @Guide(description: "査定", .anyOf(["才能あり", "凡人", "才能なし"]))
+    var rank: String
 }
 #endif
