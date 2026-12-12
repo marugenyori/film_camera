@@ -1490,20 +1490,85 @@ final class AlbumStore: ObservableObject {
         if myRecordName == nil { myRecordName = try? await Self.container.userRecordID().recordName }
         guard let me = myRecordName else { return }
         let book = StickerBook.shared
+        let handled = Set(UserDefaults.standard.stringArray(forKey: Self.handledAsksKey) ?? [])
+        var asks: [StickerAsk] = []
         for album in albums {
             let query = CKQuery(recordType: Self.stickerType, predicate: NSPredicate(format: "to == %@", me))
             // iCloud の設定（スキーマ）にまだシールが無いときなどは、そのアルバムを飛ばす
             guard let response = try? await database(for: album)
                 .records(matching: query, inZoneWith: album.zoneID, resultsLimit: 100) else { continue }
-            for (id, result) in response.matchResults where !book.hasReceived(id.recordName) {
-                guard case .success(let record) = result,
+            for (id, result) in response.matchResults {
+                guard case .success(let record) = result else { continue }
+                let fromID = record.creatorUserRecordID?.recordName ?? ""
+                let from = (record["author"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? name(of: fromID)
+                let label = record["name"] as? String ?? ""
+                // 「ちょーだい」のリクエスト（画像なし、name が ask|シールの ID|シールの名前）
+                if label.hasPrefix("ask|") {
+                    let parts = label.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+                    guard parts.count >= 3, !handled.contains(id.recordName) else { continue }
+                    asks.append(StickerAsk(id: id.recordName, itemID: parts[1], stickerName: parts[2],
+                                           fromName: from, fromID: fromID, album: album))
+                    continue
+                }
+                guard !book.hasReceived(id.recordName),
                       let url = (record["image"] as? CKAsset)?.fileURL,
                       let image = UIImage(contentsOfFile: url.path) else { continue }
-                let from = (record["author"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-                    ?? name(of: record.creatorUserRecordID?.recordName)
-                book.receive(image, name: record["name"] as? String ?? "", from: from, record: id.recordName)
+                book.receive(image, name: label, from: from, record: id.recordName)
             }
         }
+        stickerAsks = asks
+    }
+
+    // MARK: - シールの「ちょーだい」
+
+    /// 友だちから届いた「ちょーだい」
+    struct StickerAsk: Identifiable {
+        let id: String
+        let itemID: String
+        let stickerName: String
+        let fromName: String
+        let fromID: String
+        let album: AlbumRef
+    }
+
+    @Published private(set) var stickerAsks: [StickerAsk] = []
+    private static let handledAsksKey = "stickerAsksHandled"
+
+    /// 友だちのシール帳のシールに「ちょーだい」を送る（相手と共有しているアルバムに、相手あての AlbumSticker を置く。画像なし）
+    func askSticker(recordName: String, name stickerName: String, from friend: StickerFriend) async -> Bool {
+        guard allowWrite("シールをちょーだい :\(stickerName): → \(friend.name)") else { return false }
+        // 友だちのシール帳の写しのレコード名は booksticker-シールの ID-持ち主
+        var itemID = recordName
+        if itemID.hasPrefix("booksticker-") { itemID.removeFirst("booksticker-".count) }
+        if itemID.hasSuffix("-" + friend.id) { itemID.removeLast(friend.id.count + 1) }
+        let record = CKRecord(recordType: Self.stickerType,
+                              recordID: CKRecord.ID(recordName: UUID().uuidString, zoneID: friend.album.zoneID))
+        record["to"] = friend.id as NSString
+        record["name"] = "ask|\(itemID)|\(stickerName)" as NSString
+        record["createdAt"] = Date() as NSDate
+        let author = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !author.isEmpty { record["author"] = author as NSString }
+        do {
+            try await saveOne(record, in: friend.album)
+            return true
+        } catch {
+            status = "ちょーだいを送れませんでした：" + Self.describe(error)
+            return false
+        }
+    }
+
+    /// 届いた「ちょーだい」に答える（あげるならコピーを送る）
+    func answer(_ ask: StickerAsk, give: Bool) async -> Bool {
+        if give {
+            guard let item = StickerBook.shared.items.first(where: { $0.id == ask.itemID }) else { return false }
+            let friend = StickerFriend(id: ask.fromID, name: ask.fromName, album: ask.album)
+            guard await self.give(item, to: friend) else { return false }
+        }
+        var handled = UserDefaults.standard.stringArray(forKey: Self.handledAsksKey) ?? []
+        handled.append(ask.id)
+        UserDefaults.standard.set(Array(handled.suffix(500)), forKey: Self.handledAsksKey)
+        stickerAsks.removeAll { $0.id == ask.id }
+        return true
     }
 
     /// 処理が取り消されただけか（LINE などから戻ったとき、前の読み込みが取り消されて「コード 20」と出ていた）

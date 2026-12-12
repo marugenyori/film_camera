@@ -448,12 +448,14 @@ struct StickerBookView: View {
     @State private var batch: (done: Int, total: Int)?
     @State private var toast: String?
     @State private var stuck = 0
+    @State private var breeding = false
 
     var body: some View {
         ZStack {
             Cute.background
             VStack(spacing: 14) {
                 topBar
+                if !store.stickerAsks.isEmpty { asksBanner }
                 BookFrame(pages: book.pages, current: $current) {
                     TabView(selection: $current) {
                         ForEach(book.pages.indices, id: \.self) { index in
@@ -525,6 +527,9 @@ struct StickerBookView: View {
         .sheet(item: $making) { source in
             StickerMakerView(source: source.image)
         }
+        .sheet(isPresented: $breeding) {
+            BreedSheet()
+        }
         .sheet(isPresented: $showingFriends) {
             FriendBooksSheet(store: store)
         }
@@ -553,6 +558,50 @@ struct StickerBookView: View {
             Button("キャンセル", role: .cancel) {}
         } message: {
             Text("右のインデックスのタブに出ます（8 文字まで。空にするとタブを外します）")
+        }
+    }
+
+    // MARK: ちょーだい
+
+    /// 友だちから届いた「ちょーだい」（あげる・ことわる）
+    private var asksBanner: some View {
+        VStack(spacing: 6) {
+            ForEach(store.stickerAsks) { ask in
+                let item = book.items.first { $0.id == ask.itemID }
+                HStack(spacing: 10) {
+                    Group {
+                        if let item, let image = book.image(item) {
+                            StickerFace(image: image)
+                        } else {
+                            Image(systemName: "questionmark.circle").foregroundStyle(Cute.pink)
+                        }
+                    }
+                    .frame(width: 36, height: 36)
+                    Text("\(ask.fromName)が :\(ask.stickerName): を ちょーだいって！")
+                        .font(Cute.font(12, relativeTo: .footnote))
+                        .foregroundStyle(Cute.ink)
+                        .lineLimit(2)
+                    Spacer(minLength: 0)
+                    if item != nil {
+                        Button("あげる") { answer(ask, give: true) }
+                            .buttonStyle(CuteButtonStyle())
+                    }
+                    Button("ことわる") { answer(ask, give: false) }
+                        .font(Cute.font(11, relativeTo: .caption))
+                        .foregroundStyle(Cute.ink.opacity(0.6))
+                }
+                .padding(10)
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white)
+                    .shadow(color: Cute.pinkShadow, radius: 0, x: 0, y: 3))
+            }
+        }
+        .padding(.horizontal, 14)
+    }
+
+    private func answer(_ ask: AlbumStore.StickerAsk, give: Bool) {
+        Task {
+            let done = await store.answer(ask, give: give)
+            if give { show(done ? "\(ask.fromName)に :\(ask.stickerName): を あげたよ" : (store.status ?? "送れませんでした")) }
         }
     }
 
@@ -591,6 +640,12 @@ struct StickerBookView: View {
                 } label: {
                     Label("コピーした画像から つくる", systemImage: "doc.on.clipboard")
                 }
+                Button {
+                    breeding = true
+                } label: {
+                    Label("はいごう（2 まいから子どもを つくる）", systemImage: "sparkles")
+                }
+                .disabled(book.items.count < 2)
             } label: {
                 Label("つくる", systemImage: "plus").labelStyle(.titleAndIcon)
             }
@@ -943,17 +998,37 @@ private struct FriendBookView: View {
     @State private var book: AlbumStore.FriendBook?
     @State private var failed = false
     @State private var current = 0
+    @State private var toast: String?
 
     var body: some View {
         ZStack {
             Cute.background
+            if let toast {
+                VStack {
+                    Spacer()
+                    Text(toast)
+                        .font(Cute.font(13, relativeTo: .footnote))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(Capsule().fill(Cute.pink))
+                        .padding(.bottom, 70)
+                }
+                .zIndex(2)
+                .allowsHitTesting(false)
+            }
             if let book {
                 VStack(spacing: 14) {
                     BookFrame(pages: book.pages, current: $current) {
                         TabView(selection: $current) {
                             ForEach(book.pages.indices, id: \.self) { index in
                                 BookPageView(page: book.pages[index], index: index, pieces: pieces(book, on: index),
-                                             editable: false)
+                                             editable: false,
+                                             menu: { piece in AnyView(Button {
+                                                 ask(piece)
+                                             } label: {
+                                                 Label("ちょーだい！", systemImage: "hand.raised.fill")
+                                             }) })
                                     .padding(.vertical, 6)
                                     .tag(index)
                             }
@@ -986,6 +1061,16 @@ private struct FriendBookView: View {
         .task {
             book = await store.friendBook(friend)
             failed = book == nil
+        }
+    }
+
+    /// 長押しの「ちょーだい！」：持ち主に、このシールをほしいと送る
+    private func ask(_ piece: BookPiece) {
+        Task {
+            let done = await store.askSticker(recordName: piece.id, name: piece.name, from: friend)
+            withAnimation { toast = done ? "\(friend.name)に ちょーだいって おくったよ" : (store.status ?? "おくれなかった") }
+            try? await Task.sleep(for: .seconds(2.5))
+            withAnimation { toast = nil }
         }
     }
 
@@ -1416,5 +1501,133 @@ struct StickerPickerSheet: View {
                 }
             }
         }
+    }
+}
+
+
+// MARK: - 配合
+
+/// 2 まいのシールから子どもを つくる（親 1 の形に親 2 の柄、色はちょっと変わる）
+private struct BreedSheet: View {
+    @ObservedObject private var book = StickerBook.shared
+    @Environment(\.dismiss) private var dismiss
+    @State private var parents: [StickerItem] = []
+    @State private var child: UIImage?
+    @State private var childName = ""
+    @State private var working = false
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Cute.background
+                ScrollView {
+                    VStack(spacing: 16) {
+                        HStack(spacing: 14) {
+                            parentSlot(0)
+                            Text("×").font(Cute.font(24, relativeTo: .title)).foregroundStyle(Cute.pink)
+                            parentSlot(1)
+                            Text("＝").font(Cute.font(24, relativeTo: .title)).foregroundStyle(Cute.pink)
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white)
+                                if let child {
+                                    StickerFace(image: child).padding(8)
+                                } else if working {
+                                    ProgressView()
+                                } else {
+                                    Text("？").font(Cute.font(26, relativeTo: .title)).foregroundStyle(Cute.pink.opacity(0.5))
+                                }
+                            }
+                            .frame(width: 84, height: 84)
+                        }
+                        if child != nil {
+                            HStack(spacing: 4) {
+                                Text(":").foregroundStyle(Cute.ink.opacity(0.5))
+                                TextField("name", text: $childName)
+                                    .textInputAutocapitalization(.never)
+                                    .autocorrectionDisabled()
+                                Text(":").foregroundStyle(Cute.ink.opacity(0.5))
+                            }
+                            .font(.subheadline.monospaced())
+                            .padding(.horizontal, 12)
+                            .frame(height: 40)
+                            .background(Capsule().fill(.white))
+                            HStack(spacing: 10) {
+                                Button("もういちど") { Task { await makeChild() } }
+                                    .buttonStyle(CuteButtonStyle())
+                                Button("シールいれに いれる") {
+                                    if let child { book.add(child, name: childName) }
+                                    dismiss()
+                                }
+                                .buttonStyle(CuteButtonStyle(tint: .white, shadow: Cute.pinkShadow))
+                                .background(Capsule().fill(Cute.pink).offset(y: -0.5))
+                            }
+                        }
+                        Text(parents.count < 2 ? "親にする シールを 2 まい えらんでね（1 まいめの形に、2 まいめの柄がまざるよ）" : "")
+                            .font(Cute.font(12, relativeTo: .footnote))
+                            .foregroundStyle(Cute.ink)
+                            .multilineTextAlignment(.center)
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 10)], spacing: 10) {
+                            ForEach(book.items) { item in
+                                let chosen = parents.contains(item)
+                                Button {
+                                    pick(item)
+                                } label: {
+                                    Group {
+                                        if let image = book.image(item) { StickerFace(image: image).padding(6) } else { Color.clear }
+                                    }
+                                    .frame(width: 64, height: 64)
+                                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        .fill(.white.opacity(chosen ? 1 : 0.6)))
+                                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        .stroke(Cute.pink, lineWidth: chosen ? 3 : 0))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                    .padding(16)
+                }
+            }
+            .navigationTitle("はいごう")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("とじる") { dismiss() }.tint(Cute.pink)
+                }
+            }
+        }
+    }
+
+    private func parentSlot(_ index: Int) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.8))
+            if parents.indices.contains(index), let image = book.image(parents[index]) {
+                StickerFace(image: image).padding(8)
+            } else {
+                Text(index == 0 ? "かたち" : "がら")
+                    .font(Cute.font(11, relativeTo: .caption))
+                    .foregroundStyle(Cute.ink.opacity(0.5))
+            }
+        }
+        .frame(width: 64, height: 64)
+    }
+
+    private func pick(_ item: StickerItem) {
+        if let index = parents.firstIndex(of: item) {
+            parents.remove(at: index)
+        } else {
+            if parents.count == 2 { parents.removeFirst() }
+            parents.append(item)
+        }
+        child = nil
+        if parents.count == 2 { Task { await makeChild() } }
+    }
+
+    private func makeChild() async {
+        guard parents.count == 2, let a = book.image(parents[0]), let b = book.image(parents[1]) else { return }
+        working = true
+        child = await StickerBreeder.breed(a, b)
+        childName = StickerBreeder.childName(parents[0].name, parents[1].name)
+        working = false
     }
 }

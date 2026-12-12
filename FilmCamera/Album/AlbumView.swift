@@ -669,14 +669,14 @@ struct AlbumView: View {
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(Deck.ink)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                if book.unseen > 0 {
+                if book.unseen > 0 || !store.stickerAsks.isEmpty {
                     Circle().fill(Deck.orange).frame(width: 6, height: 6).padding(9)
                 }
             }
             .frame(width: 54, height: 54)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(book.unseen > 0 ? "シール帳（新しいシールがあります）" : "シール帳")
+        .accessibilityLabel(book.unseen > 0 || !store.stickerAsks.isEmpty ? "シール帳（新しいシールやちょーだいがあります）" : "シール帳")
     }
 
     private var selectionBar: some View {

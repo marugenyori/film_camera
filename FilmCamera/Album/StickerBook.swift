@@ -677,3 +677,49 @@ enum StickerMaker {
         }.value
     }
 }
+
+// MARK: - 配合（2 枚のシールから子どもを作る）
+
+/// 2 枚のシールから子どものシールを作る。親 1 の形に、親 2 の柄が混ざり、色が少し変わる。
+/// 名前は親 1 の前半と親 2 の後半をつなぐ（ゲームの「配合」のしくみだけをまねる。名前や絵はまねない）
+enum StickerBreeder {
+    nonisolated static func breed(_ first: UIImage, _ second: UIImage) async -> UIImage? {
+        await Task.detached(priority: .userInitiated) { () -> UIImage? in
+            let a = StickerMaker.upright(first, maxPixel: 600)
+            let b = StickerMaker.upright(second, maxPixel: 600)
+            guard let aCG = a.cgImage, let bCG = b.cgImage else { return nil }
+            let shape = CIImage(cgImage: aCG)
+            let pattern = CIImage(cgImage: bCG)
+            let extent = shape.extent
+            // 親 2 を、親 1 の大きさいっぱいに広げる
+            let scale = max(extent.width / max(pattern.extent.width, 1), extent.height / max(pattern.extent.height, 1))
+            let fitted = pattern.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+            let fill = fitted
+                .transformed(by: CGAffineTransform(translationX: extent.midX - fitted.extent.midX,
+                                                   y: extent.midY - fitted.extent.midY))
+                .cropped(to: extent)
+            // 親 1 の形で切り抜いて、半分くらいの濃さで重ねる
+            let masked = fill.applyingFilter("CIBlendWithAlphaMask", parameters: [
+                kCIInputBackgroundImageKey: CIImage.empty().cropped(to: extent),
+                kCIInputMaskImageKey: shape,
+            ])
+            let faded = masked.applyingFilter("CIColorMatrix", parameters: [
+                "inputAVector": CIVector(x: 0, y: 0, z: 0, w: CGFloat.random(in: 0.45...0.65)),
+            ])
+            // 色が少し変わる（突然変異）
+            let child = faded.composited(over: shape)
+                .applyingFilter("CIHueAdjust", parameters: [kCIInputAngleKey: Double.random(in: -0.8...0.8)])
+                .cropped(to: extent)
+            guard let output = CIContext().createCGImage(child, from: extent) else { return nil }
+            return UIImage(cgImage: output)
+        }.value
+    }
+
+    /// 子どもの名前（親 1 の前半＋親 2 の後半）
+    static func childName(_ first: String, _ second: String) -> String {
+        let a = Array(first), b = Array(second)
+        let head = String(a.prefix(max(1, (a.count + 1) / 2)))
+        let tail = String(b.suffix(max(1, b.count / 2)))
+        return head + tail
+    }
+}
