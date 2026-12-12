@@ -658,9 +658,8 @@ struct TeacherStrip: View {
                                         .foregroundStyle(Deck.print)
                                         .strikethrough(color: Color(red: 0.8, green: 0.16, blue: 0.12).opacity(0.7))
                                         .lineLimit(1)
-                                    Text(review.revised.replacingOccurrences(of: "\n", with: "　"))
+                                    Self.marked(review.revised, against: haiku.text)
                                         .font(.custom("HiraMinProN-W6", size: 14, relativeTo: .subheadline))
-                                        .foregroundStyle(Color(red: 0.8, green: 0.16, blue: 0.12))
                                         .lineLimit(2)
                                     Text(review.comment)
                                         .font(.caption)
@@ -680,6 +679,18 @@ struct TeacherStrip: View {
                     .presentationDetents([.medium, .large])
             }
         }
+    }
+
+    /// 添削した句のうち、元の句に無い字（直したところ）だけ朱色にする
+    static func marked(_ revised: String, against original: String) -> Text {
+        let kept = Set(original.filter { !$0.isWhitespace })
+        let red = Color(red: 0.8, green: 0.16, blue: 0.12)
+        var result = Text("")
+        for char in revised.replacingOccurrences(of: "\n", with: "　") {
+            let piece = Text(String(char))
+            result = result + (kept.contains(char) || char == "　" ? piece.foregroundStyle(Deck.ink) : piece.foregroundStyle(red))
+        }
+        return result
     }
 
     private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
