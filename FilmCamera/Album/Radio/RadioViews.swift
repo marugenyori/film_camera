@@ -83,6 +83,7 @@ struct RadioSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.webAuthenticationSession) private var webAuth
+    @StateObject private var player = RadioPlayer()
     @State private var requesting = false
     @State private var busy = false
     @State private var message: String?
@@ -119,8 +120,8 @@ struct RadioSheet: View {
                             .foregroundStyle(Deck.print)
                             .padding(.top, 20)
                     }
-                    ForEach(store.radioPosts, id: \.reaction.id) { item in
-                        row(item.reaction, item.post)
+                    ForEach(Array(store.radioPosts.enumerated()), id: \.element.reaction.id) { offset, item in
+                        row(item.reaction, item.post, at: offset)
                     }
                 }
                 .padding(16)
@@ -137,6 +138,13 @@ struct RadioSheet: View {
             .sheet(isPresented: $requesting) {
                 RadioRequestSheet(store: store)
             }
+            // いま流れている曲のプレイヤー（Spotify の埋め込み。アプリの中で流れる）
+            .safeAreaInset(edge: .bottom) {
+                if player.index != nil {
+                    RadioPlayerBar(player: player)
+                }
+            }
+            .onDisappear { player.stop() }
         }
     }
 
@@ -172,9 +180,11 @@ struct RadioSheet: View {
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Deck.key))
     }
 
-    private func row(_ reaction: AlbumReaction, _ post: AlbumStore.RadioPost) -> some View {
-        Button {
-            if let url = post.track.webURL { openURL(url) }
+    private func row(_ reaction: AlbumReaction, _ post: AlbumStore.RadioPost, at offset: Int) -> some View {
+        let playing = player.index == offset && player.current?.id == post.track.id
+        return Button {
+            // アプリの中のプレイヤーで、この曲から順番に流す
+            player.play(store.radioPosts.map(\.post.track), from: offset)
         } label: {
             HStack(alignment: .top, spacing: 12) {
                 Artwork(url: post.track.image, size: 56)
@@ -202,7 +212,7 @@ struct RadioSheet: View {
                     }
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "play.circle.fill")
+                Image(systemName: playing ? "speaker.wave.2.fill" : "play.circle.fill")
                     .font(.title2)
                     .foregroundStyle(Deck.orange)
             }
@@ -212,6 +222,13 @@ struct RadioSheet: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
+            if let url = post.track.webURL {
+                Button {
+                    openURL(url)
+                } label: {
+                    Label("Spotify アプリで開く", systemImage: "arrow.up.right.square")
+                }
+            }
             if store.canDelete(reaction) {
                 Button(role: .destructive) {
                     Task { await store.removeReaction(reaction) }
@@ -220,7 +237,7 @@ struct RadioSheet: View {
                 }
             }
         }
-        .accessibilityLabel("\(post.track.name)、\(post.track.artist)。DJ \(store.name(of: reaction))。押すと Spotify で聴く")
+        .accessibilityLabel("\(post.track.name)、\(post.track.artist)。DJ \(store.name(of: reaction))。押すとここで流す")
     }
 
     private func logIn() {
@@ -273,10 +290,14 @@ private struct RadioRequestSheet: View {
     @State private var comment = ""
     @State private var loading = false
     @State private var message: String?
+    @State private var playlists: [SpotifyPlaylist] = []
+    @State private var openedPlaylist: SpotifyPlaylist?
+    @Environment(\.webAuthenticationSession) private var webAuth
 
     enum Source: String, CaseIterable {
-        case now = "いま聴いてる"
+        case now = "いま"
         case recent = "最近"
+        case library = "ライブラリ"
         case search = "さがす"
     }
 
@@ -295,7 +316,19 @@ private struct RadioRequestSheet: View {
                 }
                 if let picked {
                     pickedCard(picked)
+                } else if source == .library && !spotify.canReadLibrary {
+                    VStack(spacing: 10) {
+                        Text("ライブラリを見るには、Spotify にログインし直してください（見てよい範囲が増えたため）")
+                            .font(.footnote)
+                            .foregroundStyle(Deck.print)
+                            .multilineTextAlignment(.center)
+                        Button("ログインし直す") { relogin() }
+                            .font(.footnote.weight(.bold))
+                            .foregroundStyle(Deck.orange)
+                    }
+                    .padding(20)
                 } else {
+                    if source == .library { libraryHeader }
                     list
                 }
                 if let message {
@@ -348,6 +381,48 @@ private struct RadioRequestSheet: View {
         }
     }
 
+    /// ライブラリ：お気に入りの曲と、自分のプレイリスト（押すと中の曲）
+    private var libraryHeader: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                libraryChip("お気に入り", isOn: openedPlaylist == nil) {
+                    openedPlaylist = nil
+                    Task { await load() }
+                }
+                ForEach(playlists) { playlist in
+                    libraryChip(playlist.name, isOn: openedPlaylist == playlist) {
+                        openedPlaylist = playlist
+                        Task { await load() }
+                    }
+                }
+            }
+        }
+    }
+
+    private func libraryChip(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.footnote.weight(.bold))
+                .lineLimit(1)
+                .foregroundStyle(isOn ? Color.white : Deck.ink)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(Capsule().fill(isOn ? Deck.orange : Deck.key))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func relogin() {
+        Task {
+            do {
+                try await spotify.logIn(using: webAuth)
+                await load()
+            } catch {
+                message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            }
+        }
+    }
+
     private func pickedCard(_ track: SpotifyTrack) -> some View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
@@ -384,6 +459,14 @@ private struct RadioRequestSheet: View {
             case .now: tracks = try await spotify.nowPlaying().map { [$0] } ?? []
             case .recent: tracks = try await spotify.recentlyPlayed()
             case .search: tracks = query.isEmpty ? [] : try await spotify.search(query)
+            case .library:
+                guard spotify.canReadLibrary else { tracks = []; return }
+                if playlists.isEmpty { playlists = (try? await spotify.myPlaylists()) ?? [] }
+                if let openedPlaylist {
+                    tracks = try await spotify.playlistTracks(openedPlaylist)
+                } else {
+                    tracks = try await spotify.savedTracks()
+                }
             }
         } catch {
             tracks = []

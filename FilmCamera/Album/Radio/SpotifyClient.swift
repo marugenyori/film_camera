@@ -17,6 +17,13 @@ struct SpotifyTrack: Codable, Hashable, Identifiable {
     var webURL: URL? { URL(string: "https://open.spotify.com/track/\(id)") }
 }
 
+/// 自分のプレイリスト（ライブラリから曲を選ぶのに使う）
+struct SpotifyPlaylist: Hashable, Identifiable {
+    let id: String
+    let name: String
+    let image: String?
+}
+
 /// Spotify の Web API とのつなぎ（ログインは PKCE、外部ライブラリなし）。
 /// 2026年2月から Spotify の「開発モード」は、持ち主＋登録した 5 人まで・持ち主は Premium が必要・
 /// 検索は 1 回 10 曲まで・プレイリストは POST /me/playlists と /playlists/{id}/items。
@@ -31,7 +38,14 @@ final class SpotifyClient: ObservableObject {
     static let redirectURI = "filmcamera-radio://callback"
     static let callbackScheme = "filmcamera-radio"
     private static let scopes = ["user-read-currently-playing", "user-read-recently-played",
-                                 "playlist-modify-private", "playlist-modify-public"]
+                                 "playlist-modify-private", "playlist-modify-public",
+                                 "user-library-read", "playlist-read-private"]
+
+    /// ライブラリ（お気に入りの曲・自分のプレイリスト）を見てよいか。前の版でログインした人は、ログインし直すと見られる
+    var canReadLibrary: Bool {
+        let granted = UserDefaults.standard.string(forKey: "spotifyScopes") ?? ""
+        return granted.contains("user-library-read")
+    }
 
     enum Failure: LocalizedError {
         case notConfigured, notAllowed, quota, loginNeeded, server(Int)
@@ -115,6 +129,7 @@ final class SpotifyClient: ObservableObject {
             throw status == 403 ? Failure.notAllowed : Failure.loginNeeded
         }
         accessToken = token.access_token
+        if let scope = token.scope { UserDefaults.standard.set(scope, forKey: "spotifyScopes") }
         expiresAt = Date().addingTimeInterval(Double(token.expires_in) - 60)
         if let refresh = token.refresh_token { Keychain.save(refresh, for: "spotify-refresh") }
         isLoggedIn = true
@@ -148,6 +163,28 @@ final class SpotifyClient: ObservableObject {
         let result: Recent = try await get("/me/player/recently-played", query: ["limit": "20"])
         var seen = Set<String>()
         return result.items.map(\.track.track).filter { seen.insert($0.id).inserted }
+    }
+
+    // MARK: ライブラリ
+
+    /// お気に入りの曲（新しく入れた順に 50 曲）
+    func savedTracks() async throws -> [SpotifyTrack] {
+        let result: Paged<Saved> = try await get("/me/tracks", query: ["limit": "50"])
+        return result.items.compactMap { $0.track?.track }
+    }
+
+    /// 自分のプレイリスト（50 件まで）
+    func myPlaylists() async throws -> [SpotifyPlaylist] {
+        let result: Paged<RawPlaylist> = try await get("/me/playlists", query: ["limit": "50"])
+        return result.items.map {
+            SpotifyPlaylist(id: $0.id, name: $0.name, image: $0.images?.first?.url)
+        }
+    }
+
+    /// プレイリストの曲（100 曲まで。ポッドキャストなどは飛ばす）。自分のプレイリストだけ中身が返ってくる
+    func playlistTracks(_ playlist: SpotifyPlaylist) async throws -> [SpotifyTrack] {
+        let result: Paged<Entry> = try await get("/playlists/\(playlist.id)/items", query: ["limit": "100"])
+        return result.items.compactMap { ($0.item ?? $0.track)?.track }
     }
 
     /// 自分の Spotify に非公開のプレイリストを作って曲を入れ、開くための URL を返す
@@ -217,6 +254,7 @@ final class SpotifyClient: ObservableObject {
         let access_token: String
         let expires_in: Int
         let refresh_token: String?
+        let scope: String?
     }
 
     private struct Me: Decodable { let display_name: String? }
@@ -259,6 +297,49 @@ final class SpotifyClient: ObservableObject {
     }
 
     private struct Snapshot: Decodable { let snapshot_id: String? }
+
+    /// 中身が読めないもの（曲でないもの・消えた曲）は nil にして飛ばす
+    private struct Lenient<T: Decodable>: Decodable {
+        let value: T?
+        init(from decoder: Decoder) throws { value = try? T(from: decoder) }
+    }
+
+    private struct Paged<T: Decodable>: Decodable {
+        let items: [T]
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            items = (try c.decodeIfPresent([Lenient<T>].self, forKey: .items) ?? []).compactMap(\.value)
+        }
+        enum CodingKeys: String, CodingKey { case items }
+    }
+
+    private struct Saved: Decodable {
+        let track: RawTrack?
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            track = try? c.decode(RawTrack.self, forKey: .track)
+        }
+        enum CodingKeys: String, CodingKey { case track }
+    }
+
+    /// プレイリストの 1 行（2026年からは item、前は track に曲が入る）
+    private struct Entry: Decodable {
+        let item: RawTrack?
+        let track: RawTrack?
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            item = try? c.decode(RawTrack.self, forKey: .item)
+            track = try? c.decode(RawTrack.self, forKey: .track)
+        }
+        enum CodingKeys: String, CodingKey { case item, track }
+    }
+
+    private struct RawPlaylist: Decodable {
+        struct Image: Decodable { let url: String }
+        let id: String
+        let name: String
+        let images: [Image]?
+    }
 }
 
 private extension Data {

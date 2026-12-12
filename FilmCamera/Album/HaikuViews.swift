@@ -343,14 +343,12 @@ struct HaikuColumn: View {
                     Spacer(minLength: 0)
                 } else {
                     // 今日よんだ全員の句を横に並べる（縦書きなので右から読む。新しい句ほど右）。
-                    // 入りきれば右に寄せて並べ、入りきらなければ横にスクロール（はじめは右端＝新しい句）
+                    // 入りきれば右に寄せて並べ、入りきらなければゆっくり流す
                     ViewThatFits(in: .horizontal) {
                         haikuRow(today)
                             .frame(maxWidth: .infinity, alignment: .trailing)
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            haikuRow(today)
-                        }
-                        .defaultScrollAnchor(.trailing)
+                        // 入りきらないときは、絵巻のように左から右へゆっくり流れ続ける
+                        HaikuMarquee { haikuRow(today) }
                     }
                     Spacer(minLength: 0)
                 }
@@ -393,5 +391,34 @@ struct HaikuColumn: View {
                 .fixedSize()
             }
         }
+    }
+}
+
+/// 中身を左から右へゆっくり流し続ける（2 つ並べて切れ目なくつなぐ）。縦書きは右から読むので、左から次の句が出てくる
+private struct HaikuMarquee<Content: View>: View {
+    @ViewBuilder let content: Content
+    @State private var width: CGFloat = 0
+    private let gap: CGFloat = 28
+    /// 1 秒に進む点の数
+    private let speed: CGFloat = 14
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30)) { context in
+            let cycle = max(width + gap, 1)
+            let phase = CGFloat(context.date.timeIntervalSinceReferenceDate).truncatingRemainder(dividingBy: cycle / speed) * speed
+            HStack(spacing: gap) {
+                content
+                    .background(GeometryReader { geo in
+                        Color.clear.onAppear { width = geo.size.width }
+                            .onChange(of: geo.size.width) { _, new in width = new }
+                    })
+                content
+            }
+            .fixedSize()
+            .offset(x: phase - cycle)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .clipped()
+        .accessibilityHidden(true)
     }
 }
