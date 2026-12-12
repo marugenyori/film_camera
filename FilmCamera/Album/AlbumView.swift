@@ -75,6 +75,7 @@ struct AlbumView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     albumStrip
                     infoPanel
+                    if store.selected != nil { TeacherStrip(store: store) }
                     if store.selected != nil { RadioStrip(store: store) }
                     if !people.isEmpty { personChips }
                     messages
@@ -104,6 +105,7 @@ struct AlbumView: View {
                 await store.refresh()
                 await StickerBook.shared.sync()
                 await store.receiveStickers()
+                await store.autoReviewMyHaiku()
                 await store.publishStickerBook()
             }
             .onChange(of: store.selectedID) { _, _ in

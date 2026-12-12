@@ -576,3 +576,83 @@ struct RankStamp: View {
             .rotationEffect(.degrees(-4))
     }
 }
+
+
+/// アルバムの黒い窓のすぐ下：今日の句への AI 先生の添削（「もっと見えるところで」と言われて置いた）。
+/// 句が投稿されると、投稿した人の iPhone の先生がすぐ添削して、ここに並ぶ
+struct TeacherStrip: View {
+    @ObservedObject var store: AlbumStore
+    @State private var opened: AlbumReaction?
+
+    var body: some View {
+        let today = store.todayHaikus
+        let reviewed = today.compactMap { haiku in store.review(of: haiku).map { (haiku, $0) } }
+        let working = today.filter { store.reviewingHaikus.contains($0.id.recordName) }
+        if !reviewed.isEmpty || !working.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 10) {
+                    ForEach(working) { haiku in
+                        card {
+                            HStack(spacing: 8) {
+                                ProgressView()
+                                Text("先生が \(store.name(of: haiku))の句を添削しています…")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(Deck.ink)
+                            }
+                            .frame(maxHeight: .infinity)
+                        }
+                    }
+                    ForEach(reviewed, id: \.0.id) { haiku, review in
+                        Button {
+                            opened = haiku
+                        } label: {
+                            card {
+                                VStack(alignment: .leading, spacing: 6) {
+                                    HStack(spacing: 8) {
+                                        Text("AI 先生の添削")
+                                            .font(.caption2.weight(.bold).monospaced())
+                                            .foregroundStyle(Deck.print)
+                                        Text(store.name(of: haiku))
+                                            .font(.caption2.weight(.bold))
+                                            .foregroundStyle(Deck.ink)
+                                            .lineLimit(1)
+                                        Spacer(minLength: 0)
+                                        RankStamp(rank: review.rank)
+                                    }
+                                    Text(haiku.text.replacingOccurrences(of: "\n", with: "　"))
+                                        .font(.custom("HiraMinProN-W6", size: 12, relativeTo: .caption))
+                                        .foregroundStyle(Deck.print)
+                                        .strikethrough(color: Color(red: 0.8, green: 0.16, blue: 0.12).opacity(0.7))
+                                        .lineLimit(1)
+                                    Text(review.revised.replacingOccurrences(of: "\n", with: "　"))
+                                        .font(.custom("HiraMinProN-W6", size: 14, relativeTo: .subheadline))
+                                        .foregroundStyle(Color(red: 0.8, green: 0.16, blue: 0.12))
+                                        .lineLimit(2)
+                                    Text(review.comment)
+                                        .font(.caption)
+                                        .foregroundStyle(Deck.ink)
+                                        .lineLimit(3)
+                                        .multilineTextAlignment(.leading)
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+            .sheet(item: $opened) { haiku in
+                HaikuReviewSheet(store: store, haiku: haiku)
+                    .presentationDetents([.medium, .large])
+            }
+        }
+    }
+
+    private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        content()
+            .padding(12)
+            .frame(width: 290, height: 150, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Deck.key)
+                .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
+    }
+}

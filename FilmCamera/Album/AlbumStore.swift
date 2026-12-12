@@ -531,7 +531,35 @@ final class AlbumStore: ObservableObject {
         let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !body.isEmpty else { return false }
         let day = Self.dayStamp.string(from: Date())
-        return await addReaction(target: Self.haikuTarget, kind: .haiku, text: String(body.prefix(60)), key: "haiku-" + day)
+        let ok = await addReaction(target: Self.haikuTarget, kind: .haiku, text: String(body.prefix(60)), key: "haiku-" + day)
+        // 投稿したらすぐ AI 先生に添削させる（持ち主の希望。先生を呼べない iPhone では何もしない）
+        if ok, let mine = myTodayHaiku { Task { await autoReview(mine) } }
+        return ok
+    }
+
+    /// 添削中の句（レコード名）。アルバムの「AI 先生の添削」の帯に「添削中…」を出す
+    @Published private(set) var reviewingHaikus: Set<String> = []
+    private var autoReviewTried: Set<String> = []
+
+    /// 自分の句をまだ添削していなければ、先生に添削させてアルバムに残す
+    func autoReview(_ haiku: AlbumReaction) async {
+        let key = haiku.id.recordName + "|" + haiku.text
+        guard isMine(haiku.creator), review(of: haiku) == nil, HaikuTeacher.unavailableReason == nil,
+              !autoReviewTried.contains(key) else { return }
+        autoReviewTried.insert(key)
+        reviewingHaikus.insert(haiku.id.recordName)
+        defer { reviewingHaikus.remove(haiku.id.recordName) }
+        do {
+            let review = try await HaikuTeacher.review(haiku.text)
+            _ = await saveReview(review, for: haiku)
+        } catch {
+            DebugLog.add("AI 先生：自動の添削ができなかった \(error)")
+        }
+    }
+
+    /// アルバムを開いたとき、今日の自分の句がまだ添削されていなければ添削させる
+    func autoReviewMyHaiku() async {
+        if let mine = myTodayHaiku { await autoReview(mine) }
     }
 
     /// AI 先生の査定（句ごと。いちばん新しいもの）
@@ -539,16 +567,21 @@ final class AlbumStore: ObservableObject {
         let rank: String
         let comment: String
         let revised: String
+        /// 査定したときの句（同じ日によみ直したら、前の句の査定を出さないため。古い査定には無い）
+        var original: String? = nil
     }
 
     func review(of haiku: AlbumReaction) -> HaikuReview? {
         (reactions[haiku.id.recordName] ?? []).filter { $0.kind == .review }
             .sorted { $0.createdAt > $1.createdAt }
-            .lazy.compactMap { try? JSONDecoder().decode(HaikuReview.self, from: Data($0.text.utf8)) }.first
+            .lazy.compactMap { try? JSONDecoder().decode(HaikuReview.self, from: Data($0.text.utf8)) }
+            .first { $0.original == nil || $0.original == haiku.text }
     }
 
     /// 査定をアルバムに残す（みんなが見られる。同じ人がもう一度査定してもらうと上書き）
     func saveReview(_ review: HaikuReview, for haiku: AlbumReaction) async -> Bool {
+        var review = review
+        review.original = haiku.text
         guard let data = try? JSONEncoder().encode(review) else { return false }
         return await addReaction(target: haiku.id.recordName, kind: .review, text: String(decoding: data, as: UTF8.self),
                                  key: "review")
