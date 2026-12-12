@@ -14,6 +14,10 @@ struct ContentView: View {
     @State private var showingContactSettings = false
     /// 隠しゲーム（倍率の黒い小窓を長押しすると開く）
     @State private var showingGame = false
+    /// フィルターの説明（モード名を長押し）
+    @State private var showingGuide = false
+    /// ピンチでズームを始めたときの倍率
+    @State private var pinchBase: CGFloat?
     @AppStorage("showGrid") private var showGrid = false
 
     var body: some View {
@@ -100,6 +104,13 @@ struct ContentView: View {
         .sensoryFeedback(.impact(weight: .light), trigger: camera.mode)
         // ズーム中は 0.1× ごとにカチカチと手応えを返す（ズームリングの目盛りのように）
         .sensoryFeedback(.selection, trigger: Int((camera.zoom * 10).rounded()))
+        .sheet(isPresented: $showingGuide) {
+            FilterGuideSheet(current: camera.mode) { mode in
+                camera.mode = mode
+                showingGuide = false
+            }
+            .presentationDetents([.medium, .large])
+        }
         .sheet(isPresented: $showingContactSettings) {
             ContactSettingsView(camera: camera)
                 .presentationDetents([.medium, .large])
@@ -204,6 +215,19 @@ struct ContentView: View {
                 guard !camera.isRecording && !camera.isDual else { return }
                 camera.switchCamera()
             }
+            // 2 本指で広げる・縮めるとズーム
+            .simultaneousGesture(
+                MagnifyGesture()
+                    .onChanged { value in
+                        guard !camera.isDual else { return }
+                        let base = pinchBase ?? camera.zoom
+                        if pinchBase == nil { pinchBase = base }
+                        let target = min(max(base * value.magnification, camera.zoomRange.lowerBound),
+                                         camera.zoomRange.upperBound)
+                        camera.scrubZoom(to: target)
+                    }
+                    .onEnded { _ in pinchBase = nil }
+            )
     }
 
     @ViewBuilder
@@ -253,6 +277,9 @@ struct ContentView: View {
             ModeSlider(selection: $camera.mode)
                 .disabled(camera.isRecording)
                 .opacity(camera.isRecording ? 0.4 : 1)
+                // 長押しで、フィルターの説明
+                .onLongPressGesture(minimumDuration: 0.5) { showingGuide = true }
+                .accessibilityAction(named: "フィルターの説明") { showingGuide = true }
             HStack {
                 HStack(spacing: 8) {
                     thumbnail
@@ -985,6 +1012,58 @@ private struct LayoutIcon: View {
                     }
                 }
             }
+        }
+    }
+}
+
+/// フィルターの説明（モード名を長押し）。押すとそのモードにする
+private struct FilterGuideSheet: View {
+    let current: LookMode
+    let onPick: (LookMode) -> Void
+
+    var body: some View {
+        NavigationStack {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(LookMode.allCases) { mode in
+                            Button {
+                                onPick(mode)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 6) {
+                                    HStack(spacing: 8) {
+                                        Circle()
+                                            .fill(mode == current ? AnyShapeStyle(TintShapeStyle()) : AnyShapeStyle(Color.clear))
+                                            .frame(width: 5, height: 5)
+                                        Text(mode.title)
+                                            .font(.headline)
+                                            .foregroundStyle(Panel.ink)
+                                    }
+                                    Text(mode.caption)
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(Panel.ink)
+                                    Text(mode.detail)
+                                        .font(.footnote)
+                                        .foregroundStyle(Panel.print)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(14)
+                                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Panel.key)
+                                    .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
+                            }
+                            .buttonStyle(.plain)
+                            .id(mode)
+                        }
+                    }
+                    .padding(16)
+                }
+                .onAppear { proxy.scrollTo(current, anchor: .top) }
+            }
+            .background(Panel.body.ignoresSafeArea())
+            .navigationTitle("フィルターの説明")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Panel.body, for: .navigationBar)
         }
     }
 }
