@@ -104,6 +104,7 @@ enum AlbumActivity {
         var reactions: [CKRecord] = []
         var photos: [CKRecord] = []
         var doodled: [CKRecord] = []
+        var deleted: [(id: CKRecord.ID, type: String)] = []
         do {
             var more = true
             while more {
@@ -130,6 +131,7 @@ enum AlbumActivity {
                         }
                     }
                 }
+                deleted += result.deletions.map { ($0.recordID, $0.recordType) }
                 if notify && !result.deletions.isEmpty {
                     let kinds = Set(result.deletions.map(\.recordType)).joined(separator: "・")
                     DebugLog.add("変更: 削除 \(result.deletions.count) 件（\(kinds)） \(zone.zoneName.prefix(14))")
@@ -153,7 +155,13 @@ enum AlbumActivity {
         let freshReactions = reactions.filter { !isMine($0.creatorUserRecordID?.recordName) }
         let freshPhotos = photos.filter { !isMine($0.creatorUserRecordID?.recordName) }
         let freshDoodles = doodled.filter { !isMine($0.lastModifiedUserRecordID?.recordName) }
-        guard !freshReactions.isEmpty || !freshPhotos.isEmpty || !freshDoodles.isEmpty else { return [] }
+        // 取り消し・削除：写真と反応だけ。自分が消した分（レコード名の最後の「-_…」が自分）は数えない
+        let someoneDeleted = deleted.contains { item in
+            guard item.type == photoType || item.type == reactionType else { return false }
+            guard let range = item.id.recordName.range(of: "-_", options: .backwards) else { return true }
+            return !isMine(String(item.id.recordName[item.id.recordName.index(after: range.lowerBound)...]))
+        }
+        guard !freshReactions.isEmpty || !freshPhotos.isEmpty || !freshDoodles.isEmpty || someoneDeleted else { return [] }
         let albumID = "\(zone.ownerName)/\(zone.zoneName)"
 
         // 名前とアルバムの題名は、アルバムの共有（招待）から読む
@@ -271,6 +279,19 @@ enum AlbumActivity {
             events.append(Event(title: "✏️ \(who)さんが\(owner)に落書き",
                                 body: "タップして見る", album: albumTitle, imageURL: thumb,
                                 albumID: albumID, target: "photo:" + record.recordID.recordName))
+        }
+        // 取り消し・削除は、だれが何を消したかは書かない（詮索しない）。ユーモアのある一言を、ほかに無いときだけ静かに出す
+        if someoneDeleted {
+            let lines = [
+                ("🕰️ だれかが思い出をちょっと修正したみたい", "歴史はいつだって書きかえられるものです"),
+                ("🧹 アルバムに片づけ屋さんが通りました", "きれいになった気がします"),
+                ("✂️ 思い出に、そっと編集が入りました", "ディレクターズカット版です"),
+                ("📼 思い出のテープが少し巻き戻されました", "気にしない、気にしない"),
+                ("🫧 アルバムのどこかで、小さな泡がはじけました", "そういう日もあります"),
+            ]
+            let line = lines.randomElement() ?? lines[0]
+            events.append(Event(title: line.0, body: line.1, album: albumTitle, imageURL: nil, quiet: true,
+                                albumID: albumID, minor: true))
         }
         return events
     }
