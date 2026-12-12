@@ -267,7 +267,7 @@ final class AlbumStore: ObservableObject {
             let changes = try await db.configuredWith(configuration: Self.urgent) { db in
                 try await db.recordZoneChanges(inZoneWith: album.zoneID, since: since,
                                                desiredKeys: ["thumbnail", "takenAt", "mode", "location", "edited",
-                                                             "photo", "kind", "text", "createdAt", "sticker"])
+                                                             "photo", "kind", "text", "createdAt", "sticker", "author"])
             }
             for (_, result) in changes.modificationResultsByID {
                 guard case .success(let modification) = result else { continue }
@@ -758,7 +758,7 @@ final class AlbumStore: ObservableObject {
     @discardableResult
     private func addReaction(target: String, kind: AlbumReaction.Kind, text: String, key: String?,
                              asset: URL? = nil) async -> Bool {
-        guard let album = selected, allowWrite("反応を保存 \(kind.rawValue) \(text.prefix(20)) 対象=\(target.prefix(12)) アルバム=\(album.zoneID.zoneName)") else { return false }
+        guard let album = selected, allowWrite("反応を保存 \(kind.rawValue) \(text.prefix(20)) 対象=\(target.prefix(12)) アルバム=「\(album.title)」\(album.zoneID.zoneName)") else { return false }
         let me = myRecordName ?? CKCurrentUserDefaultName
         let name = key.map { "\($0)-\(target)-\(me)" } ?? UUID().uuidString
         let recordID = CKRecord.ID(recordName: name, zoneID: album.zoneID)
