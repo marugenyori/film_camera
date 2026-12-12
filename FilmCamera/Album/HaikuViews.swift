@@ -461,6 +461,8 @@ struct HaikuColumn: View {
                         // 入りきらないときは、絵巻のように左から右へゆっくり流れ続ける
                         HaikuMarquee { haikuRow(today) }
                     }
+                    .frame(minWidth: 0, maxWidth: .infinity)
+                    .clipped()
                     Spacer(minLength: 0)
                 }
             }
@@ -527,7 +529,8 @@ private struct HaikuMarquee<Content: View>: View {
             }
             .fixedSize()
             .offset(x: phase - cycle)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // minWidth: 0 がないと、横に長い中身の幅がそのまま外へ伝わり、アルバムの画面全体が横にはみ出す
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
         }
         .clipped()
         .accessibilityHidden(true)

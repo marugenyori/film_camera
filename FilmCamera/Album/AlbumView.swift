@@ -262,7 +262,7 @@ struct AlbumView: View {
         // 招待と「自動で入れる」は右上の「…」のメニューへ移した
         HStack(alignment: .top, spacing: 12) {
             HaikuColumn(store: store)
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 0, maxWidth: .infinity)
                 .frame(maxHeight: .infinity, alignment: .top)
             // 句が並ぶよう、今日の一枚は小さめ
             if !store.photos.isEmpty {
