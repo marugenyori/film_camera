@@ -78,6 +78,7 @@ struct HaikuCorner: View {
 private struct TanzakuCard: View {
     @ObservedObject var store: AlbumStore
     let haiku: AlbumReaction
+    @State private var reviewing = false
 
     var body: some View {
         let likes = store.haikuLikes(haiku)
@@ -90,25 +91,135 @@ private struct TanzakuCard: View {
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(Deck.print)
                 .lineLimit(1)
-            Button {
-                Task { await store.toggleHaikuLike(haiku) }
-            } label: {
-                HStack(spacing: 3) {
-                    Image(systemName: liked ? "heart.fill" : "heart")
-                    if !likes.isEmpty { Text("\(likes.count)").monospacedDigit() }
+            HStack(spacing: 12) {
+                Button {
+                    Task { await store.toggleHaikuLike(haiku) }
+                } label: {
+                    HStack(spacing: 3) {
+                        Image(systemName: liked ? "heart.fill" : "heart")
+                        if !likes.isEmpty { Text("\(likes.count)").monospacedDigit() }
+                    }
+                    .foregroundStyle(liked ? Deck.orange : Deck.print)
                 }
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(liked ? Deck.orange : Deck.print)
+                .sensoryFeedback(.selection, trigger: liked)
+                // AI 先生の査定（済んでいればランク）
+                Button {
+                    reviewing = true
+                } label: {
+                    Text(store.review(of: haiku)?.rank ?? "先生")
+                        .lineLimit(1)
+                        .foregroundStyle(store.review(of: haiku) == nil ? Deck.print : Deck.ink)
+                }
+                .accessibilityLabel(store.review(of: haiku).map { "AI 先生の査定：\($0.rank)" } ?? "AI 先生に見てもらう")
             }
+            .font(.caption2.weight(.bold))
             .buttonStyle(.plain)
-            .sensoryFeedback(.selection, trigger: liked)
             .padding(.bottom, 8)
         }
         .frame(width: 112, height: 196)
+        .sheet(isPresented: $reviewing) {
+            HaikuReviewSheet(store: store, haiku: haiku)
+                .presentationDetents([.medium, .large])
+        }
         .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Deck.key)
             .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
         .accessibilityLabel("\(store.name(of: haiku))の句：\(haiku.text.replacingOccurrences(of: "\n", with: "、"))")
+    }
+}
+
+/// AI 先生の査定（ランク・講評・添削した句）。まだなら「見てもらう」。査定はアルバムに残り、みんなが見られる
+private struct HaikuReviewSheet: View {
+    @ObservedObject var store: AlbumStore
+    let haiku: AlbumReaction
+    @Environment(\.dismiss) private var dismiss
+    @State private var thinking = false
+    @State private var message: String?
+
+    var body: some View {
+        let review = store.review(of: haiku)
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 18) {
+                    HStack(alignment: .top, spacing: 24) {
+                        if let review {
+                            VStack(spacing: 6) {
+                                Text("添削")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(Deck.orange)
+                                VerticalHaiku(text: review.revised, size: 17)
+                            }
+                        }
+                        VStack(spacing: 6) {
+                            Text(store.name(of: haiku))
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(Deck.print)
+                            VerticalHaiku(text: haiku.text, size: 17)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 18)
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Deck.key))
+                    if let review {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(review.rank)
+                                .font(.title2.weight(.heavy))
+                                .foregroundStyle(review.rank.contains("才能あり") ? Deck.orange : Deck.ink)
+                            Text(review.comment)
+                                .font(.subheadline)
+                                .foregroundStyle(Deck.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    if thinking {
+                        ProgressView("先生が読んでいます…").font(.footnote)
+                    }
+                    if let message {
+                        Text(message).font(.footnote).foregroundStyle(Deck.print).multilineTextAlignment(.center)
+                    }
+                    Button(review == nil ? "AI 先生に見てもらう" : "もう一度見てもらう") { ask() }
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(review == nil ? Color.white : Deck.ink)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 46)
+                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(review == nil ? Deck.orange : Deck.key)
+                            .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
+                        .disabled(thinking)
+                    Text("iPhone の中の AI（Apple Intelligence）が査定します。句はネットに送りません。査定はアルバムのみんなにも見えます。")
+                        .font(.caption2)
+                        .foregroundStyle(Deck.print)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(16)
+            }
+            .background(Deck.body.ignoresSafeArea())
+            .navigationTitle("AI 先生の査定")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Deck.body, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("閉じる") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func ask() {
+        thinking = true
+        message = nil
+        Task {
+            defer { thinking = false }
+            do {
+                let review = try await HaikuTeacher.review(haiku.text)
+                if !(await store.saveReview(review, for: haiku)) {
+                    message = store.status ?? "査定を保存できませんでした"
+                }
+            } catch {
+                message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            }
+        }
     }
 }
 

@@ -216,6 +216,12 @@ enum AlbumActivity {
                 events.append(Event(title: "📻 \(who)さんのリクエスト：\(song)",
                                     body: comment.isEmpty ? "タップしてラジオを聴く" : "「\(comment)」",
                                     album: albumTitle, imageURL: nil))
+            case "review":
+                // AI 先生の査定（{"rank","comment","revised"} の JSON）
+                let review = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any]
+                events.append(Event(title: "👓 AI 先生の査定：\(review?["rank"] as? String ?? "")",
+                                    body: (review?["comment"] as? String) ?? "タップして見る",
+                                    album: albumTitle, imageURL: nil, quiet: true))
             case "like", "emoji", "sticker":
                 // ほかの人の写真・句への反応も、控えめに出す。iOS 27 では、拡張が文を空にして「出さない」としても
                 // 元の「新しいコメントや写真があります」が出てしまうので、0 件にしないで中身を書く（2026年12月12日）

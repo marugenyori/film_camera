@@ -24,7 +24,7 @@ struct AlbumPhoto: Identifiable, Equatable {
 
 /// 写真へのいいね・絵文字・コメント（レコード型 AlbumReaction。写真と同じゾーンに置くので、アルバムのメンバー全員に見える）
 struct AlbumReaction: Identifiable, Equatable {
-    enum Kind: String { case like, emoji, comment, sticker, haiku, radio }
+    enum Kind: String { case like, emoji, comment, sticker, haiku, radio, review }
     let id: CKRecord.ID
     /// どの写真への反応か（写真のレコード名）
     let photo: String
@@ -532,6 +532,26 @@ final class AlbumStore: ObservableObject {
         guard !body.isEmpty else { return false }
         let day = Self.dayStamp.string(from: Date())
         return await addReaction(target: Self.haikuTarget, kind: .haiku, text: String(body.prefix(60)), key: "haiku-" + day)
+    }
+
+    /// AI 先生の査定（句ごと。いちばん新しいもの）
+    struct HaikuReview: Codable {
+        let rank: String
+        let comment: String
+        let revised: String
+    }
+
+    func review(of haiku: AlbumReaction) -> HaikuReview? {
+        (reactions[haiku.id.recordName] ?? []).filter { $0.kind == .review }
+            .sorted { $0.createdAt > $1.createdAt }
+            .lazy.compactMap { try? JSONDecoder().decode(HaikuReview.self, from: Data($0.text.utf8)) }.first
+    }
+
+    /// 査定をアルバムに残す（みんなが見られる。同じ人がもう一度査定してもらうと上書き）
+    func saveReview(_ review: HaikuReview, for haiku: AlbumReaction) async -> Bool {
+        guard let data = try? JSONEncoder().encode(review) else { return false }
+        return await addReaction(target: haiku.id.recordName, kind: .review, text: String(decoding: data, as: UTF8.self),
+                                 key: "review")
     }
 
     func haikuLikes(_ haiku: AlbumReaction) -> [AlbumReaction] {
