@@ -4,6 +4,8 @@ import SwiftUI
 /// ラジオの帯（アルバムの黒い窓の下）。いちばん新しいリクエストを出し、押すとラジオの画面
 struct RadioStrip: View {
     @ObservedObject var store: AlbumStore
+    /// 左右に 16 の余白をつける（横に今日の一枚を並べるときは false）
+    var inset = true
     @State private var showing = false
 
     var body: some View {
@@ -50,7 +52,7 @@ struct RadioStrip: View {
                 .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, inset ? 16 : 0)
         .sheet(isPresented: $showing) {
             RadioSheet(store: store)
         }

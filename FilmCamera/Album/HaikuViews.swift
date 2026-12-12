@@ -439,6 +439,8 @@ private struct HaikuArchive: View {
 /// 今日の句が何句かあれば 5 秒ごとに入れ替わる。押すと今日の句の一覧（よむ・いいね・これまでの句）
 struct HaikuColumn: View {
     @ObservedObject var store: AlbumStore
+    /// 句の字の大きさ（黒い窓いっぱいに出すので大きめ）
+    var size: CGFloat = 12
     @State private var showingSheet = false
 
     var body: some View {
@@ -501,15 +503,15 @@ struct HaikuColumn: View {
     }
 
     private func haikuRow(_ today: [AlbumReaction]) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: size * 1.2) {
             ForEach(today.reversed()) { haiku in
                 VStack(spacing: 6) {
-                    VerticalHaiku(text: haiku.text, size: 12, color: .white)
+                    VerticalHaiku(text: haiku.text, size: size, color: .white)
                     Text(store.name(of: haiku))
-                        .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .font(.system(size: max(9, size * 0.65), weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.6))
                         .lineLimit(1)
-                        .frame(maxWidth: 64)
+                        .frame(maxWidth: size * 5.5)
                     if let review = store.review(of: haiku) {
                         RankStamp(rank: review.rank, small: true)
                     }

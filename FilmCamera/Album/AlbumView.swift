@@ -76,7 +76,7 @@ struct AlbumView: View {
                     albumStrip
                     infoPanel
                     if store.selected != nil { TeacherStrip(store: store) }
-                    if store.selected != nil { RadioStrip(store: store) }
+                    if store.selected != nil { radioRow }
                     if !people.isEmpty { personChips }
                     messages
                     if showingMap { mapSection } else { photoSections }
@@ -260,48 +260,54 @@ struct AlbumView: View {
     // MARK: - アルバムの情報（黒い表示窓）
 
     private var infoPanel: some View {
-        // 左に今日の一句（縦書き）、右に今日の一枚。数字やメンバーの情報は「いらない」と言われて外した。
-        // 招待と「自動で入れる」は右上の「…」のメニューへ移した
-        HStack(alignment: .top, spacing: 12) {
-            HaikuColumn(store: store)
-                .frame(minWidth: 0, maxWidth: .infinity)
-                .frame(maxHeight: .infinity, alignment: .top)
-            // 句が並ぶよう、今日の一枚は小さめ
-            if !store.photos.isEmpty {
-                todayPick.frame(width: 112)
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
+        // 黒い窓いっぱいに今日の一句（縦書き・大きめ）。今日の一枚はラジオの横へ移した（持ち主の希望）。
+        // 数字やメンバーの情報は「いらない」と言われて外した。招待と「自動で入れる」は右上の「…」のメニューへ移した
+        HaikuColumn(store: store, size: 17)
+            .frame(minWidth: 0, maxWidth: .infinity)
+            .frame(minHeight: 150, alignment: .top)
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Deck.display))
         .padding(.horizontal, 16)
     }
 
-    /// 今日の一枚：アルバムの写真から日ごとにひとつ選んで右上に出す（押すと開く）
+    /// ラジオと、その横に今日の一枚
+    private var radioRow: some View {
+        HStack(spacing: 10) {
+            RadioStrip(store: store, inset: false)
+            todayPick
+        }
+        .padding(.horizontal, 16)
+    }
+
+    /// 今日の一枚：アルバムの写真から日ごとにひとつ選んで、ラジオの横に出す（押すと開く）
     @ViewBuilder
     private var todayPick: some View {
         if let index = Self.todayIndex(photos: store.photos, album: store.selectedID) {
             let photo = store.photos[index]
-            VStack(alignment: .leading, spacing: 4) {
-                Text("TODAY")
-                    .font(.caption2.weight(.bold).monospaced())
-                    .foregroundStyle(.white.opacity(0.5))
-                Button {
-                    viewing = ViewerStart(photos: store.photos, index: index)
-                } label: {
-                    Color.white.opacity(0.1)
-                        .aspectRatio(1, contentMode: .fit)
-                        .overlay {
-                            if let image = photo.thumbnail {
-                                Image(uiImage: image).resizable().scaledToFill()
-                            }
+            Button {
+                viewing = ViewerStart(photos: store.photos, index: index)
+            } label: {
+                Deck.display
+                    .overlay {
+                        if let image = photo.thumbnail {
+                            Image(uiImage: image).resizable().scaledToFill()
                         }
-                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("今日の一枚（\(photo.takenAt.formatted(.dateTime.year().month().day()))）")
+                    }
+                    .overlay(alignment: .bottomLeading) {
+                        Text("TODAY")
+                            .font(.caption2.weight(.heavy).monospaced())
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(.black.opacity(0.55)))
+                            .padding(5)
+                    }
+                    .frame(width: 68, height: 68)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2)
             }
-            .frame(maxWidth: .infinity)
+            .buttonStyle(.plain)
+            .accessibilityLabel("今日の一枚（\(photo.takenAt.formatted(.dateTime.year().month().day()))）")
         }
     }
 
