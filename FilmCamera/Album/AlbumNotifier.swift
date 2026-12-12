@@ -92,8 +92,10 @@ final class AlbumNotifier: NSObject, UNUserNotificationCenterDelegate {
         defer { running = false }
         let events = await AlbumActivity.fetch(notify: notify)
         DebugLog.add("変更を読んだ（アプリ） notify=\(notify) できごと \(events.count) 件")
-        guard notify, !events.isEmpty else { return }
-        await post(events)
+        // 取り消しなどの小さな動きは、アプリからは通知しない
+        let main = events.filter { !$0.minor }
+        guard notify, !main.isEmpty else { return }
+        await post(main)
     }
 
     private typealias Event = AlbumActivity.Event
@@ -126,21 +128,27 @@ final class AlbumNotifier: NSObject, UNUserNotificationCenterDelegate {
         // iCloud からの通知で、開いているアルバムを読み直すのはやめた。読み直しが iCloud への書き込みを起こすと、
         // それがまたプッシュになって回り続けた（2026年12月10日、3 分で 90 件）。アルバムは開いたとき・引っぱったときに読む
         // 拡張が「友だちの動きなし」として文を空にしたものは出さない
-        if content.title.isEmpty && content.body.isEmpty {
+        if (content.title.isEmpty && content.body.isEmpty) || content.userInfo["empty"] != nil {
             completionHandler([])
         } else {
             completionHandler([.banner, .sound, .list])
         }
     }
 
-    /// 通知をタップしたら、共有アルバムを開く
+    /// 通知をタップしたら、そのアルバムの、更新したところ（写真・今日の一句・ラジオ）へ飛ぶ
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         let info = response.notification.request.content.userInfo
         if info["album"] != nil || info["ck"] != nil {
+            let albumID = info["albumID"] as? String
+            let target = info["target"] as? String
+            DebugLog.add("通知をタップ アルバム=\(albumID ?? "-") 飛ぶ先=\(target ?? "-")")
             Task { @MainActor in
-                AlbumStore.shared.showAlbum = true
-                await AlbumStore.shared.refresh()
+                let store = AlbumStore.shared
+                if let albumID, !albumID.isEmpty { store.selectedID = albumID }
+                store.jump = target
+                store.showAlbum = true
+                await store.refresh()
             }
         }
         completionHandler()

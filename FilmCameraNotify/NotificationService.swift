@@ -33,10 +33,12 @@ final class NotificationService: UNNotificationServiceExtension {
             let events = await task.value
             DebugLog.add("拡張が読み終えた できごと \(events.count) 件 並んだ=\(queued) \(String(format: "%.1f", Date().timeIntervalSince(started))) 秒")
             lock.lock()
-            if events.isEmpty {
-                Self.hide(content)
+            // 取り消しなどの小さな動きは、ほかに出すものが無いときだけ
+            let main = events.filter { !$0.minor }
+            if let first = main.first ?? events.first {
+                AlbumActivity.fill(content, with: first, others: (main.isEmpty ? events.count : main.count) - 1)
             } else {
-                AlbumActivity.fill(content, with: events[0], others: events.count - 1)
+                Self.hide(content)
             }
             lock.unlock()
             finish()
@@ -54,18 +56,20 @@ final class NotificationService: UNNotificationServiceExtension {
         finish()
     }
 
-    /// 文を空にすると、通知は表示されない
-    /// 友だちの動きが見つからなかった・時間切れのとき。iOS では、文を空にしても届いたままの文
-    /// 「新しいコメントや写真があります」が出てしまう（2026年12月12日、iOS 27 の実機で確認）。
-    /// 消せないので、音もバナーもない控えめな通知にして、通知センターに静かに入れる
+    /// 友だちの動きが見つからなかった・時間切れのとき（アプリが先に読んでいた、自分の別の端末での変更など）。
+    /// iOS 27 では通知を出さないことができない（文を空にしても届いたままの文が出る）。
+    /// 「アルバムが少し更新されました」はやめてと言われた（2026年12月12日）ので、何が起きたかを確かめに行ける文にし、
+    /// アプリが前にいるときは出さない（AlbumNotifier の willPresent が "empty" を見て消す）
     private static func hide(_ content: UNMutableNotificationContent) {
         content.title = "共有アルバム"
         content.subtitle = ""
-        content.body = "アルバムが少し更新されました"
+        content.body = "新しい動きがありました。タップして見る"
         content.sound = nil
         content.interruptionLevel = .passive
         content.threadIdentifier = "album-quiet"
         content.attachments = []
+        content.userInfo["album"] = true
+        content.userInfo["empty"] = true
     }
 
     private func finish() {

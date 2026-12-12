@@ -137,6 +137,8 @@ final class AlbumStore: ObservableObject {
 
     /// 招待を受け取ったときなどに、アルバムの画面を開く
     @Published var showAlbum = false
+    /// 通知をタップしたときの飛ぶ先（"photo:写真のレコード名"、"haiku"、"radio"）。飛んだら nil に戻す
+    @Published var jump: String?
 
     var selected: AlbumRef? { albums.first { $0.id == selectedID } ?? albums.first }
 

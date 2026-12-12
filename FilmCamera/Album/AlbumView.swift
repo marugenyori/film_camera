@@ -108,6 +108,14 @@ struct AlbumView: View {
                 await store.autoReviewMyHaiku()
                 await store.publishStickerBook()
             }
+            // 通知をタップしたとき：その写真を開く（写真がまだ読み込まれていなければ、読み込まれたらもう一度）
+            .task(id: "\(store.jump ?? "")|\(store.photos.count)|\(store.photos.first?.id.recordName ?? "")") {
+                guard let jump = store.jump, jump.hasPrefix("photo:") else { return }
+                let name = String(jump.dropFirst("photo:".count))
+                guard let index = store.photos.firstIndex(where: { $0.id.recordName == name }) else { return }
+                store.jump = nil
+                viewing = ViewerStart(photos: store.photos, index: index)
+            }
             .onChange(of: store.selectedID) { _, _ in
                 personFilter = nil
                 endSelecting()

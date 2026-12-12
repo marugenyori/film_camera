@@ -15,6 +15,12 @@ enum AlbumActivity {
         var imageURL: URL? = nil
         /// 控えめに出す（音もバナーもなし、通知センターに静かに入る）。自分に関係の薄い動き
         var quiet = false
+        /// タップしたときに開くアルバム（AlbumRef.id ＝ 持ち主/ゾーン名）
+        var albumID = ""
+        /// タップしたときに飛ぶ先："photo:写真のレコード名"、"haiku"（今日の一句）、"radio"（ラジオ）。nil ならアルバムだけ
+        var target: String? = nil
+        /// 取り消し・削除など、ほかに出すものが無いときだけ出す小さな動き
+        var minor = false
     }
 
     static let photoType = "AlbumPhoto"
@@ -98,6 +104,7 @@ enum AlbumActivity {
         var reactions: [CKRecord] = []
         var photos: [CKRecord] = []
         var doodled: [CKRecord] = []
+        var deleted: [(id: CKRecord.ID, type: String)] = []
         do {
             var more = true
             while more {
@@ -124,6 +131,7 @@ enum AlbumActivity {
                         }
                     }
                 }
+                deleted += result.deletions.map { ($0.recordID, $0.recordType) }
                 if notify && !result.deletions.isEmpty {
                     let kinds = Set(result.deletions.map(\.recordType)).joined(separator: "・")
                     DebugLog.add("変更: 削除 \(result.deletions.count) 件（\(kinds)） \(zone.zoneName.prefix(14))")
@@ -147,7 +155,19 @@ enum AlbumActivity {
         let freshReactions = reactions.filter { !isMine($0.creatorUserRecordID?.recordName) }
         let freshPhotos = photos.filter { !isMine($0.creatorUserRecordID?.recordName) }
         let freshDoodles = doodled.filter { !isMine($0.lastModifiedUserRecordID?.recordName) }
-        guard !freshReactions.isEmpty || !freshPhotos.isEmpty || !freshDoodles.isEmpty else { return [] }
+        // 取り消し・削除（レコード名の頭で何かわかる：like- / emoji- / sticker- / haiku- …。最後の「-_…」が消した人）
+        func deleter(_ id: CKRecord.ID) -> String? {
+            guard let range = id.recordName.range(of: "-_", options: .backwards) else { return nil }
+            return String(id.recordName[id.recordName.index(after: range.lowerBound)...])
+        }
+        // シール帳の写し・ゲームなど、通知に関係ない種類の削除は数えない
+        let freshDeletions = deleted.filter { item in
+            guard item.type == photoType || item.type == reactionType else { return false }
+            guard let who = deleter(item.id) else { return true }
+            return !isMine(who)
+        }
+        guard !freshReactions.isEmpty || !freshPhotos.isEmpty || !freshDoodles.isEmpty || !freshDeletions.isEmpty else { return [] }
+        let albumID = "\(zone.ownerName)/\(zone.zoneName)"
 
         // 名前とアルバムの題名は、アルバムの共有（招待）から読む
         let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zone)
@@ -194,19 +214,23 @@ enum AlbumActivity {
             switch kind {
             case "comment":
                 events.append(Event(title: "💬 \(who)さんが\(whose(photo))にコメント",
-                                    body: "「\(text)」", album: albumTitle, imageURL: thumbnailFile(photo)))
+                                    body: "「\(text)」", album: albumTitle, imageURL: thumbnailFile(photo),
+                                    albumID: albumID, target: photoTarget(record)))
             case "like" where mine:
                 events.append(Event(title: "❤️ \(who)さんがあなたの写真にいいね",
-                                    body: "タップして写真を見る", album: albumTitle, imageURL: thumbnailFile(photo)))
+                                    body: "タップして写真を見る", album: albumTitle, imageURL: thumbnailFile(photo),
+                                    albumID: albumID, target: photoTarget(record)))
             case "haiku":
                 events.append(Event(title: "✍️ \(who)さんの今日の一句", body: text.replacingOccurrences(of: "\n", with: "　"),
-                                    album: albumTitle, imageURL: nil))
+                                    album: albumTitle, imageURL: nil, albumID: albumID, target: "haiku"))
             case "sticker" where mine:
                 events.append(Event(title: "\(who)さんがあなたの写真にシール :\(text):",
-                                    body: "タップして写真を見る", album: albumTitle, imageURL: thumbnailFile(photo)))
+                                    body: "タップして写真を見る", album: albumTitle, imageURL: thumbnailFile(photo),
+                                    albumID: albumID, target: photoTarget(record)))
             case "emoji" where mine:
                 events.append(Event(title: "\(who)さんがあなたの写真に \(text)",
-                                    body: "タップして写真を見る", album: albumTitle, imageURL: thumbnailFile(photo)))
+                                    body: "タップして写真を見る", album: albumTitle, imageURL: thumbnailFile(photo),
+                                    albumID: albumID, target: photoTarget(record)))
             case "radio":
                 // text は {"track":{"name","artist",...},"comment"} の JSON
                 let post = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any]
@@ -215,18 +239,24 @@ enum AlbumActivity {
                 let comment = post?["comment"] as? String ?? ""
                 events.append(Event(title: "📻 \(who)さんのリクエスト：\(song)",
                                     body: comment.isEmpty ? "タップしてラジオを聴く" : "「\(comment)」",
-                                    album: albumTitle, imageURL: nil))
+                                    album: albumTitle, imageURL: nil, albumID: albumID, target: "radio"))
             case "review":
-                // AI 先生の査定は通知しない（持ち主の希望）。新しい版は AlbumNote に置くのでプッシュ自体が飛ばない
-                break
+                // AI 先生の査定は通知しない（持ち主の希望）。新しい版は AlbumNote に置くのでプッシュ自体が飛ばない。
+                // 前の版のアプリが AlbumReaction に置いた分はプッシュが来てしまうので、ほかに無いときだけ中身を書いて静かに出す
+                let review = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any]
+                events.append(Event(title: "👓 \(who)さんが AI 先生に添削してもらいました：\(review?["rank"] as? String ?? "")",
+                                    body: (review?["revised"] as? String)?.replacingOccurrences(of: "\n", with: "　") ?? "タップして見る",
+                                    album: albumTitle, imageURL: nil, quiet: true, albumID: albumID, target: "haiku", minor: true))
             case "like", "emoji", "sticker":
                 // ほかの人の写真・句への反応も、控えめに出す。iOS 27 では、拡張が文を空にして「出さない」としても
                 // 元の「新しいコメントや写真があります」が出てしまうので、0 件にしないで中身を書く（2026年12月12日）
                 let isHaiku = (record["photo"] as? String) == nil || photo == nil
                 let what = isHaiku ? "句" : whose(photo)
                 let mark = kind == "like" ? "❤️" : kind == "sticker" ? ":\(text):" : text
-                events.append(Event(title: "\(who)さんが\(what)に \(mark)", body: "タップしてアルバムを見る",
-                                    album: albumTitle, imageURL: thumbnailFile(photo), quiet: true))
+                events.append(Event(title: "\(who)さんが\(what)に \(mark)",
+                                    body: isHaiku ? "タップして今日の一句を見る" : "タップして写真を見る",
+                                    album: albumTitle, imageURL: thumbnailFile(photo), quiet: true,
+                                    albumID: albumID, target: isHaiku ? "haiku" : photoTarget(record)))
             default:
                 continue
             }
@@ -236,8 +266,9 @@ enum AlbumActivity {
         for (who, list) in byPerson.sorted(by: { $0.key < $1.key }) {
             let first = list.max(by: { ($0.creationDate ?? .distantPast) < ($1.creationDate ?? .distantPast) })
             events.append(Event(title: "📷 \(who)さんが写真を \(list.count) 枚追加",
-                                body: "タップしてアルバムを見る", album: albumTitle,
-                                imageURL: await thumbnailFile(of: first?.recordID, in: db)))
+                                body: "タップして写真を見る", album: albumTitle,
+                                imageURL: await thumbnailFile(of: first?.recordID, in: db),
+                                albumID: albumID, target: first.map { "photo:" + $0.recordID.recordName }))
         }
         for record in freshDoodles {
             let who = name(record.lastModifiedUserRecordID)
@@ -251,9 +282,49 @@ enum AlbumActivity {
                 owner = "\(name(record.creatorUserRecordID))さんの写真"
             }
             events.append(Event(title: "✏️ \(who)さんが\(owner)に落書き",
-                                body: "タップして見る", album: albumTitle, imageURL: thumb))
+                                body: "タップして見る", album: albumTitle, imageURL: thumb,
+                                albumID: albumID, target: "photo:" + record.recordID.recordName))
+        }
+        // 取り消し・削除は、ほかに出すものが無いときだけ（iOS 27 では通知を出さないことができないので、何が起きたかを書く）
+        if !freshDeletions.isEmpty {
+            var lines: [String] = []
+            let photosGone = freshDeletions.filter { $0.type == photoType }.count
+            if photosGone > 0 { lines.append("写真が \(photosGone) 枚削除されました") }
+            for item in freshDeletions where item.type != photoType {
+                let recordName = item.id.recordName
+                let who = deleter(item.id).map { name(CKRecord.ID(recordName: $0)) } ?? "だれか"
+                let what: String
+                if recordName.hasPrefix("like-") {
+                    what = "いいね"
+                } else if recordName.hasPrefix("emoji-") {
+                    what = "絵文字"
+                } else if recordName.hasPrefix("sticker-") {
+                    what = "シール"
+                } else if recordName.hasPrefix("haiku-") {
+                    what = "今日の一句"
+                } else if recordName.hasPrefix("review-") || recordName.hasPrefix("note-review-") {
+                    what = "AI 先生の添削"
+                } else {
+                    what = "コメントかリクエスト"
+                }
+                lines.append(who == "だれか" ? "\(what)が取り消されました" : "\(who)さんが\(what)を取り消しました")
+            }
+            let unique = Array(NSOrderedSet(array: lines)) as? [String] ?? lines
+            if let first = unique.first {
+                events.append(Event(title: "↩️ \(first)",
+                                    body: unique.count > 1 ? unique.dropFirst().joined(separator: "、") : "タップしてアルバムを見る",
+                                    album: albumTitle, imageURL: nil, quiet: true, albumID: albumID, minor: true))
+            }
         }
         return events
+    }
+
+    /// 反応が付いた写真へ飛ぶ先（句への反応なら今日の一句）
+    private static func photoTarget(_ reaction: CKRecord) -> String? {
+        guard let photo = reaction["photo"] as? String, !photo.isEmpty else { return nil }
+        if photo == "haiku" || photo.hasPrefix("haiku-") { return "haiku" }
+        if photo == "radio" { return "radio" }
+        return "photo:" + photo
     }
 
     /// 写真のレコードの小さい画像を、通知に添えられる一時ファイルに写す
@@ -326,6 +397,8 @@ enum AlbumActivity {
         content.interruptionLevel = event.quiet ? .passive : .active
         content.threadIdentifier = "album-" + event.album
         content.userInfo["album"] = true
+        content.userInfo["albumID"] = event.albumID
+        if let target = event.target { content.userInfo["target"] = target }
         if let url = event.imageURL,
            let attachment = try? UNNotificationAttachment(identifier: "photo", url: url,
                                                           options: [UNNotificationAttachmentOptionsTypeHintKey: "public.jpeg"]) {

@@ -485,6 +485,12 @@ struct HaikuColumn: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(today.isEmpty ? "今日の一句をよむ" : "今日の一句")
+        // 通知をタップしたとき：今日の一句を開く
+        .task(id: store.jump) {
+            guard store.jump == "haiku" else { return }
+            store.jump = nil
+            showingSheet = true
+        }
         .sheet(isPresented: $showingSheet) {
             NavigationStack {
                 ScrollView {

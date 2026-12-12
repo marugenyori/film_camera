@@ -53,6 +53,12 @@ struct RadioStrip: View {
         }
         .buttonStyle(.plain)
         .padding(.horizontal, inset ? 16 : 0)
+        // 通知をタップしたとき：ラジオを開く
+        .task(id: store.jump) {
+            guard store.jump == "radio" else { return }
+            store.jump = nil
+            showing = true
+        }
         .sheet(isPresented: $showing) {
             RadioSheet(store: store)
         }
