@@ -34,7 +34,7 @@ struct HaikuCorner: View {
                         Text("まだ だれも よんでいません")
                             .font(.footnote)
                             .foregroundStyle(Deck.print)
-                            .frame(height: 196)
+                            .frame(height: 232)
                             .padding(.leading, 4)
                     }
                 }
@@ -64,7 +64,7 @@ struct HaikuCorner: View {
                     .multilineTextAlignment(.center)
             }
             .foregroundStyle(store.myTodayHaiku == nil ? Color.white : Deck.ink)
-            .frame(width: 64, height: 196)
+            .frame(width: 64, height: 232)
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(store.myTodayHaiku == nil ? Deck.orange : Deck.key)
                 .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
@@ -91,6 +91,23 @@ private struct TanzakuCard: View {
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(Deck.print)
                 .lineLimit(1)
+            // AI 先生：まだなら黒い「添削」キー、済んでいれば査定のはんこ（「控えめすぎる」と言われて目立たせた）
+            Button {
+                reviewing = true
+            } label: {
+                if let review = store.review(of: haiku) {
+                    RankStamp(rank: review.rank)
+                } else {
+                    Label("添削", systemImage: "pencil.and.scribble")
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(.white)
+                        .frame(width: 92, height: 28)
+                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Deck.display)
+                            .shadow(color: .black.opacity(0.25), radius: 0, x: 0, y: 2))
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(store.review(of: haiku).map { "AI 先生の査定：\($0.rank)" } ?? "AI 先生に添削してもらう")
             HStack(spacing: 12) {
                 Button {
                     Task { await store.toggleHaikuLike(haiku) }
@@ -102,21 +119,12 @@ private struct TanzakuCard: View {
                     .foregroundStyle(liked ? Deck.orange : Deck.print)
                 }
                 .sensoryFeedback(.selection, trigger: liked)
-                // AI 先生の査定（済んでいればランク）
-                Button {
-                    reviewing = true
-                } label: {
-                    Text(store.review(of: haiku)?.rank ?? "先生")
-                        .lineLimit(1)
-                        .foregroundStyle(store.review(of: haiku) == nil ? Deck.print : Deck.ink)
-                }
-                .accessibilityLabel(store.review(of: haiku).map { "AI 先生の査定：\($0.rank)" } ?? "AI 先生に見てもらう")
             }
             .font(.caption2.weight(.bold))
             .buttonStyle(.plain)
             .padding(.bottom, 8)
         }
-        .frame(width: 112, height: 196)
+        .frame(width: 112, height: 232)
         .sheet(isPresented: $reviewing) {
             HaikuReviewSheet(store: store, haiku: haiku)
                 .presentationDetents([.medium, .large])
@@ -162,9 +170,7 @@ private struct HaikuReviewSheet: View {
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Deck.key))
                     if let review {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(review.rank)
-                                .font(.title2.weight(.heavy))
-                                .foregroundStyle(review.rank.contains("才能あり") ? Deck.orange : Deck.ink)
+                            RankStamp(rank: review.rank, large: true)
                             Text(review.comment)
                                 .font(.subheadline)
                                 .foregroundStyle(Deck.ink)
@@ -195,6 +201,10 @@ private struct HaikuReviewSheet: View {
                 .padding(16)
             }
             .background(Deck.body.ignoresSafeArea())
+            .task {
+                // 開いたら、まだ査定がなければすぐ先生に見せる（ボタンを押す手間をはぶく）
+                if store.review(of: haiku) == nil && !thinking { ask() }
+            }
             .navigationTitle("AI 先生の査定")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Deck.body, for: .navigationBar)
@@ -500,6 +510,9 @@ struct HaikuColumn: View {
                         .foregroundStyle(.white.opacity(0.55))
                         .lineLimit(1)
                         .frame(maxWidth: 64)
+                    if let review = store.review(of: haiku) {
+                        RankStamp(rank: review.rank, small: true)
+                    }
                 }
                 .fixedSize()
             }
@@ -534,5 +547,32 @@ private struct HaikuMarquee<Content: View>: View {
         }
         .clipped()
         .accessibilityHidden(true)
+    }
+}
+
+
+/// AI 先生の査定のはんこ（才能あり＝朱、凡人＝灰、才能なし＝黒）
+struct RankStamp: View {
+    let rank: String
+    var large = false
+    var small = false
+
+    private var color: Color {
+        if rank.contains("才能あり") { return Color(red: 0.8, green: 0.16, blue: 0.12) }
+        if rank.contains("才能なし") { return Deck.display }
+        return Deck.print
+    }
+
+    var body: some View {
+        Text(rank)
+            .font(.custom("HiraMinProN-W6", size: large ? 26 : small ? 9 : 13, relativeTo: large ? .title2 : .caption))
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .padding(.horizontal, large ? 12 : small ? 4 : 8)
+            .padding(.vertical, large ? 4 : small ? 1 : 3)
+            .overlay(RoundedRectangle(cornerRadius: large ? 6 : 3, style: .continuous)
+                .stroke(color, lineWidth: large ? 2.5 : small ? 1 : 1.5))
+            .background(small ? Color.white.opacity(0.9) : .clear, in: RoundedRectangle(cornerRadius: 3, style: .continuous))
+            .rotationEffect(.degrees(-4))
     }
 }
