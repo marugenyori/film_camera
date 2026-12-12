@@ -36,7 +36,7 @@ enum SpotifyWaker {
     /// Spotify アプリから戻ってきたときの URL（filmcamera-radio://callback?...）。SDK のものなら true
     static func handle(_ url: URL) -> Bool {
         guard url.scheme == SpotifyClient.callbackScheme, waiting != nil,
-              let parameters = remote.authorizationParametersFromURL(url) else { return false }
+              let parameters = remote.authorizationParameters(from: url) else { return false }
         if let error = parameters[SPTAppRemoteErrorDescriptionKey] {
             DebugLog.add("ラジオ：Spotify アプリが断った \(error)")
         }
