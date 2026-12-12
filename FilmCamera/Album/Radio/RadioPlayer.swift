@@ -126,7 +126,7 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
                 return
             }
             try await SpotifyClient.shared.startPlayback(uris: queue.map(\.uri), offset: start, deviceID: device)
-            webView.evaluateJavaScript("pause()")
+            webView.evaluateJavaScript("pause()", completionHandler: nil)
             onSpotify = true
             isPaused = false
             notice = nil
