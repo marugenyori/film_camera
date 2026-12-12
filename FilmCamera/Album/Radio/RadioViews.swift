@@ -95,12 +95,14 @@ struct RadioSheet: View {
     @State private var requesting = false
     @State private var busy = false
     @State private var message: String?
+    @State private var webLogin = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     account
+                    fullPlay
                     HStack(spacing: 10) {
                         Button {
                             requesting = true
@@ -146,6 +148,25 @@ struct RadioSheet: View {
             .sheet(isPresented: $requesting) {
                 RadioRequestSheet(store: store)
             }
+            .sheet(isPresented: $webLogin) {
+                NavigationStack {
+                    SpotifyWebLoginView {
+                        webLogin = false
+                        Task { await player.reloadAfterLogin() }
+                    }
+                    .ignoresSafeArea(edges: .bottom)
+                    .navigationTitle("Spotify にログイン")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("閉じる") {
+                                webLogin = false
+                                Task { await player.reloadAfterLogin() }
+                            }
+                        }
+                    }
+                }
+            }
             // いま流れている曲のプレイヤー（Spotify の埋め込み。アプリの中で流れる）
             .safeAreaInset(edge: .bottom) {
                 if player.index != nil {
@@ -154,6 +175,27 @@ struct RadioSheet: View {
             }
             .onDisappear { player.stop() }
         }
+    }
+
+    /// プレイヤーのフル再生（プレイヤー側の Spotify にログインしていれば、Premium の人は全部流れる）。
+    /// リクエスト用のログイン（Web API）とは別に、プレイヤー（埋め込み）にもログインがいる
+    private var fullPlay: some View {
+        HStack(spacing: 10) {
+            Image(systemName: player.webLoggedIn ? "music.note" : "music.note.list")
+                .foregroundStyle(player.webLoggedIn ? Deck.orange : Deck.print)
+            Text(player.webLoggedIn ? "フル再生：オン（Premium なら最後まで流れます）" : "いまは 30 秒の試聴。Premium の人は、プレイヤーにログインするとフルで聴けます")
+                .font(.footnote)
+                .foregroundStyle(Deck.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if !player.webLoggedIn {
+                Button("ログイン") { webLogin = true }
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(Deck.orange)
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Deck.key))
     }
 
     /// Spotify のログインの状態

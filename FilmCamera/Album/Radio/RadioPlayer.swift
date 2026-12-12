@@ -31,7 +31,36 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
         webView.scrollView.isScrollEnabled = false
         super.init()
         configuration.userContentController.add(WeakHandler(self), name: "radio")
-        webView.loadHTMLString(Self.html, baseURL: URL(string: "https://filmcamera.local/"))
+        load()
+        Task { await checkWebLogin() }
+    }
+
+    /// プレイヤーの Spotify にログインしているか（Premium ならフルで流れる）
+    @Published private(set) var webLoggedIn = false
+
+    /// ページの場所を open.spotify.com にして、埋め込み（open.spotify.com の iframe）を「同じサイト」として読ませる。
+    /// 別の場所（前は filmcamera.local）だと iOS が Spotify のログインの cookie を iframe に渡さず、
+    /// Premium の人でも 30 秒の試聴になった（「俺プレミアムだよ」、2026年12月13日）
+    private func load() {
+        ready = false
+        webView.loadHTMLString(Self.html, baseURL: URL(string: "https://open.spotify.com/"))
+    }
+
+    /// プレイヤーの Spotify へのログインを確かめる（ログインの cookie「sp_dc」があるか）
+    func checkWebLogin() async {
+        let cookies = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
+        webLoggedIn = cookies.contains { $0.name == "sp_dc" && $0.domain.hasSuffix("spotify.com") }
+    }
+
+    /// プレイヤーでログインしたあと：ページを読み直して、ログインした状態で流す
+    func reloadAfterLogin() async {
+        await checkWebLogin()
+        let wasPlaying = index
+        load()
+        if let wasPlaying, queue.indices.contains(wasPlaying) {
+            index = wasPlaying
+            load(current, play: true)
+        }
     }
 
     /// 一覧の i 曲目から流す（そのあとは順番に）
@@ -192,5 +221,44 @@ struct RadioPlayerBar: View {
         .padding(12)
         .background(Deck.body.ignoresSafeArea())
         .overlay(alignment: .top) { Rectangle().fill(.black.opacity(0.08)).frame(height: 1) }
+    }
+}
+
+
+/// プレイヤーの Spotify にログインする画面（Premium ならフル再生になる）。
+/// アプリの WebView と同じ保存場所（WKWebsiteDataStore.default）に cookie が残るので、埋め込みプレイヤーにもログインが効く
+struct SpotifyWebLoginView: UIViewRepresentable {
+    var onLoggedIn: () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(onLoggedIn: onLoggedIn) }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .default()
+        let view = WKWebView(frame: .zero, configuration: configuration)
+        view.navigationDelegate = context.coordinator
+        let target = "https://accounts.spotify.com/login?continue=" +
+            ("https://open.spotify.com/".addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")
+        if let url = URL(string: target) { view.load(URLRequest(url: url)) }
+        return view
+    }
+
+    func updateUIView(_ view: WKWebView, context: Context) {}
+
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        let onLoggedIn: () -> Void
+        private var done = false
+        init(onLoggedIn: @escaping () -> Void) { self.onLoggedIn = onLoggedIn }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            guard !done else { return }
+            Task { @MainActor in
+                let cookies = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
+                if cookies.contains(where: { $0.name == "sp_dc" && $0.domain.hasSuffix("spotify.com") }) {
+                    done = true
+                    onLoggedIn()
+                }
+            }
+        }
     }
 }
