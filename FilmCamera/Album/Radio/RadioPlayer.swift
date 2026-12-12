@@ -32,63 +32,134 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
         super.init()
         configuration.userContentController.add(WeakHandler(self), name: "radio")
         load()
-        Task { await checkWebLogin() }
     }
 
-    /// プレイヤーの Spotify にログインしているか（Premium ならフルで流れる）
-    @Published private(set) var webLoggedIn = false
+    /// Spotify アプリで鳴らしている（フル再生）。iPhone の埋め込みプレイヤーは、Premium でログインしていても
+    /// 試聴にしかならなかった（2026年12月13日、実機）ので、Premium の人は Spotify の再生の操作（Web API）で
+    /// iPhone の Spotify アプリを鳴らす。アプリを閉じても Spotify アプリが流し続け、1 曲終わると次のリクエストへ
+    @Published private(set) var onSpotify = false
+    /// 鳴らし方の知らせ（Spotify アプリを起こしています… など）
+    @Published var notice: String?
+    private var poller: Task<Void, Never>?
 
-    /// ページの場所を open.spotify.com にして、埋め込み（open.spotify.com の iframe）を「同じサイト」として読ませる。
-    /// 別の場所（前は filmcamera.local）だと iOS が Spotify のログインの cookie を iframe に渡さず、
-    /// Premium の人でも 30 秒の試聴になった（「俺プレミアムだよ」、2026年12月13日）
     private func load() {
         ready = false
         webView.loadHTMLString(Self.html, baseURL: URL(string: "https://open.spotify.com/"))
-    }
-
-    /// プレイヤーの Spotify へのログインを確かめる（ログインの cookie「sp_dc」があるか）
-    func checkWebLogin() async {
-        let cookies = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
-        webLoggedIn = cookies.contains { $0.name == "sp_dc" && $0.domain.hasSuffix("spotify.com") }
-    }
-
-    /// プレイヤーでログインしたあと：ページを読み直して、ログインした状態で流す
-    func reloadAfterLogin() async {
-        await checkWebLogin()
-        let wasPlaying = index
-        load()
-        if let wasPlaying, queue.indices.contains(wasPlaying) {
-            index = wasPlaying
-            load(current, play: true)
-        }
     }
 
     /// 一覧の i 曲目から流す（そのあとは順番に）
     func play(_ tracks: [SpotifyTrack], from start: Int) {
         queue = tracks
         index = start
-        load(current, play: true)
+        let spotify = SpotifyClient.shared
+        if spotify.isLoggedIn && spotify.canControl {
+            Task { await playOnSpotify(from: start) }
+        } else {
+            load(current, play: true)
+        }
     }
 
     func toggle() {
-        webView.evaluateJavaScript("toggle()")
+        guard onSpotify else {
+            webView.evaluateJavaScript("toggle()")
+            return
+        }
+        let wasPaused = isPaused
+        isPaused.toggle()
+        Task {
+            do {
+                if wasPaused { try await SpotifyClient.shared.resume() } else { try await SpotifyClient.shared.pause() }
+            } catch {
+                notice = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            }
+        }
     }
 
     func next() {
         guard let index, index + 1 < queue.count else { return }
         self.index = index + 1
-        load(current, play: true)
+        if onSpotify {
+            Task { try? await SpotifyClient.shared.skipNext() }
+        } else {
+            load(current, play: true)
+        }
     }
 
     func previous() {
         guard let index, index > 0 else { return }
         self.index = index - 1
-        load(current, play: true)
+        if onSpotify {
+            Task { try? await SpotifyClient.shared.skipPrevious() }
+        } else {
+            load(current, play: true)
+        }
     }
 
+    /// ラジオの画面を閉じたとき。Spotify アプリで鳴らしているときは、止めずに流し続ける（見張りだけやめる）
     func stop() {
-        webView.evaluateJavaScript("pause()")
-        index = nil
+        poller?.cancel()
+        poller = nil
+        if !onSpotify {
+            webView.evaluateJavaScript("pause()")
+            index = nil
+        }
+    }
+
+    // MARK: Spotify アプリで鳴らす（Premium）
+
+    private func playOnSpotify(from start: Int) async {
+        do {
+            var device = try await pickDevice()
+            if device == nil, let url = URL(string: "spotify:") {
+                // Spotify アプリが眠っていると機器に出てこないので、一度起こす（戻ってくると流れはじめる）
+                notice = "Spotify アプリを起こしています…（流れはじめたら、このアプリに戻ってきてください）"
+                await UIApplication.shared.open(url)
+                for _ in 0..<10 {
+                    try? await Task.sleep(for: .seconds(1.5))
+                    device = try await pickDevice()
+                    if device != nil { break }
+                }
+            }
+            guard let device else {
+                notice = "Spotify アプリが見つかりませんでした。試聴で流します"
+                load(current, play: true)
+                return
+            }
+            try await SpotifyClient.shared.startPlayback(uris: queue.map(\.uri), offset: start, deviceID: device)
+            webView.evaluateJavaScript("pause()")
+            onSpotify = true
+            isPaused = false
+            notice = nil
+            watch()
+        } catch SpotifyClient.Failure.notAllowed {
+            notice = "フル再生は Spotify Premium の人だけです。試聴で流します"
+            load(current, play: true)
+        } catch {
+            DebugLog.add("ラジオ：Spotify アプリで流せなかった \(error)")
+            notice = "Spotify アプリで流せませんでした。試聴で流します"
+            load(current, play: true)
+        }
+    }
+
+    /// この iPhone（Smartphone）を選ぶ。無ければ、いま鳴っている機器
+    private func pickDevice() async throws -> String? {
+        let list = try await SpotifyClient.shared.devices()
+        return (list.first { $0.type == "Smartphone" && $0.id != nil } ?? list.first { $0.is_active } ?? list.first)?.id
+    }
+
+    /// 画面を開いているあいだ、Spotify アプリで流れている曲と位置を見る
+    private func watch() {
+        poller?.cancel()
+        poller = Task { [weak self] in
+            while !Task.isCancelled {
+                if let playback = try? await SpotifyClient.shared.playback(), let self {
+                    self.isPaused = !playback.isPlaying
+                    if playback.duration > 0 { self.progress = min(max(playback.progress / playback.duration, 0), 1) }
+                    if let id = playback.trackID, let at = self.queue.firstIndex(where: { $0.id == id }) { self.index = at }
+                }
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
     }
 
     private func load(_ track: SpotifyTrack?, play: Bool) {
@@ -190,9 +261,19 @@ struct RadioPlayerBar: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            RadioPlayerView(player: player)
-                .frame(height: 80)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            if let notice = player.notice {
+                Text(notice)
+                    .font(.caption)
+                    .foregroundStyle(Deck.print)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if player.onSpotify, let track = player.current {
+                spotifyBar(track)
+            } else {
+                RadioPlayerView(player: player)
+                    .frame(height: 80)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
             HStack(spacing: 18) {
                 Button {
                     player.previous()
@@ -210,7 +291,7 @@ struct RadioPlayerBar: View {
                 }
                 .disabled((player.index ?? 0) + 1 >= player.queue.count)
                 Spacer()
-                Text("1 曲終わると次のリクエストへ")
+                Text(player.onSpotify ? "Spotify アプリでフル再生中" : "1 曲終わると次のリクエストへ")
                     .font(.caption2)
                     .foregroundStyle(Deck.print)
             }
@@ -222,43 +303,40 @@ struct RadioPlayerBar: View {
         .background(Deck.body.ignoresSafeArea())
         .overlay(alignment: .top) { Rectangle().fill(.black.opacity(0.08)).frame(height: 1) }
     }
-}
 
-
-/// プレイヤーの Spotify にログインする画面（Premium ならフル再生になる）。
-/// アプリの WebView と同じ保存場所（WKWebsiteDataStore.default）に cookie が残るので、埋め込みプレイヤーにもログインが効く
-struct SpotifyWebLoginView: UIViewRepresentable {
-    var onLoggedIn: () -> Void
-
-    func makeCoordinator() -> Coordinator { Coordinator(onLoggedIn: onLoggedIn) }
-
-    func makeUIView(context: Context) -> WKWebView {
-        let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = .default()
-        let view = WKWebView(frame: .zero, configuration: configuration)
-        view.navigationDelegate = context.coordinator
-        let target = "https://accounts.spotify.com/login?continue=" +
-            ("https://open.spotify.com/".addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")
-        if let url = URL(string: target) { view.load(URLRequest(url: url)) }
-        return view
-    }
-
-    func updateUIView(_ view: WKWebView, context: Context) {}
-
-    final class Coordinator: NSObject, WKNavigationDelegate {
-        let onLoggedIn: () -> Void
-        private var done = false
-        init(onLoggedIn: @escaping () -> Void) { self.onLoggedIn = onLoggedIn }
-
-        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-            guard !done else { return }
-            Task { @MainActor in
-                let cookies = await WKWebsiteDataStore.default().httpCookieStore.allCookies()
-                if cookies.contains(where: { $0.name == "sp_dc" && $0.domain.hasSuffix("spotify.com") }) {
-                    done = true
-                    onLoggedIn()
-                }
+    /// Spotify アプリで鳴らしているときの帯（ジャケット・曲名・進み具合・再生と一時停止）
+    private func spotifyBar(_ track: SpotifyTrack) -> some View {
+        HStack(spacing: 12) {
+            AsyncImage(url: track.image.flatMap(URL.init(string:))) { image in
+                image.resizable().scaledToFill()
+            } placeholder: {
+                Deck.display
             }
+            .frame(width: 56, height: 56)
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(track.name)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(Deck.ink)
+                    .lineLimit(1)
+                Text(track.artist)
+                    .font(.caption)
+                    .foregroundStyle(Deck.print)
+                    .lineLimit(1)
+                ProgressView(value: player.progress)
+                    .tint(Deck.orange)
+            }
+            Button {
+                player.toggle()
+            } label: {
+                Image(systemName: player.isPaused ? "play.circle.fill" : "pause.circle.fill")
+                    .font(.system(size: 40))
+                    .foregroundStyle(Deck.orange)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(player.isPaused ? "再生" : "一時停止")
         }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Deck.key))
     }
 }

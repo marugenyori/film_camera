@@ -39,12 +39,20 @@ final class SpotifyClient: ObservableObject {
     static let callbackScheme = "filmcamera-radio"
     private static let scopes = ["user-read-currently-playing", "user-read-recently-played",
                                  "playlist-modify-private", "playlist-modify-public",
-                                 "user-library-read", "playlist-read-private"]
+                                 "user-library-read", "playlist-read-private",
+                                 // フル再生（Premium）：iPhone の Spotify アプリに「この曲を流して」と頼む
+                                 "user-modify-playback-state", "user-read-playback-state"]
 
     /// ライブラリ（お気に入りの曲・自分のプレイリスト）を見てよいか。前の版でログインした人は、ログインし直すと見られる
     var canReadLibrary: Bool {
         let granted = UserDefaults.standard.string(forKey: "spotifyScopes") ?? ""
         return granted.contains("user-library-read")
+    }
+
+    /// Spotify アプリを操作してよいか（フル再生）。前の版でログインした人は、ログインし直すと使える
+    var canControl: Bool {
+        let granted = UserDefaults.standard.string(forKey: "spotifyScopes") ?? ""
+        return granted.contains("user-modify-playback-state")
     }
 
     enum Failure: LocalizedError {
@@ -197,6 +205,64 @@ final class SpotifyClient: ObservableObject {
                                              body: ["uris": Array(uris[start..<min(start + 100, uris.count)])])
         }
         return URL(string: created.external_urls.spotify)
+    }
+
+    // MARK: 再生の操作（Premium だけ。iPhone の Spotify アプリが鳴る）
+
+    struct Device: Decodable {
+        let id: String?
+        let is_active: Bool
+        let type: String
+        let name: String
+    }
+
+    struct Playback {
+        let trackID: String?
+        let isPlaying: Bool
+        let progress: Double
+        let duration: Double
+    }
+
+    func devices() async throws -> [Device] {
+        struct Answer: Decodable { let devices: [Device] }
+        let answer: Answer = try await get("/me/player/devices")
+        return answer.devices
+    }
+
+    /// 曲の並びを、offset 曲目から流す（1 曲終わると Spotify が次へ進む）
+    func startPlayback(uris: [String], offset: Int, deviceID: String) async throws {
+        try await command("PUT", "/me/player/play", query: ["device_id": deviceID],
+                          body: ["uris": uris, "offset": ["position": offset]])
+    }
+
+    func resume() async throws { try await command("PUT", "/me/player/play") }
+    func pause() async throws { try await command("PUT", "/me/player/pause") }
+    func skipNext() async throws { try await command("POST", "/me/player/next") }
+    func skipPrevious() async throws { try await command("POST", "/me/player/previous") }
+
+    /// いま流れているもの（何も流れていなければ nil）
+    func playback() async throws -> Playback? {
+        struct Item: Decodable { let id: String?; let duration_ms: Double? }
+        struct Answer: Decodable { let is_playing: Bool; let progress_ms: Double?; let item: Item? }
+        let data = try await raw(get: "/me/player")
+        guard !data.isEmpty, let answer = try? JSONDecoder().decode(Answer.self, from: data) else { return nil }
+        return Playback(trackID: answer.item?.id, isPlaying: answer.is_playing,
+                        progress: answer.progress_ms ?? 0, duration: answer.item?.duration_ms ?? 0)
+    }
+
+    private func command(_ method: String, _ path: String, query: [String: String] = [:],
+                         body: [String: Any]? = nil) async throws {
+        var components = URLComponents(string: "https://api.spotify.com/v1" + path)!
+        if !query.isEmpty { components.queryItems = query.map { URLQueryItem(name: $0.key, value: $0.value) } }
+        var request = URLRequest(url: components.url!)
+        request.httpMethod = method
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        } else {
+            request.httpBody = Data()
+        }
+        _ = try await perform(&request)
     }
 
     // MARK: 通信
