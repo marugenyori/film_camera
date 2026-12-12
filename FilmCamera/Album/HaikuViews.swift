@@ -76,6 +76,12 @@ struct HaikuCorner: View {
 
 /// 短冊 1 枚（縦書きの句、よんだ人、いいね）
 private struct TanzakuCard: View {
+    /// 高さ 148 に入る字の大きさ（1 字の高さは字の 1.15 倍、2・3 行目の下げは最大で字の 1.8 倍）
+    static func fitSize(_ text: String) -> CGFloat {
+        let longest = text.split(separator: "\n").map(\.count).max() ?? 1
+        return min(15, 148 / (CGFloat(longest) * 1.15 + 1.8))
+    }
+
     @ObservedObject var store: AlbumStore
     let haiku: AlbumReaction
     @State private var reviewing = false
@@ -84,7 +90,8 @@ private struct TanzakuCard: View {
         let likes = store.haikuLikes(haiku)
         let liked = likes.contains { store.isMine($0.creator) }
         VStack(spacing: 6) {
-            VerticalHaiku(text: haiku.text, size: 15)
+            // 長い句は短冊からはみ出さないよう、字を小さくする（「ゆるキャン△アニメ58期」が名前とはんこに重なった）
+            VerticalHaiku(text: haiku.text, size: Self.fitSize(haiku.text))
                 .frame(width: 92, height: 148, alignment: .top)
                 .padding(.top, 10)
             Text(store.name(of: haiku))
@@ -399,6 +406,8 @@ private struct HaikuComposer: View {
 private struct HaikuArchive: View {
     @ObservedObject var store: AlbumStore
     @Environment(\.dismiss) private var dismiss
+    @State private var confirming = false
+    @State private var redoing = false
 
     var body: some View {
         let days = Dictionary(grouping: store.haikus) { Calendar.current.startOfDay(for: $0.createdAt) }
@@ -419,6 +428,8 @@ private struct HaikuArchive: View {
                                 }
                                 .padding(.vertical, 4)
                             }
+                            // その日の句の添削（元の句・直した句・講評・はんこ。押すと全文と「もう一度見てもらう」）
+                            TeacherStrip(store: store, haikus: list, inset: 0)
                         }
                     }
                 }
@@ -432,6 +443,32 @@ private struct HaikuArchive: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("閉じる") { dismiss() }
                 }
+                // これまでの句を、いまの先生でまとめて添削しなおす
+                ToolbarItem(placement: .primaryAction) {
+                    if redoing {
+                        ProgressView()
+                    } else {
+                        Button("まとめて添削") { confirming = true }
+                            .disabled(store.haikus.isEmpty)
+                    }
+                }
+            }
+            .confirmationDialog("これまでの句を、AI 先生にまとめて添削しなおしてもらいますか？", isPresented: $confirming,
+                                titleVisibility: .visible) {
+                Button("\(store.haikus.count) 句を添削しなおす") { redoAll() }
+                Button("やめる", role: .cancel) {}
+            } message: {
+                Text("みんなの句が、いまの先生の添削に置きかわります（アルバムのみんなに見えます）。1 句ずつ順番に添削するので、少し時間がかかります。")
+            }
+        }
+    }
+
+    private func redoAll() {
+        redoing = true
+        Task {
+            defer { redoing = false }
+            for haiku in store.haikus {
+                await store.reReview(haiku)
             }
         }
     }
@@ -592,10 +629,13 @@ struct RankStamp: View {
 /// 句が投稿されると、投稿した人の iPhone の先生がすぐ添削して、ここに並ぶ
 struct TeacherStrip: View {
     @ObservedObject var store: AlbumStore
+    /// 出す句（nil なら今日の句）。「これまでの句」では日ごとの句
+    var haikus: [AlbumReaction]? = nil
+    var inset: CGFloat = 16
     @State private var opened: AlbumReaction?
 
     var body: some View {
-        let today = store.todayHaikus
+        let today = haikus ?? store.todayHaikus
         let reviewed = today.compactMap { haiku in store.review(of: haiku).map { (haiku, $0) } }
         let working = today.filter { store.reviewingHaikus.contains($0.id.recordName) }
         // まだ添削されていない句も出す（押すとその場で先生が添削する）
@@ -680,7 +720,7 @@ struct TeacherStrip: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, inset)
             }
             .sheet(item: $opened) { haiku in
                 HaikuReviewSheet(store: store, haiku: haiku)

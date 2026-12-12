@@ -562,6 +562,19 @@ final class AlbumStore: ObservableObject {
         }
     }
 
+    /// 句をいまの先生で添削しなおす（「これまでの句」の「まとめて添削」。だれの句でも）
+    func reReview(_ haiku: AlbumReaction) async {
+        guard HaikuTeacher.unavailableReason == nil, !reviewingHaikus.contains(haiku.id.recordName) else { return }
+        reviewingHaikus.insert(haiku.id.recordName)
+        defer { reviewingHaikus.remove(haiku.id.recordName) }
+        do {
+            let review = try await HaikuTeacher.review(haiku.text)
+            _ = await saveReview(review, for: haiku)
+        } catch {
+            DebugLog.add("AI 先生：添削しなおせなかった \(error)")
+        }
+    }
+
     /// アルバムを開いたとき、今日の自分の句がまだ添削されていなければ添削させる
     func autoReviewMyHaiku() async {
         if let mine = myTodayHaiku { await autoReview(mine) }
