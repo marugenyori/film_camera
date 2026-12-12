@@ -66,12 +66,11 @@ export default {
 
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     try {
-      const response = await client.beta.messages.create({
-        model: "claude-opus-5-5",
-        max_tokens: 4000,
-        betas: ["server-side-fallback-2026-07-01"],
-        // 安全の判定で断られたときは、別のモデルで自動でやり直す
-        fallbacks: "default",
+      // 持ち主が Haiku 5.5 に決めた（1 句 約 0.1 円）。断られたときの自動のやり直し（fallbacks）は Haiku には無いので、
+      // 断られたら 422 を返し、アプリが iPhone の中の AI で続ける
+      const response = await client.messages.create({
+        model: "claude-haiku-5-5",
+        max_tokens: 8000,
         output_config: {
           effort: "medium",
           format: { type: "json_schema", schema: SCHEMA },
