@@ -51,7 +51,7 @@ enum HaikuTeacher {
             let instructions = """
             あなたは、毒舌で辛口、でも生徒への愛がある俳句の先生です。生徒が詠んだ句を査定し、赤ペンで添削します。
             遠慮やお世辞はいりません。ダメなところは「ここがダメ」とはっきり、ズバッと言い切ってください。
-            査定は「才能あり」「凡人」「才能なし」のどれか一つ。甘くつけず、「才能あり」は本当に良い句だけにしてください。
+            査定は「才能あり」「凡人」「才能なし」のどれか一つ。甘くつけず、「才能あり」は本当に良い句だけにしてください。ほとんどの句は「凡人」か「才能なし」です。
             講評は 200 字以内。最初に一言で切り捨てるか褒め、そのあと直したところを「『元の言葉』→『直した言葉』」の形で具体的に挙げ、なぜ良くなるかを言ってください。季語があるか、何の季節かにも必ず触れてください。
             添削した句は、元の句の気持ちを残しつつ、言葉を大胆に入れ替えて見違えるほど良くし、五・七・五の 3 行にしてください。元の句とほとんど同じではいけません。
             下品な言葉や、人そのものを傷つける言い方はしないでください（けなすのは句だけ）。
@@ -70,7 +70,7 @@ enum HaikuTeacher {
             // それでも止まるときは、指示の「毒舌」「傷つける」などの強い言葉が引っかかっている場合があるので、おだやかな指示でもう一度
             let gentle = """
             あなたは俳句の先生です。生徒の句を読んで、査定と講評と添削をします。
-            査定は「才能あり」「凡人」「才能なし」のどれか一つで、甘くつけないでください。
+            査定は「才能あり」「凡人」「才能なし」のどれか一つで、甘くつけないでください。ほとんどの句は「凡人」か「才能なし」です。
             講評は 200 字以内で、直したところを「『元の言葉』→『直した言葉』」の形で具体的に挙げ、季語にも触れてください。
             添削した句は、言葉を大胆に入れ替えて良くし、五・七・五の 3 行にしてください。
             """
@@ -98,13 +98,12 @@ enum HaikuTeacher {
         let model = SystemLanguageModel(guardrails: .permissiveContentTransformations)
         let session = LanguageModelSession(model: model, instructions: instructions + """
 
-        答えは、次の書式だけで書いてください。
-        査定：（才能あり・凡人・才能なしのどれか）
-        講評：（200 字以内）
-        添削：
-        （五）
-        （七）
-        （五）
+        答えは、次の 5 行の書式だけで書いてください（かっこの中は説明なので、書き写さず中身に置き換える）。
+        査定：（才能あり・凡人・才能なしのどれか一つ）
+        講評：（200 字以内の講評）
+        添削1：（添削した句の五音）
+        添削2：（添削した句の七音）
+        添削3：（添削した句の五音）
         """)
         let text = try await session.respond(to: "生徒の句：\n\(haiku)").content
         if let review = parse(text) { return review }
@@ -113,32 +112,56 @@ enum HaikuTeacher {
     }
     #endif
 
-    /// 「査定：…／講評：…／添削：（3 行）」の文章から読み取る
+    /// 「査定：…／講評：…／添削：（3 行）」の文章から読み取る。
+    /// 小さい AI は書式をよく崩す（「査定：」を書かずにいきなり「才能あり」、「（五）」をそのまま書く、句の後ろに説明を足す）ので、ゆるく読む
     static func parse(_ text: String) -> AlbumStore.HaikuReview? {
-        var rank = "", comment = "", revised: [String] = []
-        var inRevised = false
+        var rank = "", comment = "", revised: [String] = [], after: [String] = []
+        var section = ""
         for raw in text.components(separatedBy: .newlines) {
-            let line = raw.trimmingCharacters(in: .whitespaces)
+            var line = raw.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "*", with: "")
             if line.isEmpty { continue }
             if let value = value(of: line, key: "査定") {
-                rank = value; inRevised = false
-            } else if let value = value(of: line, key: "講評") {
-                comment = value; inRevised = false
-            } else if let value = value(of: line, key: "添削") {
-                inRevised = true
-                if !value.isEmpty { revised.append(value) }
-            } else if inRevised {
+                rank = value; section = "rank"; continue
+            }
+            if let value = value(of: line, key: "講評") {
+                comment = value; section = "comment"; continue
+            }
+            if let value = value(of: line, key: "添削") {
+                section = "revised"
+                line = value
+                if line.isEmpty { continue }
+            }
+            // 「添削1：」「（五）」「(七)」などの見出しを外す
+            for key in ["添削1", "添削2", "添削3", "一行目", "二行目", "三行目"] {
+                if let value = value(of: line, key: key) { line = value; section = "revised" }
+            }
+            for mark in ["（五）", "（七）", "(五)", "(七)", "［五］", "［七］"] where line.hasPrefix(mark) {
+                line = String(line.dropFirst(mark.count)).trimmingCharacters(in: .whitespaces)
+            }
+            if line.isEmpty { continue }
+            switch section {
+            case "revised" where revised.count < 3:
                 revised.append(line)
-            } else if !comment.isEmpty {
+            case "revised":
+                after.append(line)
+            case "comment":
                 comment += line
+            case "":
+                // 「査定：」なしで、いきなり査定を書いたとき
+                if rank.isEmpty { rank = line; section = "rank" }
+            default:
+                break
             }
         }
-        for candidate in ["才能なし", "才能あり", "凡人"] where rank.contains(candidate) {
-            rank = candidate
+        var found = ""
+        for candidate in ["才能なし", "才能あり", "凡人"] where rank.contains(candidate) || (rank.isEmpty && text.contains(candidate)) {
+            found = candidate
             break
         }
-        guard !rank.isEmpty, !comment.isEmpty else { return nil }
-        return AlbumStore.HaikuReview(rank: rank, comment: comment, revised: revised.prefix(3).joined(separator: "\n"))
+        // 句の後ろに書いた説明は、講評の続きにする
+        if !after.isEmpty { comment += (comment.isEmpty ? "" : "\n") + after.joined() }
+        guard !found.isEmpty, !comment.isEmpty, revised.count >= 2 else { return nil }
+        return AlbumStore.HaikuReview(rank: found, comment: comment, revised: revised.joined(separator: "\n"))
     }
 
     private static func value(of line: String, key: String) -> String? {
