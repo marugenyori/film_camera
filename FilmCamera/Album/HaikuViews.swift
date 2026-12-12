@@ -588,7 +588,11 @@ struct TeacherStrip: View {
         let today = store.todayHaikus
         let reviewed = today.compactMap { haiku in store.review(of: haiku).map { (haiku, $0) } }
         let working = today.filter { store.reviewingHaikus.contains($0.id.recordName) }
-        if !reviewed.isEmpty || !working.isEmpty {
+        // まだ添削されていない句も出す（押すとその場で先生が添削する）
+        let waiting = today.filter { haiku in
+            store.review(of: haiku) == nil && !store.reviewingHaikus.contains(haiku.id.recordName)
+        }
+        if !today.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 10) {
                     ForEach(working) { haiku in
@@ -601,6 +605,34 @@ struct TeacherStrip: View {
                             }
                             .frame(maxHeight: .infinity)
                         }
+                    }
+                    ForEach(waiting) { haiku in
+                        Button {
+                            opened = haiku
+                        } label: {
+                            card {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text("AI 先生の添削")
+                                        .font(.caption2.weight(.bold).monospaced())
+                                        .foregroundStyle(Deck.print)
+                                    Text(haiku.text.replacingOccurrences(of: "\n", with: "　"))
+                                        .font(.custom("HiraMinProN-W6", size: 13, relativeTo: .footnote))
+                                        .foregroundStyle(Deck.ink)
+                                        .lineLimit(2)
+                                    Text("\(store.name(of: haiku))の句は、まだ添削されていません")
+                                        .font(.caption)
+                                        .foregroundStyle(Deck.print)
+                                    Spacer(minLength: 0)
+                                    Label("先生に添削させる", systemImage: "pencil.and.scribble")
+                                        .font(.caption.weight(.heavy))
+                                        .foregroundStyle(.white)
+                                        .padding(.horizontal, 12)
+                                        .frame(height: 30)
+                                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Deck.display))
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
                     }
                     ForEach(reviewed, id: \.0.id) { haiku, review in
                         Button {
