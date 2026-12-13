@@ -149,6 +149,7 @@ final class AlbumStore: ObservableObject {
 
     private init() {
         AlbumCache.clearFullImagesOnce()
+        AlbumCache.moveToSupportOnce()
         autoAdd = UserDefaults.standard.bool(forKey: "albumAutoAdd")
         selectedID = UserDefaults.standard.string(forKey: "albumSelected")
         // 前回の控えから、アルバムの一覧と写真をすぐ出す（iCloud からは後で差分だけ取り込む）

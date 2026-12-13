@@ -5,7 +5,9 @@ import UIKit
 /// 写真と反応の一覧（index.json）、一覧用の小さい画像（thumbs/）、大きく見た画像（full/）、
 /// そして iCloud の「どこまで読んだか」（CKServerChangeToken）を置く。
 /// 次に開いたときはまず控えをすぐ出し、iCloud からはその位置より後の変更（追加・削除）だけを取り込む。
-/// 場所は Caches（端末の空きが少ないと OS が消すことがあるが、そのときは最初から読み直すだけ）
+/// 一覧（index.json）・小さい画像・シールは Application Support に置く（Caches だと端末の空きが少ないときに OS が消し、
+/// 起動してから全部を iCloud から読み直すまで 1 分ほど「写真を読み込んでいます」のままになった。2026年12月13日）。
+/// 大きく見た画像（full/）は大きいので Caches のまま（消えたら開いたときに読み直すだけ）
 struct AlbumCache {
     struct Photo: Codable {
         let name: String
@@ -53,16 +55,52 @@ struct AlbumCache {
         let title: String
     }
 
+    /// 一覧・小さい画像・シール（OS に消されない場所）
     let folder: URL
+    /// 大きく見た画像（消えてもよい場所）
+    let fullFolder: URL
 
     init(albumID: String) {
-        let safe = albumID.map { $0.isLetter || $0.isNumber || $0 == "-" ? $0 : "_" }
-        folder = Self.root.appendingPathComponent(String(safe), isDirectory: true)
+        let safe = String(albumID.map { $0.isLetter || $0.isNumber || $0 == "-" ? $0 : "_" })
+        folder = Self.root.appendingPathComponent(safe, isDirectory: true)
+        fullFolder = Self.cacheRoot.appendingPathComponent(safe, isDirectory: true)
+            .appendingPathComponent("full", isDirectory: true)
     }
 
     static var root: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("AlbumCache", isDirectory: true)
+    }
+
+    /// 前の版の場所（Caches）。大きく見た画像はここに置く
+    static var cacheRoot: URL {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("AlbumCache", isDirectory: true)
+    }
+
+    /// 前の版が Caches に置いた一覧・小さい画像・シールを、消されない場所へ一度だけ移す
+    static func moveToSupportOnce() {
+        let key = "albumCacheMovedToSupport1"
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: key) else { return }
+        let fm = FileManager.default
+        try? fm.createDirectory(at: root, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        var rootURL = root
+        try? rootURL.setResourceValues(values)
+        let folders = (try? fm.contentsOfDirectory(at: cacheRoot, includingPropertiesForKeys: nil)) ?? []
+        for old in folders {
+            let new = root.appendingPathComponent(old.lastPathComponent, isDirectory: true)
+            try? fm.createDirectory(at: new, withIntermediateDirectories: true)
+            for item in ["index.json", "thumbs", "stickers"] {
+                let from = old.appendingPathComponent(item)
+                let to = new.appendingPathComponent(item)
+                guard fm.fileExists(atPath: from.path), !fm.fileExists(atPath: to.path) else { continue }
+                try? fm.moveItem(at: from, to: to)
+            }
+        }
+        defaults.set(true, forKey: key)
     }
 
     private var indexURL: URL { folder.appendingPathComponent("index.json") }
@@ -83,6 +121,7 @@ struct AlbumCache {
     /// 控えを全部消す（読んだ位置が古すぎて使えないときなど）
     func clear() {
         try? FileManager.default.removeItem(at: folder)
+        try? FileManager.default.removeItem(at: fullFolder)
     }
 
     // MARK: 画像
@@ -92,7 +131,7 @@ struct AlbumCache {
     }
 
     func fullURL(_ name: String) -> URL {
-        folder.appendingPathComponent("full", isDirectory: true).appendingPathComponent(name + ".jpg")
+        fullFolder.appendingPathComponent(name + ".jpg")
     }
 
     func thumbnail(_ name: String) -> UIImage? {
@@ -126,7 +165,7 @@ struct AlbumCache {
     static func clearFullImagesOnce() {
         let key = "albumFullCacheCleared1"
         guard !UserDefaults.standard.bool(forKey: key) else { return }
-        let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
+        let folders = (try? FileManager.default.contentsOfDirectory(at: cacheRoot, includingPropertiesForKeys: nil)) ?? []
         for folder in folders {
             try? FileManager.default.removeItem(at: folder.appendingPathComponent("full", isDirectory: true))
         }

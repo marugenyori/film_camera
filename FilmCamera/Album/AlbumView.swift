@@ -82,7 +82,12 @@ struct AlbumView: View {
                     if store.selected != nil { radioRow }
                     if !people.isEmpty { personChips }
                     messages
-                    if showingMap { mapSection } else { photoSections }
+                    if showingMap {
+                        mapSection
+                    } else {
+                        cameraPrompt
+                        photoSections
+                    }
                 }
                 .padding(.vertical, 12)
             }
@@ -480,6 +485,42 @@ struct AlbumView: View {
             }
         }
         .padding(.bottom, 20)
+    }
+
+    /// 今日まだ写真がないとき、カメラへさそう一行（押すとカメラを開く）
+    @ViewBuilder
+    private var cameraPrompt: some View {
+        let today = Calendar.current.startOfDay(for: Date())
+        if let onOpenCamera, !selecting, store.selected != nil,
+           !(store.isLoading && store.photos.isEmpty),
+           !store.photos.contains(where: { $0.takenAt >= today }) {
+            Button(action: onOpenCamera) {
+                HStack(spacing: 10) {
+                    Image(systemName: "camera")
+                        .font(.headline)
+                        .foregroundStyle(Deck.ink)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("今日はまだ 1 枚もありません")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(Deck.ink)
+                        Text("撮ってみんなに見せよう")
+                            .font(.caption)
+                            .foregroundStyle(Deck.print)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(Deck.print)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Deck.key)
+                    .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 16)
+            .accessibilityLabel("今日はまだ写真がありません。カメラで撮る")
+        }
     }
 
     // MARK: - 地図
