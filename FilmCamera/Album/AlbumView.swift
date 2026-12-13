@@ -51,7 +51,10 @@ struct AlbumView: View {
     @State private var showingDebug = false
     @ObservedObject private var book = StickerBook.shared
 
-    private let columns = [GridItem(.adaptive(minimum: 104), spacing: 3)]
+    /// 写真の列：3 枚以上の日は 3 列、2 枚の日は 2 列（1 枚の日は横いっぱいに 1 枚）
+    private func columns(for count: Int) -> [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 3), count: min(max(count, 1), 3))
+    }
 
     struct ViewerStart: Identifiable {
         let id = UUID()
@@ -91,7 +94,9 @@ struct AlbumView: View {
                         .padding(.top, 260)
                 }
             }
-            .overlay(alignment: .bottom) { bottomBar }
+            // 下のボタンは本体の色の段にのせて、リストの下端をその上で止める（日付の見出しがボタンの裏に隠れない）
+            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+            .overlay(alignment: .bottom) { toastView }
             .refreshable { await store.refresh() }
             .navigationTitle(store.selected?.title ?? "共有アルバム")
             .navigationBarTitleDisplayMode(.inline)
@@ -272,7 +277,7 @@ struct AlbumView: View {
         // 数字やメンバーの情報は「いらない」と言われて外した。招待と「自動で入れる」は右上の「…」のメニューへ移した
         HaikuColumn(store: store, size: 17)
             .frame(minWidth: 0, maxWidth: .infinity)
-            .frame(minHeight: 150, alignment: .top)
+            .frame(minHeight: store.todayHaikus.isEmpty ? 84 : 150, alignment: .top)
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Deck.display))
         .padding(.horizontal, 16)
@@ -412,7 +417,7 @@ struct AlbumView: View {
                     Text("まだ写真がありません")
                         .font(.headline)
                         .foregroundStyle(Deck.ink)
-                    Text("撮った写真を開いて「共有アルバムに追加」、上の自動の設定、または右上の ＋ から写真アプリの写真を入れられます。")
+                    Text("撮った写真を開いて「共有アルバムに追加」、右上の「…」の自動の設定、または右上の ＋ から写真アプリの写真を入れられます。")
                         .font(.footnote)
                         .foregroundStyle(Deck.print)
                         .multilineTextAlignment(.center)
@@ -449,9 +454,9 @@ struct AlbumView: View {
                         }
                     }
                     .padding(.horizontal, 16)
-                    LazyVGrid(columns: columns, spacing: 3) {
+                    LazyVGrid(columns: columns(for: section.photos.count), spacing: 3) {
                         ForEach(section.photos) { photo in
-                            thumbnail(photo) {
+                            thumbnail(photo, wide: section.photos.count == 1) {
                                 if justLongPressed {
                                     justLongPressed = false
                                 } else if selecting {
@@ -474,7 +479,7 @@ struct AlbumView: View {
                 }
             }
         }
-        .padding(.bottom, selecting ? 90 : (onOpenCamera == nil ? 20 : 110))
+        .padding(.bottom, 20)
     }
 
     // MARK: - 地図
@@ -521,7 +526,7 @@ struct AlbumView: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.bottom, onOpenCamera == nil ? 20 : 110)
+        .padding(.bottom, 20)
     }
 
     private func mapPin(_ photo: AlbumPhoto) -> some View {
@@ -538,11 +543,12 @@ struct AlbumView: View {
         .shadow(color: .black.opacity(0.25), radius: 0, x: 0, y: 2)
     }
 
-    private func thumbnail(_ photo: AlbumPhoto, action: @escaping () -> Void) -> some View {
+    /// - Parameter wide: その日の 1 枚だけのとき、横いっぱいに横長（4:3）で大きく見せる
+    private func thumbnail(_ photo: AlbumPhoto, wide: Bool = false, action: @escaping () -> Void) -> some View {
         let isPicked = picked.contains(photo.id)
         return Button(action: action) {
             Color.black.opacity(0.08)
-                .aspectRatio(1, contentMode: .fit)
+                .aspectRatio(wide ? 4.0 / 3.0 : 1, contentMode: .fit)
                 .overlay {
                     if let image = photo.thumbnail {
                         Image(uiImage: image).resizable().scaledToFill()
@@ -607,32 +613,45 @@ struct AlbumView: View {
         picked = []
     }
 
+    /// 下の段：カメラ・ゲーム・シール帳のボタン（選んでいる間はまとめて操作する帯）
+    @ViewBuilder
     private var bottomBar: some View {
-        VStack(spacing: 10) {
-            if let toast {
-                Text(toast)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .background(Capsule().fill(Deck.display))
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
-            if selecting {
-                selectionBar
-            } else if let onOpenCamera {
-                ZStack {
-                    cameraButton(onOpenCamera)
-                    if let onOpenGames {
-                        gamesButton(onOpenGames)
-                            .offset(x: -96)
+        if selecting || onOpenCamera != nil {
+            Group {
+                if selecting {
+                    selectionBar
+                } else if let onOpenCamera {
+                    ZStack {
+                        cameraButton(onOpenCamera)
+                        if let onOpenGames {
+                            gamesButton(onOpenGames)
+                                .offset(x: -96)
+                        }
+                        stickerButton
+                            .offset(x: 96)
                     }
-                    stickerButton
-                        .offset(x: 96)
                 }
             }
+            .padding(.top, 8)
+            .padding(.bottom, 6)
+            .frame(maxWidth: .infinity)
+            .background(Deck.body.ignoresSafeArea(edges: .bottom))
         }
-        .padding(.bottom, 8)
+    }
+
+    /// 操作のあとの短いお知らせ（下の段のすぐ上に出す）
+    @ViewBuilder
+    private var toastView: some View {
+        if let toast {
+            Text(toast)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Capsule().fill(Deck.display))
+                .padding(.bottom, 10)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
     }
 
     /// カメラを開く大きなボタン（カメラのシャッターと同じ形）
@@ -807,12 +826,6 @@ struct AlbumView: View {
                     if ids.isSubset(of: picked) { picked = [] } else { picked = ids }
                 }
                 .fontWeight(.semibold)
-            } else {
-                Button("選択") {
-                    withAnimation(.snappy) { selecting = true }
-                }
-                .fontWeight(.semibold)
-                .disabled(store.photos.isEmpty || showingMap)
             }
             if !selecting {
                 Button {
@@ -821,13 +834,6 @@ struct AlbumView: View {
                     Image(systemName: showingMap ? "square.grid.2x2" : "map")
                 }
                 .accessibilityLabel(showingMap ? "一覧で見る" : "地図で見る")
-                Button {
-                    showingExilim = true
-                } label: {
-                    Image(systemName: "camera.on.rectangle")
-                }
-                .accessibilityLabel("EXILIM とつなぐ")
-                .disabled(store.selected == nil)
                 PhotosPicker(selection: $importItems, maxSelectionCount: 30, matching: .images) {
                     Image(systemName: "plus")
                 }
@@ -857,11 +863,11 @@ struct AlbumView: View {
                 }
                 Divider()
                 Button {
-                    selecting = true
+                    withAnimation(.snappy) { selecting = true }
                 } label: {
                     Label("写真をまとめて選ぶ", systemImage: "checkmark.circle")
                 }
-                .disabled(store.photos.isEmpty)
+                .disabled(store.photos.isEmpty || showingMap)
                 Button {
                     showingExilim = true
                 } label: {
