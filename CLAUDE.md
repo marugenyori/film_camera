@@ -183,8 +183,8 @@
 
 - 持ち主の「購入した方がいいものは camcam_chan のマルゲニョリページを作って詳しく紹介するようにして。リファレンスのツイートも記載するようにして」（2026年12月14日）で作った。`FilmCamera/Marugenyori/MarugenyoriView.swift`
 - 入口：アルバムの右上の「…」→「マルゲニョリ（買ったほうがいいもの）」（全画面）
-- 中身は `FilmCamera/Marugenyori/marugenyori_picks.json`（items：name・category・top_pick・why・description・price・currency・shop_name・shop_url・deadline・checked_on・reference_tweets[tweet_id・url・summary・posted_on]、not_found）。おもしろフラッシュ館と同じく、アプリは GitHub の main にある最新版を読むので **main に入れるだけで更新できる**（読めなければアプリに入れた版）
-- 1 品 1 枚のカード（いちおしが先、カテゴリで絞り込み）。値段・お店・締切・確認日は黒い窓。お店のページと元のツイート（x.com）はリンクで開く。**買う機能は作らない**
+- 中身は `FilmCamera/Marugenyori/marugenyori_picks.json`（items：name・category・top_pick・why・description・price・currency・shop_name・shop_url・deadline・checked_on・reference_tweets[tweet_id・url・summary・posted_on]、id・status・needs_check・notes、上に categories と not_found）。おもしろフラッシュ館と同じく、アプリは GitHub の main にある最新版を読むので **main に入れるだけで更新できる**（読めなければアプリに入れた版）
+- 96 品（15 カテゴリ）に増えたので、カテゴリごとの見出し（上に固定）と、上に固定したカテゴリの列（押すとそのカテゴリへ飛ぶ）で並べる。`LazyVStack`。1 品 1 枚のカード（カテゴリの中はいちおしが先）。status（販売中・予約中／売り切れ／店頭のみ／値段未確認。ランプは販売中だけ）と needs_check（「要確認」）と notes（メモ）もカードに出す。値段・お店・締切・確認日は黒い窓。お店のページと元のツイート（x.com）はリンクで開く。**買う機能は作らない**
 - 日付は posted_on（ツイートの投稿日）だけ。いいねした日の記録は無いので「いいねした日」と書かない。値段・在庫は checked_on の時点なので確認日を必ず出す
 
 ## ビルドと配信

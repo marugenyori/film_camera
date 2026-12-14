@@ -1,34 +1,24 @@
 {
   "title": "いいねの好みから選んだ買い物候補",
   "updated": "2026-12-14",
+  "categories": [
+    "飾る棚",
+    "フィギュア",
+    "初音ミク・ボカロ",
+    "ゼロ年代美少女ゲーム",
+    "lain・ワイヤード",
+    "本・漫画",
+    "ポケカ",
+    "音楽（レコード・CD）",
+    "服",
+    "Y2K・平成レトロ",
+    "レトロゲーム",
+    "ガジェット・制作",
+    "街・建築",
+    "笑い・ネット文化",
+    "ちいかわ・マスコット"
+  ],
   "items": [
-    {
-      "name": "村田蓮爾 FUTURELINERS 1/12可動フィギュア（ORANGE CONICAL HEADSET／TRINODE）",
-      "category": "フィギュア",
-      "top_pick": true,
-      "why": "12月12日にいいねした「ありそでなかった村田蓮爾の1/12可動フィグ」そのもの。ゼロ年代の空気をつくった村田蓮爾の絵が、動く1/12で出る。",
-      "description": "Beautiful Chemistryと村田蓮爾のコラボ。TRINODEは新しい1/12可動素体に、頭飾り一体の頭部、ドレス、首飾り、黒い傘、杖2本、手首3組、台座付き。2体とも予約するとアクリルのカメラとポラロイド風プリント2枚が付く。送料込みで、関税などは受取人負担。注文から24時間を過ぎたキャンセルは30%の手数料。",
-      "price": "65（ORANGE CONICAL HEADSET）／70（TRINODE）",
-      "currency": "USD",
-      "shop_name": "Beautiful Chemistry 公式ストア（UVBC）",
-      "shop_url": "https://www.uvbc.com/collections/murata-range",
-      "deadline": "予約受付中、締切の記載なし（発送は2027年7〜9月ごろ）",
-      "checked_on": "2026-12-14",
-      "reference_tweets": [
-        {
-          "tweet_id": "2131619406530895974",
-          "url": "https://x.com/i/status/2131619406530895974",
-          "summary": "村田蓮爾の1/12可動フィギュアが送料込み65ドルと70ドルで出るという投稿",
-          "posted_on": "2026-12-12"
-        },
-        {
-          "tweet_id": "1685285295556861952",
-          "url": "https://x.com/i/status/1685285295556861952",
-          "summary": "Range Murata のオリジナルイラスト",
-          "posted_on": "2023-07-29"
-        }
-      ]
-    },
     {
       "name": "IKEA BLÅLIDEN / STRIMSÄV ガラス扉キャビネット 照明付き（黒）",
       "category": "飾る棚",
@@ -40,6 +30,11 @@
       "shop_url": "https://www.ikea.com/jp/en/p/blaliden-strimsaev-glass-door-cabinet-with-lighting-black-s79522940",
       "deadline": null,
       "checked_on": "2026-11-06（ページの写し。在庫は確認できず）",
+      "notes": "値段は2026-11-06時点のページの写し。在庫は確認できず。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 1,
       "reference_tweets": [
         {
           "tweet_id": "2124512666748391861",
@@ -62,8 +57,250 @@
       ]
     },
     {
+      "name": "村田蓮爾 FUTURELINERS 1/12可動フィギュア（ORANGE CONICAL HEADSET／TRINODE）",
+      "category": "フィギュア",
+      "top_pick": true,
+      "why": "12月12日にいいねした「ありそでなかった村田蓮爾の1/12可動フィグ」そのもの。ゼロ年代の空気をつくった村田蓮爾の絵が、動く1/12で出る。",
+      "description": "Beautiful Chemistryと村田蓮爾のコラボ。TRINODEは新しい1/12可動素体に、頭飾り一体の頭部、ドレス、首飾り、黒い傘、杖2本、手首3組、台座付き。2体とも予約するとアクリルのカメラとポラロイド風プリント2枚が付く。送料込みで、関税などは受取人負担。注文から24時間を過ぎたキャンセルは30%の手数料。",
+      "price": "65（ORANGE CONICAL HEADSET）／70（TRINODE）",
+      "currency": "USD",
+      "shop_name": "Beautiful Chemistry 公式ストア（UVBC）",
+      "shop_url": "https://www.uvbc.com/collections/murata-range",
+      "deadline": "予約受付中、締切の記載なし（発送は2027年7〜9月ごろ）",
+      "checked_on": "2026-12-14",
+      "notes": null,
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "id": 2,
+      "reference_tweets": [
+        {
+          "tweet_id": "2131619406530895974",
+          "url": "https://x.com/i/status/2131619406530895974",
+          "summary": "村田蓮爾の1/12可動フィギュアが送料込み65ドルと70ドルで出るという投稿",
+          "posted_on": "2026-12-12"
+        },
+        {
+          "tweet_id": "1685285295556861952",
+          "url": "https://x.com/i/status/1685285295556861952",
+          "summary": "Range Murata のオリジナルイラスト",
+          "posted_on": "2023-07-29"
+        }
+      ]
+    },
+    {
+      "name": "エクスプラス ギガンティックシリーズ ロール（ロックマン）",
+      "category": "フィギュア",
+      "why": "ロールのギガンティックシリーズ再販の告知に2回いいねしている。",
+      "description": "初代ロックマンのロールを高さ約30cmの大きなサイズにしたフィギュア。2026年8月に再販されたが、定価（16,500円）の店はほぼ売り切れ。楽天では新古品の中古が26,534円（送料無料）、新品は取り寄せで37,900円。",
+      "price": 26534,
+      "currency": "JPY",
+      "shop_name": "楽天市場（メディアワールド 販売&買取SHOP、中古・新古品）",
+      "shop_url": "https://search.rakuten.co.jp/search/mall/4532149026154/",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "値段は楽天の検索結果の表示。中古品は2016年版の表記。商品ページ側では販売価格が読めなかったので、買う前に要確認。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 3,
+      "reference_tweets": [
+        {
+          "tweet_id": "2048235989924298977",
+          "url": "https://x.com/i/status/2048235989924298977",
+          "summary": "ギガンティックシリーズ「ロール」再販決定、16,500円、2026年8月発売予定",
+          "posted_on": "2026-04-26"
+        },
+        {
+          "tweet_id": "2051601070653386921",
+          "url": "https://x.com/i/status/2051601070653386921",
+          "summary": "ロールがギガンティックシリーズで8月に再販という記事",
+          "posted_on": "2026-05-05"
+        }
+      ]
+    },
+    {
+      "name": "MAGI ARTS ちょびっツ ちぃ 1/6 豪華版",
+      "category": "フィギュア",
+      "why": "海洋堂のちぃのフィギュアの投稿にいいねしていて、好みノートでもちぃが「欲しいフィギュア」に入っている。",
+      "description": "CLAMP『ちょびっツ』のちぃの1/6フィギュア（高さ約23cm）。豪華版は差し替え用の顔パーツと専用の台座が付く。2026年10月発売。",
+      "price": 26950,
+      "currency": "JPY",
+      "shop_name": "ヨドバシ・ドット・コム",
+      "shop_url": "https://www.yodobashi.com/product/100000001009723315/",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "「在庫残少」の表示。送料無料。通常版は24,200円（記事の値段、在庫は未確認）。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 4,
+      "reference_tweets": [
+        {
+          "tweet_id": "1618799775113175041",
+          "url": "https://x.com/i/status/1618799775113175041",
+          "summary": "海洋堂のちぃ（ちょびっツ）のフィギュアの投稿",
+          "posted_on": "2023-01-27"
+        }
+      ]
+    },
+    {
+      "name": "マックスファクトリー 朝倉涼子 1/8（中古）",
+      "category": "フィギュア",
+      "why": "朝倉涼子のフィギュアを並べた棚の写真に最近いいねしている。中古なら手ごろに棚に足せる。",
+      "description": "『涼宮ハルヒの憂鬱』の朝倉涼子の1/8フィギュア。駿河屋の中古は1,870円から（箱いたみあり）。ふつうの中古は2,720円。",
+      "price": 2720,
+      "currency": "JPY",
+      "shop_name": "駿河屋（中古）",
+      "shop_url": "https://www.suruga-ya.jp/product/other/602000977",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "中古のみ9件。状態は「臭い有り」「塗装剥がれ」などばらばらなので、各出品の状態を見てから選ぶこと。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 5,
+      "reference_tweets": [
+        {
+          "tweet_id": "2128365172352065815",
+          "url": "https://x.com/i/status/2128365172352065815",
+          "summary": "朝倉涼子のフィギュアと銀色の星形液晶ゲームを棚に並べた写真",
+          "posted_on": "2026-12-03"
+        },
+        {
+          "tweet_id": "2087402136837738738",
+          "url": "https://x.com/i/status/2087402136837738738",
+          "summary": "池袋の『SOS展〜涼宮ハルヒの展〜』",
+          "posted_on": "2026-08-12"
+        }
+      ]
+    },
+    {
+      "name": "KDcolle 涼宮ハルヒ アニメ20周年記念ver. 1/7",
+      "category": "フィギュア",
+      "why": "ハルヒの展示（SOS展）や、アニメの演出の投稿にいいねしている。20周年の新しいフィギュア。",
+      "description": "アニメ20周年記念の制服姿のハルヒ、1/7（高さ約20cm）。KADOKAWA発売。2027年2月28日発売予定。",
+      "price": 20486,
+      "currency": "JPY",
+      "shop_name": "楽天ブックス",
+      "shop_url": "https://books.rakuten.co.jp/rb/18593937/",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "予約受付中、1人1個まで、送料無料（定価22,990円の1割引き）。KADOKAWAストア限定のスペシャルセットは販売終了。発売延期の可能性あり。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 6,
+      "reference_tweets": [
+        {
+          "tweet_id": "2087402136837738738",
+          "url": "https://x.com/i/status/2087402136837738738",
+          "summary": "池袋の『SOS展〜涼宮ハルヒの展〜』",
+          "posted_on": "2026-08-12"
+        },
+        {
+          "tweet_id": "2054040348444577977",
+          "url": "https://x.com/i/status/2054040348444577977",
+          "summary": "カメラのピントがハルヒに追いつかない演出が好きという投稿",
+          "posted_on": "2026-05-12"
+        }
+      ]
+    },
+    {
+      "name": "FREEing 竜宮レナ バニーVer. 1/4（ひぐらしのなく頃に 業）",
+      "category": "フィギュア",
+      "why": "レナのバニーのフィギュアの写真に最近いいねしていて、レナの絵にもいいねしている。",
+      "description": "FREEingのB-styleシリーズの大きな1/4フィギュア。日本から発送する海外向けの店で新品在庫あり。",
+      "price": 265.62,
+      "currency": "USD",
+      "shop_name": "Japan Figure（japan-figure.com）",
+      "shop_url": "https://japan-figure.com/it/products/higurashi-when-they-cry-ryugu-lena-bunny-ver-1-4-scale-plastic-pre-painted-figure",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "値段はドル表示。海外向けの店なので、日本あての送料・支払い方法は買う前に要確認。いいねした写真の鉈を持ったものは別商品の「惨劇バニーVer.」（グッスマ、33,000円、2025年12月で予約終了）の可能性がある。バニー姿で露出が多めのフィギュア。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 7,
+      "reference_tweets": [
+        {
+          "tweet_id": "2126896164637442485",
+          "url": "https://x.com/i/status/2126896164637442485",
+          "summary": "ひぐらしの竜宮レナのバニーフィギュア（鉈つき）の写真",
+          "posted_on": "2026-11-29"
+        },
+        {
+          "tweet_id": "1680209647494656009",
+          "url": "https://x.com/i/status/1680209647494656009",
+          "summary": "レナのイラスト",
+          "posted_on": "2023-07-15"
+        }
+      ]
+    },
+    {
+      "name": "figma 姉ヶ崎寧々（ラブプラス+）（中古）",
+      "category": "フィギュア",
+      "why": "「ラブプラスのパッケージデザインが攻めてる」投稿や、ラブプラスみたいなリアルタイムのゲームが好きという投稿にいいねしている。",
+      "description": "マックスファクトリーの可動フィギュアfigmaの姉ヶ崎寧々。ゼロ年代末のDSのヒット作から。駿河屋の中古で3,410円から。",
+      "price": 3410,
+      "currency": "JPY",
+      "shop_name": "駿河屋（中古）",
+      "shop_url": "https://www.suruga-ya.jp/product/other/602020596",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "中古のみ9件（3,410円〜9,480円）。外箱なしや箱いたみの出品もある。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 8,
+      "reference_tweets": [
+        {
+          "tweet_id": "1751605753763528917",
+          "url": "https://x.com/i/status/1751605753763528917",
+          "summary": "今見るとラブプラスのパッケージデザインがメタリックで格好いいという投稿",
+          "posted_on": "2024-01-28"
+        },
+        {
+          "tweet_id": "1254968610725916672",
+          "url": "https://x.com/i/status/1254968610725916672",
+          "summary": "ラブプラスみたいなリアルタイムで進むゲームが好きという投稿",
+          "posted_on": "2020-04-28"
+        }
+      ]
+    },
+    {
+      "name": "リボルテックヤマグチ No.049 スズキ（どこでもいっしょ）（中古）",
+      "category": "フィギュア",
+      "why": "「初音ミク x トロ」の絵や、#どこでもいっしょ の投稿にいいねしている。トロの仲間のスズキを安く棚に足せる。",
+      "description": "海洋堂の可動フィギュア「リボルテックヤマグチ」の、どこでもいっしょのスズキ。指し棒が付く。駿河屋で中古19件、1,040円〜5,200円。",
+      "price": 1250,
+      "currency": "JPY",
+      "shop_name": "駿河屋（中古）",
+      "shop_url": "https://www.suruga-ya.jp/product-other/602004249",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "1,250円は「ランクB」の出品（1,300円の表示もあり）。最安1,040円は色落ちと指し棒なし。ふつうの中古は1,997円から。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 9,
+      "reference_tweets": [
+        {
+          "tweet_id": "2115398184117682328",
+          "url": "https://x.com/i/status/2115398184117682328",
+          "summary": "「初音ミク x トロ」トロがミクの衣装を着た絵",
+          "posted_on": "2026-10-28"
+        },
+        {
+          "tweet_id": "2122255536590819486",
+          "url": "https://x.com/i/status/2122255536590819486",
+          "summary": "#どこでもいっしょ の「トロ鍋」の投稿",
+          "posted_on": "2026-11-16"
+        }
+      ]
+    },
+    {
       "name": "ねんどろいど 初音ミク 3.0",
-      "category": "初音ミク",
+      "category": "初音ミク・ボカロ",
       "why": "「ミクさんはKEIさんの初期パケデザインが原点にして頂点」という投稿にいいねしていて、KEI原画の初期資料の画像にもいいねしている。3.0はKEIの元の絵から作り直した3代目。",
       "description": "グッドスマイルカンパニーのねんどろいど。KEIのオリジナルのミクの絵をもとに再デザイン。1人3個まで。",
       "price": 6900,
@@ -72,6 +309,11 @@
       "shop_url": "https://www.goodsmile.com/en/product/1136133",
       "deadline": null,
       "checked_on": "2026-12-14（在庫表示ははっきりせず）",
+      "notes": null,
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 10,
       "reference_tweets": [
         {
           "tweet_id": "1371466943488741380",
@@ -89,7 +331,7 @@
     },
     {
       "name": "KEI画集 mikucolor（2012年）",
-      "category": "初音ミク",
+      "category": "初音ミク・ボカロ",
       "why": "KEI原画の初期ミク資料にいいねしていたので、KEIの初期5年のミク絵をまとめた画集が合う。",
       "description": "KADOKAWA、A4・128ページ。コンプティーク連載の絵物語「mikucolor」も収録。新品は見当たらず中古で。駿河屋の本体出品は4,000円（プレミア価格）、状態Bは1,800円。",
       "price": 1760,
@@ -98,6 +340,11 @@
       "shop_url": "https://www.suruga-ya.jp/product/detail/185024775",
       "deadline": null,
       "checked_on": "2026-12-14",
+      "notes": null,
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 11,
       "reference_tweets": [
         {
           "tweet_id": "2121468014763946104",
@@ -115,7 +362,7 @@
     },
     {
       "name": "ねんどろいどサプライズ ピアプロキャラクターズ 雪ミクカラー",
-      "category": "初音ミク",
+      "category": "初音ミク・ボカロ",
       "why": "ミクのグッズで埋まった棚の画像にいいねしていて、雪ミクの投稿にもいいねしている。1個1,800円で棚に足しやすい。",
       "description": "グッドスマイルカンパニーの小さなねんどろいど。2027年5月発売予定。",
       "price": 1800,
@@ -124,6 +371,11 @@
       "shop_url": "https://www.gamespark.jp/release/prtimes/20261203/333247.html",
       "deadline": "2027-01-13 予約締切",
       "checked_on": "2026-12-14",
+      "notes": null,
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 12,
       "reference_tweets": [
         {
           "tweet_id": "1198070688118005761",
@@ -140,6 +392,242 @@
       ]
     },
     {
+      "name": "Synthesizer V 2 AI 重音テト（ダウンロード版）",
+      "category": "初音ミク・ボカロ",
+      "why": "重音テトの曲の投稿や、ミクが運転してリン・レン・テトが乗っている絵にいいねしている。ボカクロ向けの曲作りにも使える。",
+      "description": "重音テトの声で歌わせられる歌声ソフト（AHS）。Synthesizer V 2専用で、日本語以外の言葉も歌える。Joyful・Cuteなど7つの歌い方（ボーカルスタイル）は、別売のSynthesizer V Studio 2 Proが必要。",
+      "price": 9680,
+      "currency": "JPY",
+      "shop_name": "SONICWIRE（クリプトン）",
+      "shop_url": "https://sonicwire.com/product/C9335",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "ダウンロード製品のため返品・返金不可。無料の機能制限版エディタでも使えるが、AIリテイクやボーカルスタイルは使えない。Dreamtonicsのアカウント作成が必要。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 13,
+      "reference_tweets": [
+        {
+          "tweet_id": "1702673342334148990",
+          "url": "https://x.com/i/status/1702673342334148990",
+          "summary": "重音テトが歌う「好きな惣菜発表ドラゴン」の告知",
+          "posted_on": "2023-09-15"
+        },
+        {
+          "tweet_id": "2114741097041903688",
+          "url": "https://x.com/i/status/2114741097041903688",
+          "summary": "必死の顔で車を運転するミク、後ろの席にリン・レンとテトらしいキャラがいる絵",
+          "posted_on": "2026-10-26"
+        }
+      ]
+    },
+    {
+      "name": "初音ミク NT（Ver.2）ダウンロード版",
+      "category": "初音ミク・ボカロ",
+      "why": "「プログラミングで初音ミクのオリジナル曲を作ってみた」投稿や、ボカロ初心者のカバーにいいねしていて、DTMもしている。自分でミクに歌わせる道具として合う。",
+      "description": "クリプトン公式の初音ミクの歌声ソフト。Original++・Dark++・Whisper++の3つの声と、エディタPiapro Studio NT2、Cubase LEが付く。39日間の体験版もある。",
+      "price": 19800,
+      "currency": "JPY",
+      "shop_name": "SONICWIRE（クリプトン）",
+      "shop_url": "https://sonicwire.com/product/virtualsinger/special/mikunt",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "見たのは2026-12-13時点のページの写し。初音ミク V3・V4Xなどを持っていれば15,400円。パッケージ版の値段はページに出ていない。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 14,
+      "reference_tweets": [
+        {
+          "tweet_id": "2027230772621672950",
+          "url": "https://x.com/i/status/2027230772621672950",
+          "summary": "プログラミングで初音ミクのオリジナル曲を作ってみたという投稿",
+          "posted_on": "2026-02-27"
+        },
+        {
+          "tweet_id": "1885902469764718969",
+          "url": "https://x.com/i/status/1885902469764718969",
+          "summary": "the cabs「キェルツェの螺旋」を初音ミクでカバーしたボカロ初心者の投稿",
+          "posted_on": "2025-02-02"
+        },
+        {
+          "tweet_id": "2129540422880162021",
+          "url": "https://x.com/i/status/2129540422880162021",
+          "summary": "ボカクロVol.56の出演DJ公募（合成音声の曲100%）",
+          "posted_on": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "name": "鏡音リン・レン NT ダウンロード版",
+      "category": "初音ミク・ボカロ",
+      "why": "ミクが運転してリン・レン・テトが乗っている絵にいいねしている。ミクだけでなくリン・レンにも歌わせたくなったときの1本。",
+      "description": "クリプトン公式の鏡音リン・レンの歌声ソフト。リンとレンそれぞれにOriginal+とWhisper+の声があり、エディタPiapro Studio NT2とCubase LEが付く。14日間の体験版もある。",
+      "price": 19800,
+      "currency": "JPY",
+      "shop_name": "SONICWIRE（クリプトン）",
+      "shop_url": "https://sonicwire.com/product/virtualsinger/special/rinlennt",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "初音ミク NTを持っている人は16,500円（ログインが必要）。初音ミク NTと両方買うと高いので、まずはどちらか1本がおすすめ。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 15,
+      "reference_tweets": [
+        {
+          "tweet_id": "2114741097041903688",
+          "url": "https://x.com/i/status/2114741097041903688",
+          "summary": "必死の顔で車を運転するミク、後ろの席にリン・レンとテトらしいキャラがいる絵",
+          "posted_on": "2026-10-26"
+        }
+      ]
+    },
+    {
+      "name": "kikuo『Kikuo Miku 3』（CD）",
+      "category": "初音ミク・ボカロ",
+      "why": "kikuoのワンマンライブ「kikuoland」の告知（CDやレコードも出すという内容）にいいねしている。",
+      "description": "ボカロPのkikuoが初音ミクで作った曲をまとめたアルバムの3作目（2013年）。代表曲と珍しい曲の全13曲。kikuo公式ストアではミクのシリーズ0〜7などのCDがどれも1,800円。",
+      "price": 1800,
+      "currency": "JPY",
+      "shop_name": "Kikuo Online Store（公式）",
+      "shop_url": "https://kikuostore.com/en/products/kikuo0045",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "在庫ありは商品ページの写し（2026-11-06）とCD一覧ページの表示による。送料は購入時に別途計算。アナログ盤（2LP、10,000円）は在庫なし。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 16,
+      "reference_tweets": [
+        {
+          "tweet_id": "1611652702769147906",
+          "url": "https://x.com/i/status/1611652702769147906",
+          "summary": "kikuoのワンマンライブ「kikuoland」の告知。CDやレコード、グッズも用意するという内容",
+          "posted_on": "2023-01-07"
+        }
+      ]
+    },
+    {
+      "name": "ELECTROCUTICA「Drain ft.初音ミク」（ダウンロード）",
+      "category": "初音ミク・ボカロ",
+      "why": "「Drain」の投稿でELECTROCUTICAを名乗って10周年、という投稿にいいねしている。",
+      "description": "ex.ELECTROCUTICAのBOOTHで、ボカロ時代の曲を1曲ずつ買える。WAV（CDと同じ音質）とMP3の両方が付く。「L'azur」「Chaining Intention」「Light Snow」など全30曲が並んでいる。",
+      "price": 500,
+      "currency": "JPY",
+      "shop_name": "BOOTH（ex.ELECTROCUTICA）",
+      "shop_url": "https://booth.pm/ja/items/6872281",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "値段は1曲500円。CDではなくダウンロード。BOOTHで買うにはpixivのアカウントが要る。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 17,
+      "reference_tweets": [
+        {
+          "tweet_id": "1169922350306869249",
+          "url": "https://x.com/i/status/1169922350306869249",
+          "summary": "2009年9月4日の「Drain【初音ミクオリジナル】」で初めてELECTROCUTICAを名乗り、結成10周年という投稿",
+          "posted_on": "2019-09-06"
+        }
+      ]
+    },
+    {
+      "name": "sasakure.UK『不謌思戯モノユカシー』（ハイレゾ配信）",
+      "category": "初音ミク・ボカロ",
+      "why": "「sasakure UK…良い…！」という投稿やMVにいいねしている。このアルバムには重音テトが歌う曲も入っている。",
+      "description": "sasakure.UKの2015年のアルバム。IA・GUMI・重音テト（「ゴースト・ライト」）などが歌う曲とインストを合わせて全25曲。ロスレス（16bit/44.1kHz）でダウンロードできる。",
+      "price": 2444,
+      "currency": "JPY",
+      "shop_name": "OTOTOY",
+      "shop_url": "https://ototoy.jp/_/default/p/981968",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "CDではなく配信。CD『トンデモ未来空奏図』初回盤はビックカメラで在庫切れだった。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 18,
+      "reference_tweets": [
+        {
+          "tweet_id": "1175662983315251200",
+          "url": "https://x.com/i/status/1175662983315251200",
+          "summary": "sasakure UK…良い…！という投稿",
+          "posted_on": "2019-09-22"
+        },
+        {
+          "tweet_id": "1161277844808450048",
+          "url": "https://x.com/i/status/1161277844808450048",
+          "summary": "sasakure.UK × メゾネットメゾン「ムーア」のMV",
+          "posted_on": "2019-08-13"
+        }
+      ]
+    },
+    {
+      "name": "sasakure.UK『エルゴスム』（ハイレゾ配信）",
+      "category": "初音ミク・ボカロ",
+      "why": "sasakure.UKの曲やMVに何度もいいねしていて、「ワンダーラスト」10周年の投稿にもいいねしている。",
+      "description": "約6年ぶりのボカロのアルバムで、新曲3曲を含む全10曲（2019年12月31日配信）。24bit/48kHzのハイレゾで買える。",
+      "price": 4000,
+      "currency": "JPY",
+      "shop_name": "OTOTOY",
+      "shop_url": "https://ototoy.jp/_/default/p/525182",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "配信のみ。1曲ずつなら455円。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 19,
+      "reference_tweets": [
+        {
+          "tweet_id": "1091677840733483009",
+          "url": "https://x.com/i/status/1091677840733483009",
+          "summary": "「ワンダーラスト」投稿から10周年の投稿",
+          "posted_on": "2019-02-02"
+        },
+        {
+          "tweet_id": "1620342372663169024",
+          "url": "https://x.com/i/status/1620342372663169024",
+          "summary": "sasakure.UKがアニメ「犬と少年」のテーマ曲「AINOUTA」を作ったという告知",
+          "posted_on": "2023-01-31"
+        }
+      ]
+    },
+    {
+      "name": "wowaka『アンハッピーリフレイン』（CD・中古）",
+      "category": "初音ミク・ボカロ",
+      "why": "wowakaさんが亡くなったことに触れた投稿に2回いいねしている。ボカロ全盛期の代表作の1枚。",
+      "description": "wowaka（現実逃避P）が2011年に出した初音ミクのアルバム。今は中古のプレミア品。",
+      "price": 139.97,
+      "currency": "USD",
+      "shop_name": "eBay",
+      "shop_url": "https://www.ebay.com/p/207749027",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "見られたのはeBayの出品だけ（13件、ほぼ中古）。最安は139.97ドル＋送料23ドル。日本への発送や関税は出品ごとに確認が必要。国内の中古店の値段は今回たしかめられなかった。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 20,
+      "reference_tweets": [
+        {
+          "tweet_id": "1199535426677002240",
+          "url": "https://x.com/i/status/1199535426677002240",
+          "summary": "亡くなったwowakaさんやsamfreeさんのアカウントは消さないでほしいという投稿",
+          "posted_on": "2019-11-27"
+        },
+        {
+          "tweet_id": "1356587099038703619",
+          "url": "https://x.com/i/status/1356587099038703619",
+          "summary": "wowakaくんもいなくなり…という、ボカロ界隈の昔を振り返る投稿",
+          "posted_on": "2021-02-02"
+        }
+      ]
+    },
+    {
       "name": "リメイク版『ToHeart』（Switch／Steam）",
       "category": "ゼロ年代美少女ゲーム",
       "why": "ToHeartのファンアートや、ToHeart2 DX PLUSの広告バナー、Leafの当時物の投稿にいいねしている。",
@@ -150,6 +638,11 @@
       "shop_url": "https://store.steampowered.com/app/3380520/ToHeart/",
       "deadline": null,
       "checked_on": "2026-12-14（3,080円はダウンロード版の発売時の値段。今の円の値段は未確認）",
+      "notes": null,
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 21,
       "reference_tweets": [
         {
           "tweet_id": "2123468774066344262",
@@ -182,6 +675,11 @@
       "shop_url": "https://automaton-media.com/articles/newsjp/20260920-468953/",
       "deadline": "予約未開始",
       "checked_on": "2026-12-14",
+      "notes": null,
+      "status": "値段未確認",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 22,
       "reference_tweets": [
         {
           "tweet_id": "2101507286632190332",
@@ -198,92 +696,367 @@
       ]
     },
     {
-      "name": "ポケモンカード プテラex ☆ 055/080（ADV）",
-      "category": "ポケカ",
-      "why": "このプテラexの画像にいいねしていて、イラストは「黒が強い感じがたまらん」と書いていた Hikaru Koike さん。",
-      "description": "ADV期の第1弾のex。カードラッシュで状態C 6,980円、B 9,980円、A- 12,800円、状態表記なし13,800円、PSA10 39,800円。在庫数はページに出ていない。",
-      "price": 6980,
+      "name": "CROSS†CHANNEL ～For all people～ 限定版（Nintendo Switch）",
+      "category": "ゼロ年代美少女ゲーム",
+      "why": "ケロQやすば日々など「尖ったゼロ年代エロゲ」の話題によくいいねしていて、CROSS†CHANNELをクリアした人の投稿にもいいねしているから。田中ロミオの代表作を今の機械で遊べる。",
+      "description": "2003年の名作ノベルゲーム『CROSS†CHANNEL』の全年齢版を、Switch向けに作り直したもの（2025年12月4日発売）。限定版は特典付きのセット。ソフマップの新品で、店舗の特典はもう終わっている。",
+      "price": 14830,
       "currency": "JPY",
-      "shop_name": "カードラッシュ",
-      "shop_url": "https://www.cardrush-pokemon.jp/product-list?keyword=%E3%83%97%E3%83%86%E3%83%A9ex%E3%80%90%E2%98%86%E3%80%91%7B055%2F080%7D",
+      "shop_name": "ソフマップ・ドットコム",
+      "shop_url": "https://www.sofmap.com/product_detail.aspx?sku=101737121",
       "deadline": null,
-      "checked_on": "2026-12-14（在庫数は不明）",
+      "checked_on": "2026-12-14",
+      "notes": "数量限定・1人1点まで。ページの表示では通常24時間以内に出荷。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 23,
       "reference_tweets": [
         {
-          "tweet_id": "2115451019404398928",
-          "url": "https://x.com/i/status/2115451019404398928",
-          "summary": "プテラex（ADV期のシルバー枠ex）の画像と絵の拡大",
-          "posted_on": "2026-10-28"
+          "tweet_id": "2026869889445892545",
+          "url": "https://x.com/i/status/2026869889445892545",
+          "summary": "CROSS†CHANNELをクリアしたばかりの人が、オタク的な絵画作品に重ねて感想を書いた投稿",
+          "posted_on": "2026-02-26"
         },
         {
-          "tweet_id": "2105726661337714896",
-          "url": "https://x.com/i/status/2105726661337714896",
-          "summary": "ルビサファ時代のポケカのイラストレーター Hikaru Koike が気になる、黒が強い感じがたまらんという投稿",
-          "posted_on": "2026-10-01"
+          "tweet_id": "2102631404316291109",
+          "url": "https://x.com/i/status/2102631404316291109",
+          "summary": "ある作品が euphoria やすば日々よりも尖っていると笑う投稿（ゼロ年代エロゲの尖り具合の話）",
+          "posted_on": "2026-09-23"
+        }
+      ]
+    },
+    {
+      "name": "二重影（ドリームキャスト版・中古）",
+      "category": "ゼロ年代美少女ゲーム",
+      "why": "「26年前の今日は二重影の発売日」というケロQ作品の記念投稿にいいねしていて、ドリームキャスト本体の珍しいモデルにもいいねしているから。ケロQ×ドリキャスの組み合わせで、ゲームとしても棚に飾る物としても楽しめる。",
+      "description": "ケロQの2作目『二重影』の家庭用移植版（ドリームキャスト、発売元はプリンセスソフト）。呪われた島を舞台にした伝奇バトルもののノベルゲーム。駿河屋に中古が26件ほど出ていて、安いものは1,210円から。",
+      "price": 1210,
+      "currency": "JPY",
+      "shop_name": "駿河屋",
+      "shop_url": "https://www.suruga-ya.jp/product/other/142000501",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "価格は最安の店舗出品（駿河屋七ッ島店、中古）。店舗によって1,210〜2,420円、ケース破損などの状態差あり。遊ぶにはドリームキャスト本体が必要。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 24,
+      "reference_tweets": [
+        {
+          "tweet_id": "2127057495650603229",
+          "url": "https://x.com/i/status/2127057495650603229",
+          "summary": "26年前の今日は『二重影』（ケロQ）の発売日、という記念投稿",
+          "posted_on": "2026-11-29"
         },
         {
-          "tweet_id": "2126793787074847098",
-          "url": "https://x.com/i/status/2126793787074847098",
-          "summary": "ADV〜DP期のexとLV.Xを並べたバインダー",
+          "tweet_id": "1384876705999990784",
+          "url": "https://x.com/i/status/1384876705999990784",
+          "summary": "ハローキティ ピンクエディションのドリームキャスト（1999年）の写真",
+          "posted_on": "2021-04-21"
+        }
+      ]
+    },
+    {
+      "name": "ToHeart2 オリジナル・サウンドトラック（中古CD）",
+      "category": "ゼロ年代美少女ゲーム",
+      "why": "ToHeart2 DX PLUS の2011年の広告バナーや、ToHeartの絵にいいねしていて、Leaf作品の「あの頃の空気」が好きだから。リメイク版ToHeart（別リストにあり）と違い、こちらは2の音楽。",
+      "description": "Leafの恋愛ゲーム『ToHeart2』の音楽をまとめたサウンドトラックCD。ブックオフの中古で、定価3,142円のところ990円。",
+      "price": 990,
+      "currency": "JPY",
+      "shop_name": "ブックオフ公式オンラインストア",
+      "shop_url": "https://shopping.bookoff.co.jp/used/0010017315",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "ページの表示は「在庫わずか」。発送は1〜5日、店舗受け取りもできる。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 25,
+      "reference_tweets": [
+        {
+          "tweet_id": "1859055920736870799",
+          "url": "https://x.com/i/status/1859055920736870799",
+          "summary": "ToHeart2 DX PLUS の広告バナー（2011年）の画像",
+          "posted_on": "2024-11-20"
+        },
+        {
+          "tweet_id": "2123468774066344262",
+          "url": "https://x.com/i/status/2123468774066344262",
+          "summary": "ToHeartの依頼イラスト（skeb）納品の投稿",
+          "posted_on": "2026-11-19"
+        }
+      ]
+    },
+    {
+      "name": "リトルバスターズ！Converted Edition（PS Vita・中古）",
+      "category": "ゼロ年代美少女ゲーム",
+      "why": "麻枝准さんの訃報（2026年12月）に関する投稿に何度もいいねしていて、リトバスのクドが並ぶフィギュア棚の写真にもいいねしているから。麻枝さんのシナリオと音楽を、手元の携帯ゲーム機で振り返れる。",
+      "description": "Keyの『リトルバスターズ！』の全年齢版をPS Vitaに移植したもの。ブックオフの中古で2,530円（定価6,380円）、多くの店舗に在庫がある。",
+      "price": 2530,
+      "currency": "JPY",
+      "shop_name": "ブックオフ公式オンラインストア",
+      "shop_url": "https://shopping.bookoff.co.jp/used/0016775297",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "遊ぶにはPS Vita本体が必要。PSP版（990円）は在庫なしだった。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 26,
+      "reference_tweets": [
+        {
+          "tweet_id": "2130223194565226513",
+          "url": "https://x.com/i/status/2130223194565226513",
+          "summary": "シナリオライター麻枝准さんが51歳で亡くなったというニュース",
+          "posted_on": "2026-12-08"
+        },
+        {
+          "tweet_id": "2130210788732481989",
+          "url": "https://x.com/i/status/2130210788732481989",
+          "summary": "ビジュアルアーツ／Keyによる麻枝准さん逝去の報告",
+          "posted_on": "2026-12-08"
+        },
+        {
+          "tweet_id": "2126699971080790114",
+          "url": "https://x.com/i/status/2126699971080790114",
+          "summary": "リトバスのクド（能美クドリャフカ）を含む銀髪キャラのフィギュア棚の写真（画像いいね26番）",
           "posted_on": "2026-11-28"
         }
       ]
     },
     {
-      "name": "SEIKO × BEAMS『TC208』目覚まし時計（シルバー）",
-      "category": "Y2Kの銀色の物",
-      "why": "SEIKOのレトロな掛け時計の画像に「NEEEED」付きでいいねしていて、銀色のY2Kプロダクトにもいいねが多い。",
-      "description": "セイコーのダイバーズウォッチの形をそのまま置時計にしたもの。回転ベゼル、ライト、蓄光の針、スヌーズ付きアラーム。プラスチック製。ブラックもあり、ブルーは在庫なし。",
-      "price": 6600,
+      "name": "クドわふたー Converted Edition（Nintendo Switch）",
+      "category": "ゼロ年代美少女ゲーム",
+      "why": "銀髪キャラのフィギュア棚でクドが目立つ写真にいいねしていて、Key作品への思い入れも強いから。リトバスのクドが主人公のスピンオフで、クド好きにはまっすぐ刺さる。",
+      "description": "『リトルバスターズ！』の能美クドリャフカを主役にしたKeyのスピンオフ作品を、Switch向けに全年齢版にしたもの（2023年11月22日発売）。ネオウィングで5,280円。",
+      "price": 5280,
       "currency": "JPY",
-      "shop_name": "BEAMS（bPr BEAMS）",
-      "shop_url": "https://www.beams.co.jp/en/item/bprbeams/watch/33210026133/",
+      "shop_name": "ネオウィング（Neowing）",
+      "shop_url": "https://www.neowing.co.jp/product/HAC-P-BENLA",
       "deadline": null,
-      "checked_on": "2026-12-14（シルバーは前日時点で在庫あり）",
+      "checked_on": "2026-12-14",
+      "notes": "出荷目安は「お取り寄せ：2〜4週間」。ページに税込の明記はないが、希望小売価格（税込5,280円）と同じ額。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 27,
       "reference_tweets": [
         {
-          "tweet_id": "2126137432240214044",
-          "url": "https://x.com/i/status/2126137432240214044",
-          "summary": "SEIKOのレトロな掛け時計（青い角丸枠・クリーム色の文字盤）",
-          "posted_on": "2026-11-27"
+          "tweet_id": "2126699971080790114",
+          "url": "https://x.com/i/status/2126699971080790114",
+          "summary": "クドを含む銀髪キャラのフィギュアを並べた棚の写真（画像いいね26番）",
+          "posted_on": "2026-11-28"
         },
         {
-          "tweet_id": "2127903510167720366",
-          "url": "https://x.com/i/status/2127903510167720366",
-          "summary": "銀色の車にAphex Twinロゴ形のテールランプ",
-          "posted_on": "2026-12-01"
+          "tweet_id": "2130210788732481989",
+          "url": "https://x.com/i/status/2130210788732481989",
+          "summary": "ビジュアルアーツ／Keyによる麻枝准さん逝去の報告",
+          "posted_on": "2026-12-08"
         }
       ]
     },
     {
-      "name": "Teenage Engineering EP-133 K.O. II",
-      "category": "ガジェット",
-      "why": "Teenage EngineeringのEP/BC-1の動画や新作の投稿にいいねしている。ボカクロやDJの曲作りにも使える。",
-      "description": "Teenage Engineeringのサンプラー兼シーケンサー。グレー。",
-      "price": 55000,
+      "name": "らき☆すた フィギュアコレクション 泉こなた＆柊かがみ サキュバスチアコスver.",
+      "category": "ゼロ年代美少女ゲーム",
+      "why": "このフィギュアの発売告知そのものにいいねしていて、2007〜08年のアキバのらき☆すた写真や鷲宮の柊つかさ像にもいいねしているから。",
+      "description": "『らき☆すた』のこなたとかがみを、サキュバス風のチア衣装で立体化したプライズ系フィギュア（2026年9月25日発売と記載）。ゲームセンターの景品として出た物なので、今は通販や中古で探す形になる。",
+      "price": null,
       "currency": "JPY",
-      "shop_name": "BEAMS RECORDS",
-      "shop_url": "https://www.beams.co.jp/en/item/beamsrecords/interior/29740057539",
+      "shop_name": "価格比較ページ（ゲームペディア プレミアム）",
+      "shop_url": "https://premium.gamepedia.jp/hobby/shopping-items/AB0GZ9ND1YB",
       "deadline": null,
-      "checked_on": "日付不明のページの写し（残り1点の表示。在庫は要確認）",
+      "checked_on": "2026-12-14",
+      "notes": "開けたのは価格比較ページだけで、Amazon・DMMなどの新品価格は表示されず確かめられなかった。中古の最安4,500円という表示もあったが同時に「在庫なし」とあり、確かでない。",
+      "status": "値段未確認",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 28,
       "reference_tweets": [
         {
-          "tweet_id": "2123814432702947785",
-          "url": "https://x.com/i/status/2123814432702947785",
-          "summary": "Teenage Engineering EP/BC-1 を動かしてみた動画",
-          "posted_on": "2026-11-20"
+          "tweet_id": "2048710264074490272",
+          "url": "https://x.com/i/status/2048710264074490272",
+          "summary": "2026年9月発売のプライズ『らき☆すた』サキュバスチアコスVer.（かがみ・こなた）の告知",
+          "posted_on": "2026-04-27"
         },
         {
-          "tweet_id": "1821401144431972811",
-          "url": "https://x.com/i/status/1821401144431972811",
-          "summary": "Teenage Engineeringの新作に見えるという投稿",
-          "posted_on": "2024-08-08"
+          "tweet_id": "1788338758318006488",
+          "url": "https://x.com/i/status/1788338758318006488",
+          "summary": "外付けHDDから出てきた2007〜2008年のらき☆すたのアキバ写真",
+          "posted_on": "2024-05-08"
+        },
+        {
+          "tweet_id": "2125397978148155613",
+          "url": "https://x.com/i/status/2125397978148155613",
+          "summary": "鷲宮の柊つかさ像がサンタ衣装に着替えたという久喜市観光協会の投稿",
+          "posted_on": "2026-11-25"
+        }
+      ]
+    },
+    {
+      "name": "安倍吉俊画集『an omnipresence in wired』lain 復刻版",
+      "category": "lain・ワイヤード",
+      "why": "lainへのいいねは2018年から2026年まで途切れず、lainの本を幻想美術書と並べた棚の画像にもいいねしている。",
+      "description": "復刊ドットコム、A4変・上製・128ページ。元のクリアケースは付かない。送料無料。",
+      "price": 6490,
+      "currency": "JPY",
+      "shop_name": "復刊ドットコム",
+      "shop_url": "https://www.fukkan.com/fk/CartSearchDetail?i_no=68326660",
+      "deadline": null,
+      "checked_on": "2026-12-14（在庫13点）",
+      "notes": null,
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 29,
+      "reference_tweets": [
+        {
+          "tweet_id": "2115046573445144618",
+          "url": "https://x.com/i/status/2115046573445144618",
+          "summary": "NHKにようこその岬のアクスタを、ミュシャやlainの本など幻想美術書の棚に飾った写真",
+          "posted_on": "2026-10-27"
+        },
+        {
+          "tweet_id": "2092489319026237583",
+          "url": "https://x.com/i/status/2092489319026237583",
+          "summary": "lain全13話の特別上映とラフォーレ原宿のポップアップの告知",
+          "posted_on": "2026-08-26"
+        },
+        {
+          "tweet_id": "2084121139274784974",
+          "url": "https://x.com/i/status/2084121139274784974",
+          "summary": "岩倉玲音が秋葉原駅の壁広告に登場",
+          "posted_on": "2026-08-03"
+        }
+      ]
+    },
+    {
+      "name": "serial experiments lain × messa DC1051 Tシャツ -BLACK-（予約）",
+      "category": "lain・ワイヤード",
+      "why": "lain 28周年の告知や、PS1版lainのメモリーカードの写真にいいねしているから。PS1版ゲームの絵をシルクスクリーンで刷ったTシャツで、ゲーム版好きに向いている。",
+      "description": "1998年のPS1版ゲーム『serial experiments lain』のイラスト（玲音が作った「お父さん」に抱かれる場面）を使ったTシャツ。綿100％・6.0オンスの厚手生地。S〜2XLまで予約できる。",
+      "price": 8580,
+      "currency": "JPY",
+      "shop_name": "messa store（メッサストア）",
+      "shop_url": "https://h-messa.com/items/6b1b80c0cabab28cefd8d65d",
+      "deadline": "2026-12-21 23:59（予約受付の終わり）",
+      "checked_on": "2026-12-14",
+      "notes": "予約販売。お届けは2027年2月上旬〜中旬の予定。送料は別。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 30,
+      "reference_tweets": [
+        {
+          "tweet_id": "2073965168363733139",
+          "url": "https://x.com/i/status/2073965168363733139",
+          "summary": "lain 28周年の始まりと新グッズ公開の予告",
+          "posted_on": "2026-07-06"
+        },
+        {
+          "tweet_id": "1467860940402143241",
+          "url": "https://x.com/i/status/1467860940402143241",
+          "summary": "PS1版lainのメモリーカードの写真",
+          "posted_on": "2021-12-06"
+        }
+      ]
+    },
+    {
+      "name": "serial experiments lain × messa Wired Maiden 刺繍ジップパーカー -BLACK-（ぐるぐるれいん）",
+      "category": "lain・ワイヤード",
+      "why": "「ぐるぐるれいん」の絵そのものにいいねしていて、デザイナーズ服（chloma・HATRA）も好きだから。コードに巻かれた玲音を厚い刺繍で表したパーカーで、アニメグッズと服好きの両方に合う。",
+      "description": "lain第11話の、コードに巻かれてワイヤードにつながる「ぐるぐる玲音」を、全部刺繍で再現したジップパーカー。12.4オンスの厚い裏起毛で、刺繍は群馬・桐生の工場。",
+      "price": 23100,
+      "currency": "JPY",
+      "shop_name": "messa store（メッサストア）",
+      "shop_url": "https://h-messa.com/items/692907ac849bba360fd39c31",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "S・M・L・XLは売り切れ（再入荷のお知らせ登録のみ）。カートに入れられるのは2XLだけ。身長190cmなら2XLが合う可能性があるが、サイズ表は要確認。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 31,
+      "reference_tweets": [
+        {
+          "tweet_id": "1857076026595267008",
+          "url": "https://x.com/i/status/1857076026595267008",
+          "summary": "「ぐるぐるれいん #lain」というイラスト投稿",
+          "posted_on": "2024-11-14"
+        },
+        {
+          "tweet_id": "2073965168363733139",
+          "url": "https://x.com/i/status/2073965168363733139",
+          "summary": "lain 28周年の新グッズ公開予告",
+          "posted_on": "2026-07-06"
+        }
+      ]
+    },
+    {
+      "name": "serial experiments lain × messa 岩倉玲音 着せ替えぬいぐるみドール（制服 ゲーム版）",
+      "category": "lain・ワイヤード",
+      "why": "lain 28周年の告知にいいねしていて、好きな物を棚にぎっしり並べた写真にもよくいいねしているから。手のひらサイズで、棚にもバッグにも置ける。",
+      "description": "lain 28周年記念の、全高約17cmのぬいぐるみドール。頭と手足が動き、クマパジャマなどに着せ替えできる。上にボールチェーンが付いていてマスコットにもなる。",
+      "price": 5940,
+      "currency": "JPY",
+      "shop_name": "messa store（メッサストア）",
+      "shop_url": "https://h-messa.com/items/6a3d337b9353259f3614fb1c",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "「カートに入れる」ボタンは出ているが、在庫数・発送時期の表示はなし。同じシリーズのクマパジャマ版は売り切れ、ペルソナ版は5,940円で掲載あり。送料は別。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 32,
+      "reference_tweets": [
+        {
+          "tweet_id": "2073965168363733139",
+          "url": "https://x.com/i/status/2073965168363733139",
+          "summary": "lain 28周年の始まりと新グッズ公開の予告",
+          "posted_on": "2026-07-06"
+        },
+        {
+          "tweet_id": "2084121139274784974",
+          "url": "https://x.com/i/status/2084121139274784974",
+          "summary": "岩倉玲音が秋葉原駅構内の壁広告に登場した、という投稿",
+          "posted_on": "2026-08-03"
+        }
+      ]
+    },
+    {
+      "name": "Cyberia Layer:07（CD）／WASEI \"JJ\" CHIKADA",
+      "category": "lain・ワイヤード",
+      "why": "lain 20周年のJJ presents『Cyberia Layer_2』のジャケット公開や、クラブサイベリアの告知にいいねしていて、lainとクラブ音楽の両方が好きだから。",
+      "description": "lainのクラブ「サイベリア」から生まれた、WASEI JJ CHIKADAによる電子音楽アルバムのシリーズ第7弾。安倍吉俊さんのアートワークで、B4ポスター付きの公式ライセンス品。",
+      "price": 42,
+      "currency": "USD",
+      "shop_name": "JumpIchiban",
+      "shop_url": "https://jumpichiban.com/products/audio-4573490830090",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "価格は米ドル（42ドル）で、海外の通販サイト。日本への送料や支払い方法はページで確かめていない。国内店での販売は、検索の上限に達したため確かめられなかった。同じ店に Cyberia Layer 03 のCD（37ドル、在庫あり）もある。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 33,
+      "reference_tweets": [
+        {
+          "tweet_id": "1010111878259855366",
+          "url": "https://x.com/i/status/1010111878259855366",
+          "summary": "lain 20周年記念のJJ presents『Cyberia Layer_2』、安倍吉俊デザインのジャケット公開",
+          "posted_on": "2018-06-22"
+        },
+        {
+          "tweet_id": "1182660814873993217",
+          "url": "https://x.com/i/status/1182660814873993217",
+          "summary": "クラブサイベリア（lain 21周年）のメインビジュアル公開",
+          "posted_on": "2019-10-11"
         }
       ]
     },
     {
       "name": "こかむも『アビスマル』2巻",
-      "category": "本",
+      "category": "本・漫画",
       "why": "2巻の表紙の投稿と書影の画像にいいねしていて、『ぬるめた』もずっと追っている。",
       "description": "KADOKAWA 青騎士コミックス、B6・242ページ、2026年11月20日発売。KADOKAWAストアは在庫あり・特典付き（中身は記載なし）。",
       "price": 1034,
@@ -292,6 +1065,11 @@
       "shop_url": "https://store.kadokawa.co.jp/shop/g/g322606001296/",
       "deadline": null,
       "checked_on": "2026-12-14",
+      "notes": null,
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 34,
       "reference_tweets": [
         {
           "tweet_id": "2115641112144798097",
@@ -314,34 +1092,1966 @@
       ]
     },
     {
-      "name": "安倍吉俊画集『an omnipresence in wired』lain 復刻版",
-      "category": "本",
-      "why": "lainへのいいねは2018年から2026年まで途切れず、lainの本を幻想美術書と並べた棚の画像にもいいねしている。",
-      "description": "復刊ドットコム、A4変・上製・128ページ。元のクリアケースは付かない。送料無料。",
-      "price": 6490,
+      "name": "またぞろ。（幌田）単行本",
+      "category": "本・漫画",
+      "why": "連載の告知から単行本、グッズ、4コマオブザイヤー1位まで約20件いいねしていて、ずっと追いかけている作品だから。",
+      "description": "高校を留年した女の子たちを描く、まんがタイムきららの4コマ漫画。2021年に4コマオブザイヤー新刊部門1位、次にくるマンガ大賞に2年続けてノミネートされた。手元にない巻や、店舗特典付きの版をそろえる候補。",
+      "price": null,
       "currency": "JPY",
-      "shop_name": "復刊ドットコム",
-      "shop_url": "https://www.fukkan.com/fk/CartSearchDetail?i_no=68326660",
+      "shop_name": null,
+      "shop_url": null,
       "deadline": null,
-      "checked_on": "2026-12-14（在庫13点）",
+      "checked_on": "2026-12-14",
+      "notes": "検索の上限（この回の共有分）に達したため、販売ページを開いて値段・在庫を確かめられなかった。書店の通販で確認が必要。何巻まで出ているかも未確認（3巻の発売告知まではいいねで確認）。",
+      "status": "値段未確認",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 35,
       "reference_tweets": [
         {
-          "tweet_id": "2115046573445144618",
-          "url": "https://x.com/i/status/2115046573445144618",
-          "summary": "NHKにようこその岬のアクスタを、ミュシャやlainの本など幻想美術書の棚に飾った写真",
-          "posted_on": "2026-10-27"
+          "tweet_id": "1700061912468242659",
+          "url": "https://x.com/i/status/1700061912468242659",
+          "summary": "『またぞろ。』3巻と描き下ろしTシャツ・ICカードステッカーの発売告知",
+          "posted_on": "2023-09-08"
         },
         {
-          "tweet_id": "2092489319026237583",
-          "url": "https://x.com/i/status/2092489319026237583",
-          "summary": "lain全13話の特別上映とラフォーレ原宿のポップアップの告知",
-          "posted_on": "2026-08-26"
+          "tweet_id": "1476190213395591168",
+          "url": "https://x.com/i/status/1476190213395591168",
+          "summary": "4コマオブザイヤー2021で『またぞろ。』が新刊部門1位",
+          "posted_on": "2021-12-29"
+        }
+      ]
+    },
+    {
+      "name": "フォロよ（幌田）単行本",
+      "category": "本・漫画",
+      "why": "『またぞろ。』の作者・幌田さんの次の連載で、その最終回のお知らせにもいいねしているから。",
+      "description": "幌田さんが『またぞろ。』の後に描いた月刊連載。2023年7月に最終回を迎えた。",
+      "price": null,
+      "currency": "JPY",
+      "shop_name": null,
+      "shop_url": null,
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "検索の上限（この回の共有分）に達したため、販売ページを開いて値段・在庫を確かめられなかった。書店の通販で確認が必要。単行本の巻数・出版社も確かめられていない。",
+      "status": "値段未確認",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 36,
+      "reference_tweets": [
+        {
+          "tweet_id": "1684901961827823616",
+          "url": "https://x.com/i/status/1684901961827823616",
+          "summary": "月刊連載『フォロよ』が今月で最終回というお知らせ",
+          "posted_on": "2023-07-28"
+        }
+      ]
+    },
+    {
+      "name": "ぬるめた（こかむも）単行本",
+      "category": "本・漫画",
+      "why": "2027年のアニメ化決定に連続でいいねしていて、同じ作者の『アビスマル』も追っているから。アニメの前に原作をそろえておける。",
+      "description": "人造人間の「くるみ」とまわりの人たちのドタバタを描く、まんがタイムきららMAXの漫画。3巻はゲームのパッケージ風の表紙。2027年にアニメ化が決まっている。",
+      "price": null,
+      "currency": "JPY",
+      "shop_name": null,
+      "shop_url": null,
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "検索の上限（この回の共有分）に達したため、販売ページを開いて値段・在庫を確かめられなかった。書店の通販で確認が必要。3巻（2023年1月26日発売）以降の巻数は未確認。『アビスマル』2巻は別リストにあるので除いた。",
+      "status": "値段未確認",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 37,
+      "reference_tweets": [
+        {
+          "tweet_id": "2111789392557899909",
+          "url": "https://x.com/i/status/2111789392557899909",
+          "summary": "『ぬるめた』2027年アニメ化決定の告知",
+          "posted_on": "2026-10-18"
         },
         {
-          "tweet_id": "2084121139274784974",
-          "url": "https://x.com/i/status/2084121139274784974",
-          "summary": "岩倉玲音が秋葉原駅の壁広告に登場",
-          "posted_on": "2026-08-03"
+          "tweet_id": "1608054905197006848",
+          "url": "https://x.com/i/status/1608054905197006848",
+          "summary": "『ぬるめた』3巻の表紙公開（ゲームパッケージ風）",
+          "posted_on": "2022-12-28"
+        }
+      ]
+    },
+    {
+      "name": "よつばと！16巻（あずまきよひこ）",
+      "category": "本・漫画",
+      "why": "4年ぶりの新刊の発売決定や、ファンによるアニメ企画のティーザーにいいねしているから。",
+      "description": "5歳のよつばの毎日を描く、ほのぼのした日常漫画。16巻は4年ぶりの新刊として2025年2月26日に出た。",
+      "price": null,
+      "currency": "JPY",
+      "shop_name": null,
+      "shop_url": null,
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "検索の上限（この回の共有分）に達したため、販売ページを開いて値段・在庫を確かめられなかった。書店の通販で確認が必要。発売日は根拠ツイート（公式の告知）による。17巻以降が出ているかは未確認。",
+      "status": "値段未確認",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 38,
+      "reference_tweets": [
+        {
+          "tweet_id": "1867419186580140058",
+          "url": "https://x.com/i/status/1867419186580140058",
+          "summary": "『よつばと！』4年ぶりの新刊が2025年2月26日に発売決定",
+          "posted_on": "2024-12-13"
+        },
+        {
+          "tweet_id": "2067412309690249703",
+          "url": "https://x.com/i/status/2067412309690249703",
+          "summary": "『よつばと！』のファンによるアニメ企画のティーザー",
+          "posted_on": "2026-06-18"
+        }
+      ]
+    },
+    {
+      "name": "終わりつづけるぼくらのための（岩倉文也、装画 つくみず）",
+      "category": "本・漫画",
+      "why": "『インターネット2』を作った岩倉文也さんの小説集で、装画と挿絵が『少女終末旅行』のつくみずさんだから。lain・ワイヤード系とつくみずの両方の好みに重なる。",
+      "description": "終末に彩られた幻想の世界を80編の短い話にした小説集（星海社、2021年2月17日発売と告知）。表紙と挿絵をつくみずさんが描いている。",
+      "price": null,
+      "currency": "JPY",
+      "shop_name": null,
+      "shop_url": null,
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "検索の上限（この回の共有分）に達したため、販売ページを開いて値段・在庫を確かめられなかった。書店の通販で確認が必要。新品で手に入るかどうかも未確認。",
+      "status": "値段未確認",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 39,
+      "reference_tweets": [
+        {
+          "tweet_id": "1352952643799248896",
+          "url": "https://x.com/i/status/1352952643799248896",
+          "summary": "星海社『終わりつづけるぼくらのための』書影公開、装画はつくみず",
+          "posted_on": "2021-01-23"
+        },
+        {
+          "tweet_id": "1207600571126931457",
+          "url": "https://x.com/i/status/1207600571126931457",
+          "summary": "岩倉文也さんとにゃるらさんの同人誌『インターネット2』再入荷",
+          "posted_on": "2019-12-19"
+        }
+      ]
+    },
+    {
+      "name": "ポケモンカード プテラex ☆ 055/080（ADV）",
+      "category": "ポケカ",
+      "why": "このプテラexの画像にいいねしていて、イラストは「黒が強い感じがたまらん」と書いていた Hikaru Koike さん。",
+      "description": "ADV期の第1弾のex。カードラッシュで状態C 6,980円、B 9,980円、A- 12,800円、状態表記なし13,800円、PSA10 39,800円。在庫数はページに出ていない。",
+      "price": 6980,
+      "currency": "JPY",
+      "shop_name": "カードラッシュ",
+      "shop_url": "https://www.cardrush-pokemon.jp/product-list?keyword=%E3%83%97%E3%83%86%E3%83%A9ex%E3%80%90%E2%98%86%E3%80%91%7B055%2F080%7D",
+      "deadline": null,
+      "checked_on": "2026-12-14（在庫数は不明）",
+      "notes": null,
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 40,
+      "reference_tweets": [
+        {
+          "tweet_id": "2115451019404398928",
+          "url": "https://x.com/i/status/2115451019404398928",
+          "summary": "プテラex（ADV期のシルバー枠ex）の画像と絵の拡大",
+          "posted_on": "2026-10-28"
+        },
+        {
+          "tweet_id": "2105726661337714896",
+          "url": "https://x.com/i/status/2105726661337714896",
+          "summary": "ルビサファ時代のポケカのイラストレーター Hikaru Koike が気になる、黒が強い感じがたまらんという投稿",
+          "posted_on": "2026-10-01"
+        },
+        {
+          "tweet_id": "2126793787074847098",
+          "url": "https://x.com/i/status/2126793787074847098",
+          "summary": "ADV〜DP期のexとLV.Xを並べたバインダー",
+          "posted_on": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "name": "ポケモンカード ルギアex ☆ 090/106（PCG4『金の空、銀の海』）状態C",
+      "category": "ポケカ",
+      "why": "いいねしたバインダー写真の主役がルギアexで、ADV期の銀枠 ex は本人が一番好きな時代の絵柄です。",
+      "description": "2005年ごろの拡張パック『金の空、銀の海』に入っていた、☆マーク付きのいちばんレアなルギアexです。今のポケカにはない立体CGっぽい絵と銀色の枠が特徴です。状態Cは傷やスレがはっきりある個体で、そのぶん安めです。",
+      "price": 69800,
+      "currency": "JPY",
+      "shop_name": "カードラッシュ（ポケモン）",
+      "shop_url": "https://www.cardrush-pokemon.jp/product/39177",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "開いたページは「再入荷を知らせる」表示で、今は売り切れ（在庫数の表示なし）。値段は売り切れ時点の販売価格。同じカードの状態A-は123,000円、別ページの美品は138,000円でいずれも売り切れ。入荷待ちかフリマ・店頭で探す前提。",
+      "status": "売り切れ",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 41,
+      "reference_tweets": [
+        {
+          "tweet_id": "2126793787074847098",
+          "url": "https://x.com/i/status/2126793787074847098",
+          "summary": "ADV〜DP期のポケカ ex と LV.X（ルギアex・ガブリアスLV.X・パルキアLV.X など）を並べたバインダーの写真",
+          "posted_on": "2026-11-28"
+        },
+        {
+          "tweet_id": "2094281072091725907",
+          "url": "https://x.com/i/status/2094281072091725907",
+          "summary": "ポケカの「☆」シリーズが復活するという告知",
+          "posted_on": "2026-08-31"
+        }
+      ]
+    },
+    {
+      "name": "ポケモンカード ガブリアスLV.X ★（DP期）状態A-",
+      "category": "ポケカ",
+      "why": "いいねしたバインダーにガブリアスLV.Xが入っていて、LV.X はDP期の旧絵柄そのものだからです。",
+      "description": "2007〜2008年のDP（ダイヤモンド・パール）期に登場した「LV.X」というしくみのカードで、ガブリアスの迫力ある絵が人気です。状態A-は製造時の裁断のあらさが少しある程度の、きれいめの個体です。",
+      "price": 6990,
+      "currency": "JPY",
+      "shop_name": "カードラッシュ（ポケモン）",
+      "shop_url": "https://www.cardrush-pokemon.jp/product/58660",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "ページは「再入荷を知らせる」表示で、今は売り切れ。同じカードのプロモ版（058/DP-P）は状態C 3,480円・状態B 5,980円・美品11,800円で、こちらもすべて売り切れ表示。",
+      "status": "売り切れ",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 42,
+      "reference_tweets": [
+        {
+          "tweet_id": "2126793787074847098",
+          "url": "https://x.com/i/status/2126793787074847098",
+          "summary": "ADV〜DP期のポケカ ex と LV.X（ルギアex・ガブリアスLV.X・パルキアLV.X など）を並べたバインダーの写真",
+          "posted_on": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "name": "ポケモンカード パルキアLV.X（左向き）",
+      "category": "ポケカ",
+      "why": "バインダー写真にパルキアLV.Xが並んでいて、DP期の伝説ポケモンの LV.X は本人の集めたい旧絵柄の中心です。",
+      "description": "DP期の伝説ポケモン・パルキアの LV.X カードで、絵の向きが左向きのバージョンです。銀色の LV.X 枠と、空間を割るような背景が特徴です。",
+      "price": 7980,
+      "currency": "JPY",
+      "shop_name": "カードラッシュ（ポケモン）",
+      "shop_url": "https://www.cardrush-pokemon.jp/product/58585",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "ページは「再入荷を知らせる」表示で、今は売り切れ。値段は売り切れ時点の販売価格。",
+      "status": "売り切れ",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 43,
+      "reference_tweets": [
+        {
+          "tweet_id": "2126793787074847098",
+          "url": "https://x.com/i/status/2126793787074847098",
+          "summary": "ADV〜DP期のポケカ ex と LV.X（ルギアex・ガブリアスLV.X・パルキアLV.X など）を並べたバインダーの写真",
+          "posted_on": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "name": "ポケモンカード リザードン δ-デルタ種 032/075★（PCG『きせきの結晶』）",
+      "category": "ポケカ",
+      "why": "δ種はルビサファ〜エメラルド期だけの、色（タイプ）が違うポケモンのカードで、本人が好きと書いている「黒が強いルビサファ時代の絵柄」のど真ん中です。",
+      "description": "2006年の拡張パック『きせきの結晶』に入っていた、ふだんと違うタイプを持つ「δ（デルタ）種」のリザードンのキラカードです。δ種の中でもいちばん人気が高く、高額なコレクター向けの1枚です。",
+      "price": null,
+      "currency": "JPY",
+      "shop_name": "駿河屋",
+      "shop_url": "https://www.suruga-ya.jp/product/detail/G6820721",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "通販は品切れで、「近くの店舗に在庫がございます」と表示。ページに販売価格は出ておらず、出ていたのは駿河屋の買取価格80,000円だけなので、販売価格はそれより高いと思われる。値段は確かめられず。",
+      "status": "店頭のみ",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 44,
+      "reference_tweets": [
+        {
+          "tweet_id": "2105726661337714896",
+          "url": "https://x.com/i/status/2105726661337714896",
+          "summary": "ルビサファ時代のポケカを多く描いた Hikaru Koike さんの、黒の強い絵柄がたまらないという投稿",
+          "posted_on": "2026-10-01"
+        }
+      ]
+    },
+    {
+      "name": "ポケモンカード ボーマンダ δ-デルタ種 021/086★（PCG『ホロンの研究塔』）",
+      "category": "ポケカ",
+      "why": "δ種はルビサファ〜エメラルド期だけの特別なカードで、本人の好きな「ルビサファ時代の黒が強い絵柄」が味わえます。リザードンδより手が届きやすい値段帯です。",
+      "description": "2005年の拡張パック『ホロンの研究塔』に入っていた、δ（デルタ）種のボーマンダのキラカードです。ホロン地方という架空の場所で、タイプが変わったポケモンという設定のシリーズです。",
+      "price": null,
+      "currency": "JPY",
+      "shop_name": "駿河屋",
+      "shop_url": "https://www.suruga-ya.jp/product/detail/G6820940",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "通販は品切れで、「近くの店舗に在庫がございます」と表示。ページに販売価格は出ておらず、駿河屋の買取価格8,000円だけ確認。値段は確かめられず。",
+      "status": "店頭のみ",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 45,
+      "reference_tweets": [
+        {
+          "tweet_id": "2105726661337714896",
+          "url": "https://x.com/i/status/2105726661337714896",
+          "summary": "ルビサファ時代のポケカを多く描いた Hikaru Koike さんの、黒の強い絵柄がたまらないという投稿",
+          "posted_on": "2026-10-01"
+        }
+      ]
+    },
+    {
+      "name": "ポケモンカード ルギアex 031/PLAY（プレイヤーズ プロモ）状態C",
+      "category": "ポケカ",
+      "why": "いいねしたバインダーの主役のルギアexを、ADV期の公式大会・プレイヤーズクラブ向けのプロモ版で持てます。",
+      "description": "ADV期の「ポケモンカードゲーム プレイヤーズ」向けに配られたルギアexのプロモカードです。パックの☆版とは別の、プロモならではの1枚です。状態Cは傷やスレがはっきりある個体です。",
+      "price": 59800,
+      "currency": "JPY",
+      "shop_name": "カードラッシュ（ポケモン）",
+      "shop_url": "https://www.cardrush-pokemon.jp/phone/product/19466",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "ページは「再入荷を知らせる」表示で売り切れ。読めたのは2026-10-21時点の保存コピー。同じカードの状態Bは178,000円で、これも売り切れ。",
+      "status": "売り切れ",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 46,
+      "reference_tweets": [
+        {
+          "tweet_id": "2126793787074847098",
+          "url": "https://x.com/i/status/2126793787074847098",
+          "summary": "ADV〜DP期のポケカ ex と LV.X（ルギアex・ガブリアスLV.X・パルキアLV.X など）を並べたバインダーの写真",
+          "posted_on": "2026-11-28"
+        },
+        {
+          "tweet_id": "2094281072091725907",
+          "url": "https://x.com/i/status/2094281072091725907",
+          "summary": "ポケカの「☆」シリーズが復活するという告知",
+          "posted_on": "2026-08-31"
+        }
+      ]
+    },
+    {
+      "name": "Cornelius『夢中夢 -Dream In Dream-』LP（180g重量盤・限定）",
+      "category": "音楽（レコード・CD）",
+      "why": "「いちばん辛かった頃にCorneliusに救われた」というツイートや、攻殻ARISEのLP告知にいいねしていて、Corneliusの音そのものが好きなのが分かります。METAFIVE再始動の「環境と心理」にもいいねしていて、その曲のセルフカバーがこのアルバムに入っています。",
+      "description": "2023年に出たCornelius 7作目のオリジナルアルバムのレコード盤です。「環境と心理」のセルフカバー、「変わる消える」「火花」など全10曲が入っています。180gの重い盤の限定プレスです。",
+      "price": 4400,
+      "currency": "JPY",
+      "shop_name": "ディスクユニオン",
+      "shop_url": "https://diskunion.net/detail/1008874665",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "新品は取り寄せ（4〜7日で発送）。中古は4,250円〜（盤質B+/B）。本命の『GHOST IN THE SHELL ARISE O.S.T.』LP+7\"（4,840円）はディスクユニオンで新品・中古とも売切だったので、代わりに今買えるこちらにしました。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 47,
+      "reference_tweets": [
+        {
+          "tweet_id": "1417699982786797569",
+          "url": "https://x.com/i/status/1417699982786797569",
+          "summary": "「人生で一番辛かった頃、救ってくれたのはCorneliusの作品」というツイート",
+          "posted_on": "2021-07-21"
+        },
+        {
+          "tweet_id": "1392381386628112384",
+          "url": "https://x.com/i/status/1392381386628112384",
+          "summary": "Cornelius『GHOST IN THE SHELL ARISE O.S.T.』LP+7\"発売の告知",
+          "posted_on": "2021-05-12"
+        },
+        {
+          "tweet_id": "1286269975208968195",
+          "url": "https://x.com/i/status/1286269975208968195",
+          "summary": "METAFIVE再始動、新曲「環境と心理」のボーカルは小山田圭吾というニュース",
+          "posted_on": "2020-07-23"
+        }
+      ]
+    },
+    {
+      "name": "TREKKIE TRAX『TREKKIE TRAX ALL TIME BEST 2012-2021』CD",
+      "category": "音楽（レコード・CD）",
+      "why": "なかむらみなみやMasayoshi Iimoriなど、TREKKIE TRAXまわりのリリースやイベント告知に何度もいいねしています。レーベルの10年分をまとめて聴けるので、学生時代に追っていた東京のベースミュージックを一枚で振り返れます。",
+      "description": "東京のクラブレーベルTREKKIE TRAXが2012〜2021年に出した曲から選んだベスト盤CDです。ベースミュージック、ジューク、UKファンキーなど、ネット発のクラブ音楽がまとまっています。",
+      "price": 3300,
+      "currency": "JPY",
+      "shop_name": "TREKKIE TRAX 公式 Bandcamp",
+      "shop_url": "https://trekkietrax.bandcamp.com/merch",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "価格と在庫はBandcampのグッズ一覧ページで確認（売切表示なし）。Bandcampでの購入は送料が別にかかります。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 48,
+      "reference_tweets": [
+        {
+          "tweet_id": "1206496271453736960",
+          "url": "https://x.com/i/status/1206496271453736960",
+          "summary": "国産ベースクルーTREKKIE TRAXとMasayoshi Iimoriが出るVISIONのイベント告知",
+          "posted_on": "2019-12-16"
+        },
+        {
+          "tweet_id": "1301719100775833605",
+          "url": "https://x.com/i/status/1301719100775833605",
+          "summary": "なかむらみなみ参加のandrew新曲がTREKKIE TRAXから出る告知",
+          "posted_on": "2020-09-04"
+        },
+        {
+          "tweet_id": "1367305042961793040",
+          "url": "https://x.com/i/status/1367305042961793040",
+          "summary": "SkrillexがTREKKIE TRAXのパーカーを気に入って着ているという投稿",
+          "posted_on": "2021-03-04"
+        }
+      ]
+    },
+    {
+      "name": "Masayoshi Iimori『DECADE4ALL』CD",
+      "category": "音楽（レコード・CD）",
+      "why": "Masayoshi Iimoriの1stフルアルバム発売告知そのものにいいねしています。TREKKIE TRAXを代表するトラックメイカーで、2020年ごろのクラブの熱さを思い出せる一枚です。",
+      "description": "TREKKIE TRAX所属のプロデューサーMasayoshi Iimoriが、音楽を作り始めて10年の節目に出した1stフルアルバムのCDです。ベースミュージックやハードな電子音がつまった作品です。",
+      "price": 2000,
+      "currency": "JPY",
+      "shop_name": "TREKKIE TRAX 公式 Bandcamp",
+      "shop_url": "https://trekkietrax.bandcamp.com/merch",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "価格と在庫はBandcampのグッズ一覧ページで確認（売切表示なし）。送料は別。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 49,
+      "reference_tweets": [
+        {
+          "tweet_id": "1240839623938457600",
+          "url": "https://x.com/i/status/1240839623938457600",
+          "summary": "Masayoshi Iimori 1stフルアルバム『DECADE4ALL』リリース告知",
+          "posted_on": "2020-03-20"
+        },
+        {
+          "tweet_id": "1327086816999002113",
+          "url": "https://x.com/i/status/1327086816999002113",
+          "summary": "ビートボクサーSO-SOの音をMasayoshi Iimoriがアレンジしたコラボ曲の紹介",
+          "posted_on": "2020-11-13"
+        }
+      ]
+    },
+    {
+      "name": "椎名もた『故に。』CD（Lost Album・中古）",
+      "category": "音楽（レコード・CD）",
+      "why": "『故に。』の発表、予約開始、リリースパーティのクラウドファンディングまで続けていいねしていて、好みノートでも「買うべき音源」の筆頭に入っています。",
+      "description": "2015年に亡くなったボカロP・椎名もた（ぽわぽわP）が生前に作っていた未発表曲をまとめた「Lost Album」のCDです。2019年に発売、全11曲。今は新品がほぼなく、中古で探す一枚です。",
+      "price": 9100,
+      "currency": "JPY",
+      "shop_name": "駿河屋",
+      "shop_url": "https://www.suruga-ya.jp/product/detail/120134305",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "駿河屋本体の中古は9,100円（タイムセール中、在庫1点）。同じページのマーケットプレイスには4,130円〜の出品が4件あり、安く買うならそちらも比べてください。定価は2,200円。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 50,
+      "reference_tweets": [
+        {
+          "tweet_id": "1134071988538888192",
+          "url": "https://x.com/i/status/1134071988538888192",
+          "summary": "椎名もた Lost Album『故に。』予約開始の告知",
+          "posted_on": "2019-05-30"
+        },
+        {
+          "tweet_id": "1104379683305451521",
+          "url": "https://x.com/i/status/1104379683305451521",
+          "summary": "椎名もた Lost Album『故に。』発表",
+          "posted_on": "2019-03-09"
+        },
+        {
+          "tweet_id": "1134078749488476160",
+          "url": "https://x.com/i/status/1134078749488476160",
+          "summary": "『故に。』リリースパーティのクラウドファンディング開始",
+          "posted_on": "2019-05-30"
+        }
+      ]
+    },
+    {
+      "name": "Aphex Twin『Selected Ambient Works 85-92』リマスター2LP",
+      "category": "音楽（レコード・CD）",
+      "why": "つい最近（2026年11月）も「アカギの曲がSAW85-92に入ってそう」というツイートにいいねしていて、この名盤の音がずっと頭にあるようです。Aphex Twinのライブ配信やWARP関連にも昔からいいねしています。",
+      "description": "Aphex Twinが1985〜92年に作った曲を集めた、アンビエント・テクノの代表作のレコード2枚組（リマスター）です。「Xtal」「Ageispolis」など、夢の中のような柔らかい電子音が入っています。",
+      "price": 4510,
+      "currency": "JPY",
+      "shop_name": "ディスクユニオン",
+      "shop_url": "https://diskunion.net/clubt/ct/detail/CM-0044361",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "新品在庫あり（翌日〜翌々日発送）。輸入盤。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 51,
+      "reference_tweets": [
+        {
+          "tweet_id": "2126881137503158738",
+          "url": "https://x.com/i/status/2126881137503158738",
+          "summary": "「アカギの曲がSelected Ambient Works 85-92に入ってそう」と作曲者を調べたツイート",
+          "posted_on": "2026-11-29"
+        },
+        {
+          "tweet_id": "1173440322656858112",
+          "url": "https://x.com/i/status/1173440322656858112",
+          "summary": "Aphex Twinのロンドン公演の配信とWARP30周年イベントの話",
+          "posted_on": "2019-09-16"
+        }
+      ]
+    },
+    {
+      "name": "Aphex Twin『Drukqs』25周年 4LP＋Tシャツ セット（XLサイズ）",
+      "category": "音楽（レコード・CD）",
+      "why": "最近の画像いいねで、Aphex Twinのロゴ形のテールランプに2回もいいねしていて、ロゴそのものが好きなのが見えます。レコードとTシャツが一緒になったセットなので、グッズとしても楽しめます。",
+      "description": "2001年の大作『Drukqs』25周年のレコード4枚組に、Tシャツが付いたセットです。XLは身丈77・身幅58（ページの表記、単位なし）で、背の高い人でも着やすいサイズです。先着でロゴ・ステッカーの特典があります。",
+      "price": 18260,
+      "currency": "JPY",
+      "shop_name": "ディスクユニオン",
+      "shop_url": "https://diskunion.net/detail/1009282060",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "新品在庫あり。Tシャツの色やデザインはページに書かれていません。発売日の表記が11月13日と10月30日で食い違っています。Lサイズ（1009282065）もあります。ロゴ・ステッカーは先着で無くなり次第終了。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 52,
+      "reference_tweets": [
+        {
+          "tweet_id": "2127903510167720366",
+          "url": "https://x.com/i/status/2127903510167720366",
+          "summary": "銀色の車に付いたAphex Twinロゴ形の緑のテールランプ（画像いいね）",
+          "posted_on": "2026-12-01"
+        },
+        {
+          "tweet_id": "2126055730134634915",
+          "url": "https://x.com/i/status/2126055730134634915",
+          "summary": "同じAphex Twinロゴ形テールランプの別の投稿（2回目の画像いいね）",
+          "posted_on": "2026-11-26"
+        },
+        {
+          "tweet_id": "1487965051055230976",
+          "url": "https://x.com/i/status/1487965051055230976",
+          "summary": "Aphex Twinロゴ形のコンクリートテーブル",
+          "posted_on": "2022-01-31"
+        }
+      ]
+    },
+    {
+      "name": "4s4ki『Castle in Madness』CD",
+      "category": "音楽（レコード・CD）",
+      "why": "4s4kiの曲やMVの告知に「4s4kiちゃああああん」と叫ぶツイートにいいねしていて、ハイパーポップ／SoundCloud地下の軸でいちばん名前がはっきり出るアーティストの一人です。",
+      "description": "ハイパーポップ系のシンガー4s4ki（アサキ）のメジャー1stアルバムCDです。全12曲、約33分。デジタルロックやエモラップが混ざった、ネット育ちの音です。",
+      "price": 2245,
+      "currency": "JPY",
+      "shop_name": "楽天ブックス",
+      "shop_url": "http://books.rakuten.co.jp/rb/16727425/",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "メーカー取り寄せ（6〜16日で発送、確保できないと約3週間でキャンセルの可能性あり）。参考価格2,644円から15%オフ、送料無料。楽天ブックス限定ステッカー特典は終了。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 53,
+      "reference_tweets": [
+        {
+          "tweet_id": "1429449805311352837",
+          "url": "https://x.com/i/status/1429449805311352837",
+          "summary": "「4s4kiちゃああああん」というツイート",
+          "posted_on": "2021-08-22"
+        },
+        {
+          "tweet_id": "1255786674614710273",
+          "url": "https://x.com/i/status/1255786674614710273",
+          "summary": "4s4ki「NEXUS feat. rinahamu」MV公開と1stアルバムの告知",
+          "posted_on": "2020-04-30"
+        }
+      ]
+    },
+    {
+      "name": "Thundercat『Distracted』国内盤CD＋Tシャツ セット（XLサイズ）",
+      "category": "音楽（レコード・CD）",
+      "why": "ThundercatとLouis Coleが天才てれびくんに出るニュースや、Thundercatのカバー動画にいいねしています。Jacob CollierやLouis Coleなど、うまい演奏の「ゆるい周辺」軸にぴったりです。",
+      "description": "Thundercatの6年ぶりの5作目『Distracted』（2026年4月発売、全15曲）の国内盤CDとTシャツのセットです。Mac Miller、A$AP Rocky、Tame Impalaなどが参加しています。",
+      "price": 6864,
+      "currency": "JPY",
+      "shop_name": "ディスクユニオン",
+      "shop_url": "https://diskunion.net/detail/1009182528",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "アウトレットで20%オフ（通常8,580円）、新品在庫あり。Tシャツの色・デザイン・寸法はページに書かれていません。アクリルスタンド特典は終了。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 54,
+      "reference_tweets": [
+        {
+          "tweet_id": "1729327257557274955",
+          "url": "https://x.com/i/status/1729327257557274955",
+          "summary": "ThundercatとLouis ColeがEテレ「天才てれびくん」の新企画に出るニュース",
+          "posted_on": "2023-11-28"
+        },
+        {
+          "tweet_id": "1254103691860328449",
+          "url": "https://x.com/i/status/1254103691860328449",
+          "summary": "Thundercatによる「How Sway」のカバー動画",
+          "posted_on": "2020-04-25"
+        }
+      ]
+    },
+    {
+      "name": "パソコン音楽クラブ『DREAM WALK』LP（中古）",
+      "category": "音楽（レコード・CD）",
+      "why": "パソコン音楽クラブの見た目とルーツについてのツイートや、CDショップ大賞ノミネートの話にいいねしています。80〜90年代の機材で作る音は、Y2K・平成レトロ好きにも合います。",
+      "description": "パソコン音楽クラブの2018年作『DREAM WALK』のレコード盤（全8曲）です。古いシンセやリズムマシンで作った、夢の中を歩くようなドリームポップ調の電子音楽です。レコードの日の商品で、新品はもう売っていません。",
+      "price": 4950,
+      "currency": "JPY",
+      "shop_name": "ディスクユニオン",
+      "shop_url": "https://diskunion.net/detail/1007791808",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "中古1点のみ（帯・インサートなし、外装B EX、盤EX-）。新品は売切。パソコン音楽クラブの新品はディスクユニオンでは全部売切でした。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 55,
+      "reference_tweets": [
+        {
+          "tweet_id": "1220703329010864128",
+          "url": "https://x.com/i/status/1220703329010864128",
+          "summary": "パソコン音楽クラブの見た目とルーツと人気についてのツイート",
+          "posted_on": "2020-01-24"
+        },
+        {
+          "tweet_id": "1214796245392224256",
+          "url": "https://x.com/i/status/1214796245392224256",
+          "summary": "パソコン音楽クラブ「Night Flow」がCDショップ大賞にノミネート",
+          "posted_on": "2020-01-08"
+        },
+        {
+          "tweet_id": "1169083870324510720",
+          "url": "https://x.com/i/status/1169083870324510720",
+          "summary": "『Night Flow』発売日のお祝いツイート",
+          "posted_on": "2019-09-04"
+        }
+      ]
+    },
+    {
+      "name": "Porter Robinson『SMILE! :D』ピンク・ヴァイナル 2LP（中古）",
+      "category": "音楽（レコード・CD）",
+      "why": "Porter Robinsonの曲やオンラインフェス、Virtual Selfのアートブック、chlomaとのコラボにいいねしています。音楽と服の両方の軸につながるアーティストです。",
+      "description": "Porter Robinsonの2024年のアルバムのピンク色のレコード2枚組です。ダンスミュージック、ポップロック、アニソンっぽさが混ざった全10曲です。",
+      "price": 4650,
+      "currency": "JPY",
+      "shop_name": "ディスクユニオン",
+      "shop_url": "https://diskunion.net/clubt/ct/detail/1008868402",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "中古1点（外装B+/EX+）。新品（7,755円）は売切。本命の『Nurture』LPとVirtual Selfのレコードはディスクユニオンで売切／掲載なしでした。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 56,
+      "reference_tweets": [
+        {
+          "tweet_id": "1222596964585357312",
+          "url": "https://x.com/i/status/1222596964585357312",
+          "summary": "Porter Robinson「Get Your Wish」",
+          "posted_on": "2020-01-29"
+        },
+        {
+          "tweet_id": "1220108687206944769",
+          "url": "https://x.com/i/status/1220108687206944769",
+          "summary": "Virtual Selfのアーカイブ映像とアートブック『UTOPIA Archive』の発表",
+          "posted_on": "2020-01-22"
+        },
+        {
+          "tweet_id": "1220119138275774464",
+          "url": "https://x.com/i/status/1220119138275774464",
+          "summary": "chlomaとVIRTUALSELFのコラボコレクション発表",
+          "posted_on": "2020-01-22"
+        }
+      ]
+    },
+    {
+      "name": "TOWA TEI『TOUCH』LP",
+      "category": "音楽（レコード・CD）",
+      "why": "「1995年における、俺たちのテイトウワ」やKOJI 1200の話にいいねしていて、90年代のおしゃれな電子音楽が好きなのが分かります。このアルバムにはCorneliusも参加しています。",
+      "description": "テイ・トウワの12作目（2023年）のレコード盤で、全12曲です。細野晴臣、高橋幸宏、CORNELIUS、水原佑果などが参加し、ジャケットは上條晋です。",
+      "price": 4400,
+      "currency": "JPY",
+      "shop_name": "ディスクユニオン",
+      "shop_url": "https://diskunion.net/detail/1008689752",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "新品在庫あり（翌日〜翌々日発送）。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 57,
+      "reference_tweets": [
+        {
+          "tweet_id": "1413652714857267201",
+          "url": "https://x.com/i/status/1413652714857267201",
+          "summary": "「1995年における、俺たちのテイトウワ」という写真ツイート",
+          "posted_on": "2021-07-10"
+        },
+        {
+          "tweet_id": "1422782981739999236",
+          "url": "https://x.com/i/status/1422782981739999236",
+          "summary": "TOWA TEIプロデュースの今田耕司のKOJI 1200の再発ニュース",
+          "posted_on": "2021-08-04"
+        }
+      ]
+    },
+    {
+      "name": "TOWA TEI『THE SOURCE』7インチ",
+      "category": "音楽（レコード・CD）",
+      "why": "テイ・トウワ好きなら、新作アルバムのリード曲をドーナツ盤で持てる手軽な一枚です。アウトレットで半額になっていて、気軽に手に取れます。",
+      "description": "2026年7月に出たテイ・トウワの7インチ（3曲入り）です。A面は14作目のアルバムの先行曲、B面は初めてレコードになる2曲。ジャケットは本人のコラージュです。",
+      "price": 1155,
+      "currency": "JPY",
+      "shop_name": "ディスクユニオン",
+      "shop_url": "https://diskunion.net/detail/1009217566",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "アウトレットで50%オフ（通常2,310円）、新品在庫あり。中古も1,530円〜（クリア盤もあり）。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 58,
+      "reference_tweets": [
+        {
+          "tweet_id": "1413652714857267201",
+          "url": "https://x.com/i/status/1413652714857267201",
+          "summary": "「1995年における、俺たちのテイトウワ」という写真ツイート",
+          "posted_on": "2021-07-10"
+        }
+      ]
+    },
+    {
+      "name": "竹村延和『knot of meanings（意味のたま）』2LP クリア・ヴァイナル（中古）",
+      "category": "音楽（レコード・CD）",
+      "why": "竹村延和がIssey Miyake Menのために作った『Finale』（村上隆アートワーク）の投稿にいいねしていて、音楽とファッションの両方の好みにつながります。",
+      "description": "竹村延和の約11年半ぶりの新作（2025年）の輸入盤レコード2枚組、透明な盤です。2017〜2024年に一人で録りためた18曲で、アニメ『深海の虹』のサントラも入っています。",
+      "price": 4450,
+      "currency": "JPY",
+      "shop_name": "ディスクユニオン",
+      "shop_url": "https://diskunion.net/detail/1009102478",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "中古1点（盤質A、外装B EX、盤NM-）。新品（5,775円）は売切。日本盤CD『意味のたま』（ボーナス入り19曲）も中古2,150円〜あり。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 59,
+      "reference_tweets": [
+        {
+          "tweet_id": "1458439767528460288",
+          "url": "https://x.com/i/status/1458439767528460288",
+          "summary": "竹村延和がIssey Miyake Men（1999年）のために作った『Finale』、村上隆アートワーク",
+          "posted_on": "2021-11-10"
+        }
+      ]
+    },
+    {
+      "name": "パソコン音楽クラブ『FINE LINE』生産限定特別仕様盤CD（中古）",
+      "category": "音楽（レコード・CD）",
+      "why": "パソコン音楽クラブを長く追っているので、豪華仕様のCDで持っておくのに向きます。chelmicoなど、好きなシーンの人たちも参加しています。",
+      "description": "パソコン音楽クラブの2023年のアルバムの限定版CDです。透明スリーブケース、28ページのカラーブックレット、ステッカー付き。chelmico、林青空、Hair Kid（Milk Talk）などが参加しています。",
+      "price": 1000,
+      "currency": "JPY",
+      "shop_name": "ディスクユニオン",
+      "shop_url": "https://diskunion.net/detail/1008649338",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "中古2点（1,000円：盤質B、ステッカー4枚中2枚使用済み／1,100円：盤質B、おまけCD-R付き）。新品（3,500円）は売切。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 60,
+      "reference_tweets": [
+        {
+          "tweet_id": "1220703329010864128",
+          "url": "https://x.com/i/status/1220703329010864128",
+          "summary": "パソコン音楽クラブの見た目とルーツと人気についてのツイート",
+          "posted_on": "2020-01-24"
+        },
+        {
+          "tweet_id": "1164128143789023232",
+          "url": "https://x.com/i/status/1164128143789023232",
+          "summary": "chelmico『Fishing』リリースパーティの投稿",
+          "posted_on": "2019-08-21"
+        }
+      ]
+    },
+    {
+      "name": "TREKKIE TRAX × NIGHT HIKE × Nocturnal Design 13周年 Tシャツ",
+      "category": "音楽（レコード・CD）",
+      "why": "SkrillexがTREKKIE TRAXのパーカーを着ている投稿にいいねしていて、レーベルの服にも興味がありそうです。音源といっしょにレーベルのグッズも持てます。",
+      "description": "TREKKIE TRAXの13周年を記念した、NIGHT HIKEとNocturnal Designとのコラボ Tシャツです。レーベル公式のBandcampで売っています。",
+      "price": 4800,
+      "currency": "JPY",
+      "shop_name": "TREKKIE TRAX 公式 Bandcamp",
+      "shop_url": "https://trekkietrax.bandcamp.com/merch",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "価格と在庫はグッズ一覧ページで確認（売切表示なし）。サイズの在庫やデザインの詳細は個別ページで確かめていません。送料は別。もっと安いロゴTシャツ（2,750円、黒・白）もあります。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 61,
+      "reference_tweets": [
+        {
+          "tweet_id": "1367305042961793040",
+          "url": "https://x.com/i/status/1367305042961793040",
+          "summary": "SkrillexがTREKKIE TRAXのパーカーを気に入って着ているという投稿",
+          "posted_on": "2021-03-04"
+        },
+        {
+          "tweet_id": "1206496271453736960",
+          "url": "https://x.com/i/status/1206496271453736960",
+          "summary": "TREKKIE TRAXが出るVISIONのイベント告知",
+          "posted_on": "2019-12-16"
+        }
+      ]
+    },
+    {
+      "name": "chloma Shelter Coat（シルバー、中古・USサイズL）",
+      "category": "服",
+      "why": "chlomaはいいねの中でいちばん多かったデザイナーズブランドで、Virtual Selfとのコラボやバーチャルストアまで追いかけていました。今は新品の通販が見つからないので、古着で手に入る数少ない1着です。",
+      "description": "chlomaの銀色のシェルターコート。中のライナーを外せる作りで、SFっぽいテック素材のシルエットがchlomaらしい1着です。海外の古着フリマGrailedに出ている中古品（状態は「Gently Used」）。",
+      "price": null,
+      "currency": "JPY",
+      "shop_name": "Grailed（海外の古着フリマ）",
+      "shop_url": "https://www.grailed.com/listings/99784584-chloma-chloma-shelter-coat",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "価格はドル表示で$630（元値$1,000から値下げ、アメリカ国内送料$19.99）。日本への送料・関税はページに書かれていないため円の値段はnull。サイズはUS L／EU 52-54／3（メンズ）で、chlomaの中では大きめだが実寸の記載がないので、190cmなら袖丈・着丈を出品者に確かめたい。出品者は値下げ不可と書いている。chlomaの新品を扱う公式ストアは検索で見つからなかった。",
+      "status": "値段未確認",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 62,
+      "reference_tweets": [
+        {
+          "tweet_id": "1286329840270860288",
+          "url": "https://x.com/i/status/1286329840270860288",
+          "summary": "chloma×VIRTUAL SELF『Human-Error:LAMENT』のコラボ",
+          "posted_on": "2020-07-23"
+        },
+        {
+          "tweet_id": "1264308219960156160",
+          "url": "https://x.com/i/status/1264308219960156160",
+          "summary": "chlomaのバーチャルストアに行った感想（リアルの服とアバターの服が地続きに感じた）",
+          "posted_on": "2020-05-23"
+        },
+        {
+          "tweet_id": "1431934245073657856",
+          "url": "https://x.com/i/status/1431934245073657856",
+          "summary": "chloma 21AW『セルラーニット』入荷のお知らせ",
+          "posted_on": "2021-08-29"
+        }
+      ]
+    },
+    {
+      "name": "HATRA × SHUN OKUBO『Hearing Aid / SILVER-SINGLE』イヤーカフ",
+      "category": "服",
+      "why": "2019年にHATRAの展示でイヤーカフを買い、届くのを楽しみにしていたツイートにいいねしています。同じHATRAのイヤーカフの今の形です。",
+      "description": "補聴器やイヤホンのように耳元で音を集める道具をイメージした、スターリングシルバー（925）のイヤーカフ。ジュエリーブランドSHUN OKUBOとのコラボで、片耳ずつ売られていて左右（L／R刻印）を選べます。",
+      "price": 26400,
+      "currency": "JPY",
+      "shop_name": "HATRA 公式オンラインストア（hatroid.com）",
+      "shop_url": "https://hatroid.com/products/hearing-aid-silver-1",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "ページに「カートに入れる」があり売り切れ表示はないが、在庫数は不明。価格が税込かどうかはページに書かれていない。片耳分の値段なので両耳ならL・Rの2つが必要。ゴールドは¥30,250、天然石付きは¥36,300〜。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 63,
+      "reference_tweets": [
+        {
+          "tweet_id": "1181835722661085189",
+          "url": "https://x.com/i/status/1181835722661085189",
+          "summary": "HATRAの展示でずっと気になっていたイヤーカフを買った",
+          "posted_on": "2019-10-09"
+        },
+        {
+          "tweet_id": "1206994288095068160",
+          "url": "https://x.com/i/status/1206994288095068160",
+          "summary": "注文していたイヤーカフが届きそうでうきうき",
+          "posted_on": "2019-12-17"
+        },
+        {
+          "tweet_id": "1207985665238978560",
+          "url": "https://x.com/i/status/1207985665238978560",
+          "summary": "イヤーカフがいい感じでうれしい",
+          "posted_on": "2019-12-20"
+        }
+      ]
+    },
+    {
+      "name": "HATRA『Photon Knit Sweater / grey』",
+      "category": "服",
+      "why": "HATRAのセーターが届いて喜ぶツイートや、AIで作った鳥のニットのニュースにいいねしていて、HATRAのニットは本人の好みのど真ん中です。",
+      "description": "6色の原色の糸を編み合わせて、ロゴから光があふれ出るような柄をジャカード編みで出したHATRAの定番ニット。コットン100%の厚手で手入れがしやすく、ゆったりしたシルエットです。",
+      "price": 49500,
+      "currency": "JPY",
+      "shop_name": "HATRA 公式オンラインストア（hatroid.com）",
+      "shop_url": "https://hatroid.com/products/photon-knit-sweater-grey",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "サイズは1・2・3の3種類。サイズ表は画像だけで数値を読めなかった。ゆったりした作りだが、190cmなら一番大きいsize 3で袖丈・着丈を確かめたい。税込かどうか、在庫数はページに書かれていない。同じ店に『Time-Lapse』（¥41,800）や『Winker』（¥41,800）のニットもある。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 64,
+      "reference_tweets": [
+        {
+          "tweet_id": "1357899183575814145",
+          "url": "https://x.com/i/status/1357899183575814145",
+          "summary": "HATRAのセーターが届いた、かわいい",
+          "posted_on": "2021-02-06"
+        },
+        {
+          "tweet_id": "1319929964859277315",
+          "url": "https://x.com/i/status/1319929964859277315",
+          "summary": "HATRA 21SSはAIに鳥の画像を読み込ませて作ったニットを発表",
+          "posted_on": "2020-10-24"
+        },
+        {
+          "tweet_id": "1256519555863601152",
+          "url": "https://x.com/i/status/1256519555863601152",
+          "summary": "HATRA、物理サンプルなしのバーチャルサンプルだけで予約を受け付け",
+          "posted_on": "2020-05-02"
+        }
+      ]
+    },
+    {
+      "name": "doublet × ASICS『GEL-QUANTUM 360 I AMP』（BROWN/BLACK）",
+      "category": "服",
+      "why": "doubletのコレクション発表や招待状のツイートにいいねしていて、asicsやKiko×asicsのコラボも気にしています。その2つが合わさった、いかにもdoubletらしい遊びのあるスニーカーです。",
+      "description": "2015年のGEL-QUANTUM 360を元に、肉食恐竜のあごをかたどったdoubletとasicsのコラボスニーカー。透明なGELが恐竜の歯、赤とピンクのフォームが歯ぐきで、横には赤い義眼まで付いています。見た目は重そうですがミッドソールは軽い反発のFF BLAST PLUSです。",
+      "price": 37400,
+      "currency": "JPY",
+      "shop_name": "FASCINATE（ファシネート）オンライン",
+      "shop_url": "https://fascinate-online.com/commodity/SFAS1662D/DO8220BM000074/",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "サイズは26〜30.5cm。確認時点で29cmは残り2点、29.5cmは在庫なし、30.5cmは残り1点。カートに入れるには会員ログインが必要（会員価格の設定あり）。doubletの最新作『Monster Mouth Sneaker』（¥49,500、12月12日発売）は同じ店で28.5cmまでしかないため、足の大きい本人にはこちらを選んだ。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 65,
+      "reference_tweets": [
+        {
+          "tweet_id": "1315531818032984066",
+          "url": "https://x.com/i/status/1315531818032984066",
+          "summary": "doublet 2021年春夏ショーの招待状（マスクで口元がホラーに）",
+          "posted_on": "2020-10-12"
+        },
+        {
+          "tweet_id": "1215461701593624578",
+          "url": "https://x.com/i/status/1215461701593624578",
+          "summary": "doublet 2020年春夏コレクション『HIDE AND SHOW』",
+          "posted_on": "2020-01-10"
+        },
+        {
+          "tweet_id": "1159322072692080640",
+          "url": "https://x.com/i/status/1159322072692080640",
+          "summary": "Kiko Kostadinov×asicsのティーザー画像がかわいすぎる",
+          "posted_on": "2019-08-08"
+        }
+      ]
+    },
+    {
+      "name": "ISSEY MIYAKE WATCH『TWELVE』Designed by Naoto Fukasawa（ブラック）",
+      "category": "服",
+      "why": "Ross LovegroveやKarim RashidがIssey Miyakeのためにデザインした90〜00年代のプロダクトの投稿にいいねしていて、Issey Miyakeの時計は好みノートでもはっきり出ています。",
+      "description": "深澤直人さんデザインのイッセイ ミヤケ ウオッチ。文字盤から数字や目盛りをなくし、ガラスの外形と太い針だけで時間を読むミニマルな腕時計です。ベルトは黒の牛革。",
+      "price": 41800,
+      "currency": "JPY",
+      "shop_name": "ISSEY MIYAKE 公式オンラインストア",
+      "shop_url": "https://www.isseymiyake.com/products/iw55aw281",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "税込¥41,800。ページに「在庫あり」と「在庫がございません」の両方の表示があり、在庫ははっきりしない。腕回りは13.5〜19.5cm対応なので、手首が太い場合はぎりぎりの可能性がある。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 66,
+      "reference_tweets": [
+        {
+          "tweet_id": "1531647072423796736",
+          "url": "https://x.com/i/status/1531647072423796736",
+          "summary": "Ross LovegroveがIssey Miyakeのためにデザインした『Hu』ウォッチ（2009年）",
+          "posted_on": "2022-05-31"
+        },
+        {
+          "tweet_id": "1495400102558670850",
+          "url": "https://x.com/i/status/1495400102558670850",
+          "summary": "Karim RashidによるIssey Miyake Pour Homme（1997年）",
+          "posted_on": "2022-02-20"
+        }
+      ]
+    },
+    {
+      "name": "ナイキ ACG アイジー（ACG IZY）メンズシューズ（ブラック/ライムストーン）",
+      "category": "服",
+      "why": "90年代のNike ACG AIR TERRA SERTIGを「ほしい」と書いたツイートにいいねしていて、Nikeの変わり種やACGは好みノートのスニーカー枠の中心です。",
+      "description": "モカシン（モック）風のACGのカジュアルシューズ。スエードのアッパーに目立つステッチ、厚めのクッション、着脱しやすいジッパー付きで、普段ばきしやすい1足です。",
+      "price": 20350,
+      "currency": "JPY",
+      "shop_name": "Nike 公式オンラインストア（日本）",
+      "shop_url": "https://www.nike.com/jp/t/ナイキ-acg-アイジー-メンズシューズ-JghZn9",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "サイズはJP23〜31cm（0.5cm刻み）で29〜31cmもある。ページに「カートに追加」があり売り切れ表示はないが、サイズごとの在庫は確認できなかった。税込かどうかもページからは読み取れなかった。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 67,
+      "reference_tweets": [
+        {
+          "tweet_id": "1131222031976976387",
+          "url": "https://x.com/i/status/1131222031976976387",
+          "summary": "96年ごろのNIKE ACG AIR TERRA SERTIGがほしい、復刻よりオリジナルがかっこいい",
+          "posted_on": "2019-05-22"
+        },
+        {
+          "tweet_id": "1388874693088796672",
+          "url": "https://x.com/i/status/1388874693088796672",
+          "summary": "Nike Platinumposite（2002年）",
+          "posted_on": "2021-05-02"
+        }
+      ]
+    },
+    {
+      "name": "ナイキ エア プレスト プレミアム（FJ2685-001）",
+      "category": "服",
+      "why": "半透明のNike Prestoの時計や、Nike Triaxなど90年代末のNikeプロダクトの投稿にいいねしていて、Prestoは好みノートでも名前が挙がっています。",
+      "description": "靴下のようにのびるメッシュのアッパーと、半透明のTPUの支えが特徴のエア プレスト。このモデルはハロウィン柄で、かかとに隠れた虫のグラフィックが入っています。",
+      "price": null,
+      "currency": "JPY",
+      "shop_name": "Nike 公式オンラインストア（日本・英語ページ）",
+      "shop_url": "https://www.nike.com/jp/en/t/air-presto-premium-mens-shoes-0H1l7k",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "開いたページは保存された古い写しで、夏のセール（7月27日まで）の¥15,499と出ていたため、今の値段・在庫として使えずpriceはnull。サイズ表示もなかった。HBXのAir Presto Essentialは完売だった。買う前にNike公式で今の在庫とサイズ（Prestoは大きいサイズの展開が限られることがある）を確かめたい。",
+      "status": "値段未確認",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 68,
+      "reference_tweets": [
+        {
+          "tweet_id": "1591787294847025153",
+          "url": "https://x.com/i/status/1591787294847025153",
+          "summary": "いろいろな半透明のNike Presto Watch",
+          "posted_on": "2022-11-13"
+        },
+        {
+          "tweet_id": "1478382640042496000",
+          "url": "https://x.com/i/status/1478382640042496000",
+          "summary": "Nike Triax Linear デジタルクロノグラフ（1999年）",
+          "posted_on": "2022-01-04"
+        }
+      ]
+    },
+    {
+      "name": "New Balance 327 CG（U327WCG、ベージュ）",
+      "category": "服",
+      "why": "ニューバランス327の新色予約開始のツイートにいいねしていて、好みノートのスニーカー枠にも327が入っています。",
+      "description": "70年代のランニングシューズを元にした、大きなNロゴと前に張り出したソールが特徴の327。このモデルはベージュ系の落ち着いた色です。",
+      "price": 10780,
+      "currency": "JPY",
+      "shop_name": "New Balance 公式アウトレット（オンライン）",
+      "shop_url": "https://outlet.newbalance.jp/en/shop/g/gU327WCG",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "税込¥10,780（¥15,400から30%オフ）。開いたページは保存日不明の写しで、棚卸しで出荷停止中という表示もあったので、今の値段と在庫は要確認。サイズは24.0〜30.0cm、レビューではワイズは「D（やや細い）」。29・30cmの在庫は確認できなかった。公式ストアの通常品では『327 SMA』が¥13,970。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 69,
+      "reference_tweets": [
+        {
+          "tweet_id": "1266134656350486528",
+          "url": "https://x.com/i/status/1266134656350486528",
+          "summary": "ニューバランス327の新色、公式オンラインで先行予約スタート",
+          "posted_on": "2020-05-28"
+        }
+      ]
+    },
+    {
+      "name": "ASICS GEL-KAYANO 14（ホワイト/アイボリー、BEAMS取り扱い）",
+      "category": "服",
+      "why": "asicsやKiko×asicsのツイートにいいねしていて、2000年代後半のランニングシューズ風のKAYANO 14はY2K好みにも合います。",
+      "description": "2008年のGEL-KAYANOを元にした、2000年代後半のランニングシューズの雰囲気を今の普段ばきにしたモデル。GELのクッションで、白とアイボリーにシルバーが映えます。",
+      "price": 22000,
+      "currency": "JPY",
+      "shop_name": "BEAMS 公式オンラインショップ",
+      "shop_url": "https://www.beams.co.jp/en/item/beams/shoes/11314656010/",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "税込¥22,000＋送料¥330。最大サイズは29cmで30cmはなし。26.5cmが残り1点、ほかのサイズ（29cm含む）は取り寄せで2〜6日。ページを要約したときに「刺繍専用商品」という気になる記述も出たので、注文前にページで確かめたい。開いたページは保存日不明の写し。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 70,
+      "reference_tweets": [
+        {
+          "tweet_id": "1763185755864850533",
+          "url": "https://x.com/i/status/1763185755864850533",
+          "summary": "まだ誰にも見つかっていないasics",
+          "posted_on": "2024-02-29"
+        },
+        {
+          "tweet_id": "1159322072692080640",
+          "url": "https://x.com/i/status/1159322072692080640",
+          "summary": "Kiko Kostadinov×asicsのティーザー画像がかわいすぎる",
+          "posted_on": "2019-08-08"
+        }
+      ]
+    },
+    {
+      "name": "SEIKO × BEAMS『TC208』目覚まし時計（シルバー）",
+      "category": "Y2K・平成レトロ",
+      "why": "SEIKOのレトロな掛け時計の画像に「NEEEED」付きでいいねしていて、銀色のY2Kプロダクトにもいいねが多い。",
+      "description": "セイコーのダイバーズウォッチの形をそのまま置時計にしたもの。回転ベゼル、ライト、蓄光の針、スヌーズ付きアラーム。プラスチック製。ブラックもあり、ブルーは在庫なし。",
+      "price": 6600,
+      "currency": "JPY",
+      "shop_name": "BEAMS（bPr BEAMS）",
+      "shop_url": "https://www.beams.co.jp/en/item/bprbeams/watch/33210026133/",
+      "deadline": null,
+      "checked_on": "2026-12-14（シルバーは前日時点で在庫あり）",
+      "notes": null,
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 71,
+      "reference_tweets": [
+        {
+          "tweet_id": "2126137432240214044",
+          "url": "https://x.com/i/status/2126137432240214044",
+          "summary": "SEIKOのレトロな掛け時計（青い角丸枠・クリーム色の文字盤）",
+          "posted_on": "2026-11-27"
+        },
+        {
+          "tweet_id": "2127903510167720366",
+          "url": "https://x.com/i/status/2127903510167720366",
+          "summary": "銀色の車にAphex Twinロゴ形のテールランプ",
+          "posted_on": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "name": "G-SHOCK『Over Print』DWE-5600PR-2JR（ブルーのスケルトンバンド＋白の付け替えセット）",
+      "category": "Y2K・平成レトロ",
+      "why": "G-SHOCK 5600のカラフルなスケルトンシリーズのニュースや、2026年の5600入荷告知にいいねしていて、平成っぽい半透明の素材が好みです。",
+      "description": "定番の四角いG-SHOCK 5600に、青いスケルトン（半透明）バンドを合わせたモデル。白のベゼルとバンドが付いていて、付け替えて別の見た目にもできます。20気圧防水、電池は約2年。",
+      "price": 20790,
+      "currency": "JPY",
+      "shop_name": "ザ・クロックハウス au PAY マーケット店",
+      "shop_url": "https://wowma.jp/item/583133426",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "税込¥20,790。在庫表示はなく、送料の金額もページにない。バンドは手首145〜205mmに対応するので大きめの手首でも安心。2022年発売のモデル。全部が透明な『DW-5600 スケルトン』そのものは、同じ店のG-SHOCK一覧の1ページ目には見つからなかった。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 72,
+      "reference_tweets": [
+        {
+          "tweet_id": "1184034876636332032",
+          "url": "https://x.com/i/status/1184034876636332032",
+          "summary": "G-SHOCKの名作DW-5600からカラフルなスケルトン素材のシリーズが登場",
+          "posted_on": "2019-10-15"
+        },
+        {
+          "tweet_id": "2070418583583441194",
+          "url": "https://x.com/i/status/2070418583583441194",
+          "summary": "5600 Fog Silver・Vintageなどの入荷のお知らせ",
+          "posted_on": "2026-06-26"
+        }
+      ]
+    },
+    {
+      "name": "ISSEY MIYAKE『O（オー）』NY0W007 クリア（吉岡徳仁デザイン）",
+      "category": "Y2K・平成レトロ",
+      "why": "透明なロードバイクのパーツや半透明のNike Prestoの時計など、透けた素材のプロダクトに何度もいいねしています。吉岡徳仁さんの「水」をイメージした透明な時計は、その好みにまっすぐ合います。",
+      "description": "ケースもバンドもガラス面も透明なプラスチックで、中のムーブメントが浮いて見えるバングル型の腕時計。重さ約25gと軽く、2年のメーカー保証付きの国内正規品です。",
+      "price": 25300,
+      "currency": "JPY",
+      "shop_name": "ザ・クロックハウス au PAY マーケット店",
+      "shop_url": "https://wowma.jp/item/606533067",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "税込¥25,300、新品。在庫表示と送料の金額はページにない。バングルの腕まわりは全長180mmで、レディースとして売られているため、手首が太いと着けられない可能性が高い。腕に着けるより、透明プロダクトとして飾る・彼女と使う前提で考えたい。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 73,
+      "reference_tweets": [
+        {
+          "tweet_id": "2130854230827376994",
+          "url": "https://x.com/i/status/2130854230827376994",
+          "summary": "透明なロードバイクのハンドルとサイコン（クリア素材）の画像",
+          "posted_on": "2026-12-10"
+        },
+        {
+          "tweet_id": "1591787294847025153",
+          "url": "https://x.com/i/status/1591787294847025153",
+          "summary": "いろいろな半透明のNike Presto Watch",
+          "posted_on": "2022-11-13"
+        },
+        {
+          "tweet_id": "1531647072423796736",
+          "url": "https://x.com/i/status/1531647072423796736",
+          "summary": "Ross LovegroveがIssey Miyakeのためにデザインした『Hu』ウォッチ（2009年）",
+          "posted_on": "2022-05-31"
+        }
+      ]
+    },
+    {
+      "name": "ゲームボーイカラー本体 クリアー（箱・説明書なし）",
+      "category": "レトロゲーム",
+      "why": "スケルトン家電やクリアケースのゲームボーイが好きという投稿にいいねしていて、中身が透けるクリアーは本人の「Y2Kの透明なモノ」好きにぴったりです。",
+      "description": "1998年発売のゲームボーイカラーの、中の基板が透けて見える「クリアー」色の本体です。箱と説明書はなく本体だけの中古です。電池（単3×2本）で動きます。",
+      "price": 7600,
+      "currency": "JPY",
+      "shop_name": "駿河屋（マーケットプレイス：駿河屋 ひたちなかFC店）",
+      "shop_url": "https://www.suruga-ya.jp/product/other/815003011",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "駿河屋本体の在庫は品切れ表示で、マーケットプレイスの店舗出品（7,600円、ほかに7,960円）があった。送料は店舗ごとに別。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 74,
+      "reference_tweets": [
+        {
+          "tweet_id": "1373412651552808961",
+          "url": "https://x.com/i/status/1373412651552808961",
+          "summary": "家電を全部スケルトンにしたい、スケルトン時代がまた来てほしいという投稿",
+          "posted_on": "2021-03-20"
+        },
+        {
+          "tweet_id": "1415577163701489669",
+          "url": "https://x.com/i/status/1415577163701489669",
+          "summary": "クリアケースのCDJを見て、ゲームボーイや昔のMacを思い出して好きだったという投稿",
+          "posted_on": "2021-07-15"
+        },
+        {
+          "tweet_id": "1373212928942301188",
+          "url": "https://x.com/i/status/1373212928942301188",
+          "summary": "ゲームボーイカラーの音声「ほぇっ？」を聴いてほしいという投稿",
+          "posted_on": "2021-03-20"
+        }
+      ]
+    },
+    {
+      "name": "ポケットモンスター エメラルド（GBA・ソフトのみ）",
+      "category": "レトロゲーム",
+      "why": "「エメラルド 殿堂入り」の投稿にいいねしていて、好きなポケカの時代（ルビサファ期）とも同じ世代のゲームです。",
+      "description": "2004年発売のゲームボーイアドバンス用ソフトで、ルビー・サファイアの決定版です。バトルフロンティアなどやりこみ要素が多いです。箱と説明書はなく、ソフトだけの中古です。",
+      "price": 6490,
+      "currency": "JPY",
+      "shop_name": "ブックオフ公式オンラインストア",
+      "shop_url": "https://shopping.bookoff.co.jp/used/0020330259",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "「在庫あり」表示を確認。ただし読めたのは2026-10-09時点の保存コピーなので、注文前に在庫を見直したほうがよい。古いソフトなので内蔵電池が切れていると時計のイベントが動かないことがある。1,800円以上で送料無料。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 75,
+      "reference_tweets": [
+        {
+          "tweet_id": "2120525464674738395",
+          "url": "https://x.com/i/status/2120525464674738395",
+          "summary": "ポケットモンスター エメラルドで殿堂入りした投稿",
+          "posted_on": "2026-11-11"
+        },
+        {
+          "tweet_id": "2105726661337714896",
+          "url": "https://x.com/i/status/2105726661337714896",
+          "summary": "ルビサファ時代のポケカを多く描いた Hikaru Koike さんの、黒の強い絵柄がたまらないという投稿",
+          "posted_on": "2026-10-01"
+        }
+      ]
+    },
+    {
+      "name": "ポケモンコロシアム（ゲームキューブ）",
+      "category": "レトロゲーム",
+      "why": "「Pokémon Colosseum | GameCube - 2003」の投稿にいいねしていて、ゲームキューブのパッケージの背表紙の写真にもいいねしています。",
+      "description": "2003年発売のゲームキューブ用ポケモンRPGで、ダークポケモンを助けるちょっと暗めの雰囲気が特徴です。エメラルドなどGBAソフトとつないで遊べます。",
+      "price": 4950,
+      "currency": "JPY",
+      "shop_name": "ブックオフ公式オンラインストア",
+      "shop_url": "https://shopping.bookoff.co.jp/used/0001415879",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "ネット在庫は「在庫なし」。ページでは92店舗で取り扱いありと表示されていて、店頭在庫は店ごとに違う。",
+      "status": "店頭のみ",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 76,
+      "reference_tweets": [
+        {
+          "tweet_id": "2076856710141005825",
+          "url": "https://x.com/i/status/2076856710141005825",
+          "summary": "ポケモンコロシアム（ゲームキューブ・2003年）を紹介する投稿",
+          "posted_on": "2026-07-14"
+        },
+        {
+          "tweet_id": "2121474506149748751",
+          "url": "https://x.com/i/status/2121474506149748751",
+          "summary": "初代Xboxやゲームキューブなど2000年代のゲームのパッケージ背表紙がずらりと並ぶ写真",
+          "posted_on": "2026-11-14"
+        }
+      ]
+    },
+    {
+      "name": "ドリームキャスト本体 HKT-3000（本体のみ）",
+      "category": "レトロゲーム",
+      "why": "ハローキティ版やダイバーズ2000などドリームキャストの本体デザインの投稿に何度もいいねしていて、白くて丸いY2Kらしい形が本人の好みです。",
+      "description": "1998年にセガが出した家庭用ゲーム機の本体です。ネットにつながる最初期のゲーム機で、ぐるぐるマークが目印です。これは本体だけで、コントローラー・電源・映像ケーブルは別に用意が必要です。",
+      "price": 3800,
+      "currency": "JPY",
+      "shop_name": "駿河屋（マーケットプレイス：駿河屋立川北口店）",
+      "shop_url": "https://www.suruga-ya.jp/product/other/242001492",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "駿河屋本体は品切れ表示で、マーケットプレイスの店舗出品（3,800円、ほかに本体傷みありで5,500円）があった。付属品なし。今のテレビにつなぐにはHDMI変換などが要る。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 77,
+      "reference_tweets": [
+        {
+          "tweet_id": "1384876705999990784",
+          "url": "https://x.com/i/status/1384876705999990784",
+          "summary": "ハローキティ ピンクエディションのドリームキャスト（1999年）",
+          "posted_on": "2021-04-21"
+        },
+        {
+          "tweet_id": "1534166071858675712",
+          "url": "https://x.com/i/status/1534166071858675712",
+          "summary": "ダイバーズ2000 CX-1 ドリームキャスト（2000年）",
+          "posted_on": "2022-06-07"
+        },
+        {
+          "tweet_id": "1844757370607419533",
+          "url": "https://x.com/i/status/1844757370607419533",
+          "summary": "ドリームキャストの販促用ミニ目覚まし時計",
+          "posted_on": "2024-10-11"
+        }
+      ]
+    },
+    {
+      "name": "シェンムー 一章 横須賀 限定版（ドリームキャスト）",
+      "category": "レトロゲーム",
+      "why": "ドリームキャスト本体が好きな本人に、その代表作をいっしょに。舞台が1986年の横須賀で、昭和の街並みや景色が好きな本人の好みにも合います。",
+      "description": "1999年発売のドリームキャスト用ソフトで、1986年の横須賀の街を歩き回れるのが特徴です。限定版はサウンドトラックCDが1枚付いています。",
+      "price": 528,
+      "currency": "JPY",
+      "shop_name": "ブックオフ公式オンラインストア",
+      "shop_url": "https://shopping.bookoff.co.jp/used/0000994403",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "「在庫わずか」表示。1,800円未満の注文は送料がかかる（1,800円以上で無料）ので、ほかの物とまとめると良い。遊ぶにはドリームキャスト本体が必要。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 78,
+      "reference_tweets": [
+        {
+          "tweet_id": "1384876705999990784",
+          "url": "https://x.com/i/status/1384876705999990784",
+          "summary": "ハローキティ ピンクエディションのドリームキャスト（1999年）",
+          "posted_on": "2021-04-21"
+        },
+        {
+          "tweet_id": "2128429052180525433",
+          "url": "https://x.com/i/status/2128429052180525433",
+          "summary": "昭和53年の銀行員の働き方を映した昔の映像（昭和アーカイブ）",
+          "posted_on": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "name": "Teenage Engineering EP-133 K.O. II",
+      "category": "ガジェット・制作",
+      "why": "Teenage EngineeringのEP/BC-1の動画や新作の投稿にいいねしている。ボカクロやDJの曲作りにも使える。",
+      "description": "Teenage Engineeringのサンプラー兼シーケンサー。グレー。",
+      "price": 55000,
+      "currency": "JPY",
+      "shop_name": "BEAMS RECORDS",
+      "shop_url": "https://www.beams.co.jp/en/item/beamsrecords/interior/29740057539",
+      "deadline": null,
+      "checked_on": "日付不明のページの写し（残り1点の表示。在庫は要確認）",
+      "notes": "保存日不明のページの写しで残り1点の表示。在庫は要確認。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 79,
+      "reference_tweets": [
+        {
+          "tweet_id": "2123814432702947785",
+          "url": "https://x.com/i/status/2123814432702947785",
+          "summary": "Teenage Engineering EP/BC-1 を動かしてみた動画",
+          "posted_on": "2026-11-20"
+        },
+        {
+          "tweet_id": "1821401144431972811",
+          "url": "https://x.com/i/status/1821401144431972811",
+          "summary": "Teenage Engineeringの新作に見えるという投稿",
+          "posted_on": "2024-08-08"
+        }
+      ]
+    },
+    {
+      "name": "Teenage Engineering EP/BC-1（CDプレーヤー）",
+      "category": "ガジェット・制作",
+      "why": "EP/BC-1 の動画紹介（テンキー入力・CUEボタン・テンポ変更）にいいねしていて、DJをする本人がCDで遊べる道具です。",
+      "description": "Teenage Engineering 初のCDプレーヤーで、ディスクがむき出しのまま回るデザインです。テンポを50〜150%で変えたり、CUEボタンで再生位置を覚えさせたりでき、Bluetooth（Auracast）やヘッドホン出力もあります。スターターCDが付いています。",
+      "price": null,
+      "currency": "JPY",
+      "shop_name": "teenage engineering 公式ストア",
+      "shop_url": "https://teenage.engineering/store/bc-1",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "公式ストアのページは「buy」「add to cart」表示だが、円の値段はページから読めなかった。米国の楽器店 American Musical では329米ドルで在庫あり（日本への発送は不明）。日本の店での値段は確かめられず。公式ストアからの購入は送料・関税がかかる場合あり。",
+      "status": "値段未確認",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 80,
+      "reference_tweets": [
+        {
+          "tweet_id": "2123814432702947785",
+          "url": "https://x.com/i/status/2123814432702947785",
+          "summary": "Teenage Engineering EP/BC-1 の動画。テンキー入力、3つのCUEボタン、テンポ50〜150%、回る盤面",
+          "posted_on": "2026-11-20"
+        },
+        {
+          "tweet_id": "1821401144431972811",
+          "url": "https://x.com/i/status/1821401144431972811",
+          "summary": "Teenage Engineering の新作らしきものの投稿",
+          "posted_on": "2024-08-08"
+        }
+      ]
+    },
+    {
+      "name": "Roland SP-404MKII（サンプラー）",
+      "category": "ガジェット・制作",
+      "why": "SP-404を3台使うライブ動画や、スマホからSP-404にサンプリングする小技の投稿にいいねしていて、DTM・DJをする本人の定番機材です。",
+      "description": "ビートを作るときの定番サンプラーの最新型で、16個のパッドで音を鳴らしたり、37種類のエフェクトをかけたりできます。有機ELの画面とUSB-Cがあり、パソコンなしでも曲づくりができます。",
+      "price": 68200,
+      "currency": "JPY",
+      "shop_name": "サウンドハウス",
+      "shop_url": "https://www.soundhouse.co.jp/products/detail/item/299199/",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "「在庫あり」表示（税込68,200円・送料無料）。ただし読めたのは保存コピーで、入荷予定分は完売・次回入荷時期はメーカー確認中という注記もあったので、注文前に在庫を見直すこと。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 81,
+      "reference_tweets": [
+        {
+          "tweet_id": "1283788779967311872",
+          "url": "https://x.com/i/status/1283788779967311872",
+          "summary": "SP404SXを3台使いしている投稿",
+          "posted_on": "2020-07-16"
+        },
+        {
+          "tweet_id": "1202143656687235072",
+          "url": "https://x.com/i/status/1202143656687235072",
+          "summary": "iPhoneの音を無線でSP404やMPCにサンプリングする方法の投稿",
+          "posted_on": "2019-12-04"
+        }
+      ]
+    },
+    {
+      "name": "MaTouch SmartKnob Assembled（組み立て済みスマートノブ）",
+      "category": "ガジェット・制作",
+      "why": "Smartknob のファームを作り直して「カチカチ感」を自由にした投稿にいいねしていて、自分でいじれるオープンソースのノブは作る側の本人向きです。",
+      "description": "モーターで回し心地を変えられるオープンソースの「SmartKnob」を、丸い液晶付きで組み立て済みにした製品です。ESP32-S3搭載で、USB-Cとバッテリーで動き、ファームを書きかえて遊べます。",
+      "price": null,
+      "currency": "JPY",
+      "shop_name": "Makerfabs",
+      "shop_url": "https://makerfabs.com/matouch-smartknob-assembled.html",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "ページでは69.00米ドルで在庫あり。円の値段はなし。中国からの海外発送で、日本への送料と関税は別（ページに記載なし）。",
+      "status": "値段未確認",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 82,
+      "reference_tweets": [
+        {
+          "tweet_id": "2129986846465949932",
+          "url": "https://x.com/i/status/2129986846465949932",
+          "summary": "SmartknobのFWを再設計して回し心地を色々再現できるようにした、フィジェットトイみたいに気持ちいいという投稿",
+          "posted_on": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "name": "Sipeed Tang Nano 9K（FPGAボード）",
+      "category": "ガジェット・制作",
+      "why": "学マスの篠澤広がFPGAのしくみを説明する絵や、FPGAでSwitchの音を取り出す記事にいいねしていて、FPGAを始めるのにちょうどいい安いボードです。",
+      "description": "Gowin製FPGA（約8,600 LUT）を載せた、手のひらサイズの入門用FPGAボードです。HDMI端子や小さい液晶をつなぐ端子があり、USBで書き込めます。",
+      "price": 3780,
+      "currency": "JPY",
+      "shop_name": "秋月電子通商",
+      "shop_url": "https://akizukidenshi.com/catalog/g/g117448/",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "通販在庫あり（75個）、秋葉原店にも在庫表示。2026年6月に2,980円から値上がりしている。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 83,
+      "reference_tweets": [
+        {
+          "tweet_id": "2126246033546236302",
+          "url": "https://x.com/i/status/2126246033546236302",
+          "summary": "学マスの篠澤広がFPGAのLUTを説明する手描きの解説",
+          "posted_on": "2026-11-27"
+        },
+        {
+          "tweet_id": "1294215461777727491",
+          "url": "https://x.com/i/status/1294215461777727491",
+          "summary": "FPGAでNintendo Switchからデジタル音声を直接取り出す記事",
+          "posted_on": "2020-08-14"
+        }
+      ]
+    },
+    {
+      "name": "都築響一『TOKYO STYLE』（ちくま文庫）",
+      "category": "街・建築",
+      "why": "「現代版TOKYO STYLEが見たい」という投稿にいいねしていて、物でぎっしりの生活感ある部屋が好きなことに合います。",
+      "description": "1990年代はじめの東京の若者の狭い部屋を、そのまま撮った写真集の文庫版です。おしゃれな雑誌の部屋ではなく、物があふれても居心地のいい「本当の東京の暮らし」が433ページにわたって見られます。",
+      "price": 1760,
+      "currency": "JPY",
+      "shop_name": "TOKYO CULTUART by BEAMS（BEAMS公式通販）",
+      "shop_url": "https://www.beams.co.jp/en/item/tokyocultuart/music/58810326184/?mid=311",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "BEAMSでは在庫あり・返品不可。筑摩書房の公式ページでも定価1,760円で販売中。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 84,
+      "reference_tweets": [
+        {
+          "tweet_id": "1491277414097629189",
+          "url": "https://x.com/i/status/1491277414097629189",
+          "summary": "SNSの物が少ない部屋より、都築響一『TOKYO STYLE』のような部屋が見たいという投稿",
+          "posted_on": "2022-02-09"
+        }
+      ]
+    },
+    {
+      "name": "赤瀬川原平『超芸術トマソン』（ちくま文庫）",
+      "category": "街・建築",
+      "why": "近所の「無用階段」の写真に何度もいいねしていて、その元祖の本です。",
+      "description": "上っても行き止まりの階段や、ふさがれた入口など、街に残った「役に立たないのに大事に保存されている物」を「トマソン」と名づけて集めた本です。路上観察学のはじまりになった一冊で、街歩きが楽しくなります。",
+      "price": 1320,
+      "currency": "JPY",
+      "shop_name": "楽天ブックス",
+      "shop_url": "https://books.rakuten.co.jp/rb/286682/",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "楽天ブックスで在庫あり（残り5個表示）・送料無料。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 85,
+      "reference_tweets": [
+        {
+          "tweet_id": "1268460979362254848",
+          "url": "https://x.com/i/status/1268460979362254848",
+          "summary": "無用階段と無用庇がセットになった物件の写真",
+          "posted_on": "2020-06-04"
+        },
+        {
+          "tweet_id": "1268326858845646848",
+          "url": "https://x.com/i/status/1268326858845646848",
+          "summary": "昔からある近所の無用階段の写真",
+          "posted_on": "2020-06-03"
+        },
+        {
+          "tweet_id": "1263941939994300416",
+          "url": "https://x.com/i/status/1263941939994300416",
+          "summary": "「今日の無用階段」の写真",
+          "posted_on": "2020-05-22"
+        }
+      ]
+    },
+    {
+      "name": "『中銀カプセルスタイル 20人の物語で見る誰も知らないカプセルタワー』（草思社）",
+      "category": "街・建築",
+      "why": "中銀カプセルタワーに住んだ人の話や、カプセル再生の投稿にいいねしていて、あの建物への関心に合います。",
+      "description": "黒川紀章設計の中銀カプセルタワービルの、ふだん見られない部屋の中を撮りおろした本です。20の部屋と20人の暮らし方から、10平米のカプセルの魅力を伝えます。ビルは2022年に解体されたので、記録としても貴重です。",
+      "price": 2640,
+      "currency": "JPY",
+      "shop_name": "楽天ブックス",
+      "shop_url": "https://books.rakuten.co.jp/rb/16544256/",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "楽天ブックスで在庫あり（残り3個表示）・送料無料。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 86,
+      "reference_tweets": [
+        {
+          "tweet_id": "1142031732171919361",
+          "url": "https://x.com/i/status/1142031732171919361",
+          "summary": "中銀カプセルタワーで2か月一人暮らしをした体験談",
+          "posted_on": "2019-06-21"
+        },
+        {
+          "tweet_id": "1577902094497230849",
+          "url": "https://x.com/i/status/1577902094497230849",
+          "summary": "中銀カプセルの再生工場で棚とオーディオの取付が完了したという報告",
+          "posted_on": "2022-10-06"
+        }
+      ]
+    },
+    {
+      "name": "高水湧基『まちかど給水塔図鑑』（創元社）",
+      "category": "街・建築",
+      "why": "笠岡の給水塔の写真や、給水塔の孤独について書いた詩のような投稿にいいねしていて、街の給水塔に惹かれていることに合います。",
+      "description": "全国の給水塔を20年見て回った著者による、給水塔のハンドブックです。団地や工場の給水塔を名鑑形式で紹介し、給水塔めぐりの手引きもついています。2026年6月発売の新しい本です。",
+      "price": 2200,
+      "currency": "JPY",
+      "shop_name": "紀伊國屋書店ウェブストア",
+      "shop_url": "https://www.kinokuniya.co.jp/f/dsg-01-9784422241166",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "紀伊國屋の表示は「在庫僅少・3〜7日で出荷」（2026年10月時点の保存ページ）。丸善ジュンク堂のネットストアは売り切れ表示。電子版（2,200円）もあり。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 87,
+      "reference_tweets": [
+        {
+          "tweet_id": "1358369996980670469",
+          "url": "https://x.com/i/status/1358369996980670469",
+          "summary": "前から気になっていた笠岡の給水塔がよすぎるという投稿",
+          "posted_on": "2021-02-07"
+        },
+        {
+          "tweet_id": "1203553698074562560",
+          "url": "https://x.com/i/status/1203553698074562560",
+          "summary": "日曜の午後に給水塔の孤独について考える、という文章",
+          "posted_on": "2019-12-08"
+        }
+      ]
+    },
+    {
+      "name": "匿名ラジオ 10周年記念ブック",
+      "category": "笑い・ネット文化",
+      "why": "ぽこピーが匿名ラジオにゲスト出演した回の告知と、ピーナッツくん側の喜びの投稿に続けていいねしていて、その出演のきっかけになった対談が載った本です。",
+      "description": "ARuFaさんとダ・ヴィンチ・恐山さんのWebラジオ「匿名ラジオ」の10年をまとめたA5・160ページの本です。500回分の解説、ぽこピーとの対談、著名人のメッセージ、マンガやオフショットまで入っています。",
+      "price": 1980,
+      "currency": "JPY",
+      "shop_name": "オモコロストア",
+      "shop_url": "https://omocoro-store.com/items/6a3e351b5d520600013faeb8",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "売り切れ表示はないが在庫数の表示もなし（保存ページで確認）。注文後のキャンセル不可・海外発送なし。キャリアメールだと注文メールが届かないことがあるので @stores.jp と @bhb.co.jp を受信できるようにしておく。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 88,
+      "reference_tweets": [
+        {
+          "tweet_id": "2123069888977604781",
+          "url": "https://x.com/i/status/2123069888977604781",
+          "summary": "匿名ラジオ第542回「外部ゲストを呼んでみよう！VTuber『ぽこピー』！」の告知",
+          "posted_on": "2026-11-18"
+        },
+        {
+          "tweet_id": "2123234532128383379",
+          "url": "https://x.com/i/status/2123234532128383379",
+          "summary": "ピーナッツくんが匿名ラジオにゲストで呼ばれて嬉しいという投稿",
+          "posted_on": "2026-11-19"
+        }
+      ]
+    },
+    {
+      "name": "怖いオモコロ",
+      "category": "笑い・ネット文化",
+      "why": "新しいオモコロ編集部（みくのしん、恐山、雨穴など）の発表や雨穴さんの記事にいいねしていて、その人たちが書いたホラー本です。",
+      "description": "オモコロのライターによるホラーの本で、A5・174ページです。みくのしん×雨穴の対談、恐山さんや梨さんの小説、漫画、ネットの怖い体験の座談会などが入っています。",
+      "price": 1980,
+      "currency": "JPY",
+      "shop_name": "オモコロストア",
+      "shop_url": "https://omocoro-store.com/items/6805b7ecce75b21cbeae848b",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "「カートに入れる」表示あり・売り切れ表示なし。7営業日以内に発送。注文後のキャンセル不可。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 89,
+      "reference_tweets": [
+        {
+          "tweet_id": "2024685736671510757",
+          "url": "https://x.com/i/status/2024685736671510757",
+          "summary": "みくのしんさんがオモコロ編集長になり、恐山・雨穴らが新編集部になったという発表",
+          "posted_on": "2026-02-20"
+        },
+        {
+          "tweet_id": "1300568723707719681",
+          "url": "https://x.com/i/status/1300568723707719681",
+          "summary": "雨穴さんの記事「具材を切らずに料理すると別物になる」の紹介",
+          "posted_on": "2020-08-31"
+        }
+      ]
+    },
+    {
+      "name": "ARuFa「さんさーら！」【CD】",
+      "category": "笑い・ネット文化",
+      "why": "ARuFaさんが出る動画や匿名ラジオにいいねしていて、さらにピノキオピー作詞・MONACAの田中秀和作曲なので、ボカロやアニソンの好みにも重なります。",
+      "description": "ARuFaさんが歌うシングルCDで、作曲・編曲は田中秀和（MONACA）、作詞はピノキオピーです。表題曲とインスト版の2曲入りで、ジャケットのステッカーと、ARuFa・恐山のおまけラジオが聴けるQRコードがついてきます。",
+      "price": 1100,
+      "currency": "JPY",
+      "shop_name": "オモコロストア",
+      "shop_url": "https://omocoro-store.com/items/60cc612359fc79453e0bf24b",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "「カートに入れる」表示あり・売り切れ表示なし。「ベータソング」CDと一緒に買うと割引あり（ページ内で100円と200円の表記ゆれ）。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 90,
+      "reference_tweets": [
+        {
+          "tweet_id": "1487351057051234304",
+          "url": "https://x.com/i/status/1487351057051234304",
+          "summary": "ARuFaが5年欲しがっていた『ウボンゴ3D』で遊ぶオモコロ動画の告知",
+          "posted_on": "2022-01-29"
+        },
+        {
+          "tweet_id": "1737108168810115149",
+          "url": "https://x.com/i/status/1737108168810115149",
+          "summary": "オモコロメンバーが祠を壊しに行く「カスオモコロチャンネル」ネタ（ARuFaも登場）",
+          "posted_on": "2023-12-19"
+        }
+      ]
+    },
+    {
+      "name": "『オモコロチャンネル完全読本』（Quick Japan SPECIAL・太田出版）",
+      "category": "笑い・ネット文化",
+      "why": "オモコロチャンネルでの永田さんと原宿さんのやりとりや、恐山さんの返しが好きという投稿にいいねしていて、5人をまるごと特集した本です。",
+      "description": "YouTube「オモコロチャンネル」のメンバー5人を特集した144ページのムックです。グラビア、6年間をふり返る座談会、ひとりずつのインタビュー、オフィスやスタジオの解剖図、キャラクター図鑑が入っています。",
+      "price": 1980,
+      "currency": "JPY",
+      "shop_name": "紀伊國屋書店ウェブストア",
+      "shop_url": "https://www.kinokuniya.co.jp/f/dsg-01-9784778340391",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "2026年12月14日時点で紀伊國屋ウェブストアに在庫2冊、翌日〜2日で出荷。電子版もあり。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 91,
+      "reference_tweets": [
+        {
+          "tweet_id": "2111055681050841394",
+          "url": "https://x.com/i/status/2111055681050841394",
+          "summary": "オモコロチャンネルで永田と原宿がツーカーすぎるくだりの共有",
+          "posted_on": "2026-10-16"
+        },
+        {
+          "tweet_id": "2081654937294082463",
+          "url": "https://x.com/i/status/2081654937294082463",
+          "summary": "永田のバイト先の話に恐山がすぐ返した場面が好きという投稿",
+          "posted_on": "2026-07-27"
+        },
+        {
+          "tweet_id": "2028757310064226542",
+          "url": "https://x.com/i/status/2028757310064226542",
+          "summary": "オモコロチャンネル「Fを何色に染めたい？」回の告知",
+          "posted_on": "2026-03-03"
+        }
+      ]
+    },
+    {
+      "name": "オモコロ ノンフィクション",
+      "category": "笑い・ネット文化",
+      "why": "オモコロの記事や、90年代からネットにどっぷりだった話にいいねしていて、ライターの実体験をまとめたこの本が合います。",
+      "description": "オモコロのライター30人が「ノンフィクション」をテーマに書いたA5・154ページの本です。エッセイ、漫画、挑戦記などが入っていて、雨穴さんの「唯一のノンフィクション」も収録されています。",
+      "price": 1980,
+      "currency": "JPY",
+      "shop_name": "オモコロストア",
+      "shop_url": "https://omocoro-store.com/items/696f0a16286e6396a84cba0c",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "売り切れ表示はないが在庫数の表示もなし（保存ページで確認）。注文後のキャンセル不可・7営業日以内に発送。",
+      "status": "販売中・予約中",
+      "needs_check": true,
+      "top_pick": false,
+      "id": 92,
+      "reference_tweets": [
+        {
+          "tweet_id": "1846752717374738734",
+          "url": "https://x.com/i/status/1846752717374738734",
+          "summary": "オモコロに記事を書いたというライターの投稿",
+          "posted_on": "2024-10-17"
+        },
+        {
+          "tweet_id": "1807572628338831536",
+          "url": "https://x.com/i/status/1807572628338831536",
+          "summary": "オモコロチャンネルで90年代後半からのネット遍歴を語ったという投稿",
+          "posted_on": "2024-07-01"
+        }
+      ]
+    },
+    {
+      "name": "映画ちいかわ デスクトップから見守るひっかけぬいぐるみ（セイレーン）",
+      "category": "ちいかわ・マスコット",
+      "why": "この商品の発売告知そのものと、映画のセイレーンのファンアートにいいねしていて、2026年のいちばん新しい好みに合います。",
+      "description": "パソコンやテレビのふちに引っかけて飾れる、映画『人魚の島のひみつ』のセイレーンのぬいぐるみです。高さ約14cmで、作業中にちょこんと見守ってくれます。",
+      "price": 2420,
+      "currency": "JPY",
+      "shop_name": "ちいかわマーケット",
+      "shop_url": "https://chiikawamarket.jp/en/products/4571609403340",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "売り切れ：ちいかわマーケットの予約（8/28〜9/14）は終了し、オンラインは売り切れ表示。ページには「一部店舗で販売中の場合あり」「一部店舗で再入荷予定」とあるので、ちいかわらんど等の店頭で探す形。映画のセイレーン関連グッズはマスコット・大きいぬいぐるみ・フィギュアもすべて公式通販で売り切れでした。",
+      "status": "売り切れ",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 93,
+      "reference_tweets": [
+        {
+          "tweet_id": "2084594801098527072",
+          "url": "https://x.com/i/status/2084594801098527072",
+          "summary": "映画ちいかわ「ひっかけぬいぐるみ」全2種の発売告知",
+          "posted_on": "2026-08-04"
+        },
+        {
+          "tweet_id": "2083886009356628043",
+          "url": "https://x.com/i/status/2083886009356628043",
+          "summary": "映画を見てセイレーンが可愛くてマイブームというファンアート",
+          "posted_on": "2026-08-02"
+        },
+        {
+          "tweet_id": "2086417585885848045",
+          "url": "https://x.com/i/status/2086417585885848045",
+          "summary": "「セイレーン」とだけ書かれたイラスト投稿",
+          "posted_on": "2026-08-09"
+        }
+      ]
+    },
+    {
+      "name": "みんくるパッチンバンド（にこにこ）",
+      "category": "ちいかわ・マスコット",
+      "why": "都営バス100周年でみんくるが流行ったまとめや、みんくるのイラストに続けていいねしていて、2026年11月に出たばかりの新グッズです。",
+      "description": "にこにこ顔のみんくるのぬいぐるみが付いた、腕にパチンと巻けるバンドです。ぬいぐるみ部分は約5cm。カバンの持ち手に巻いても使えます。",
+      "price": 2000,
+      "currency": "JPY",
+      "shop_name": "はとマルシェOnline（都営交通グッズの公式通販先）",
+      "shop_url": "https://hatomarche.com/shop/g/gTK212/",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "在庫あり（〇表示）・1人1個まで。送料はページに記載なし。店頭は とえいろ市ヶ谷店・書泉グランデでも販売。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 94,
+      "reference_tweets": [
+        {
+          "tweet_id": "1750136409091154018",
+          "url": "https://x.com/i/status/1750136409091154018",
+          "summary": "都営バス100周年でみんくるが流行りそうというまとめ",
+          "posted_on": "2024-01-24"
+        },
+        {
+          "tweet_id": "2120359715645632893",
+          "url": "https://x.com/i/status/2120359715645632893",
+          "summary": "『みんくるバスにのる』Tシャツの発売告知画像に「やばい」",
+          "posted_on": "2026-11-11"
+        }
+      ]
+    },
+    {
+      "name": "みんくるぬいぐるみマスコット第5弾（飛ぶみんくる）",
+      "category": "ちいかわ・マスコット",
+      "why": "書泉グランデのみんくるグッズ再入荷のお知らせや、みんくるの絵にいいねしていて、いちばん定番のぬいぐるみです。",
+      "description": "空を飛ぶポーズのみんくるの小さなぬいぐるみマスコットです。大きさは約8cmで、そばに置いたりカバンに付けたりできます。",
+      "price": 2000,
+      "currency": "JPY",
+      "shop_name": "はとマルシェOnline（都営交通グッズの公式通販先）",
+      "shop_url": "https://hatomarche.com/shop/g/gTK134/",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "在庫あり（〇表示）・1人2個まで。送料はページに記載なし。都営バス営業所や定期券売り場、書泉グランデでも販売。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 95,
+      "reference_tweets": [
+        {
+          "tweet_id": "1750444617655534013",
+          "url": "https://x.com/i/status/1750444617655534013",
+          "summary": "書泉グランデでみんくるイヤーマフなどの都営交通グッズが再入荷したお知らせ",
+          "posted_on": "2024-01-25"
+        },
+        {
+          "tweet_id": "1750765266202739042",
+          "url": "https://x.com/i/status/1750765266202739042",
+          "summary": "「みんくるちゃん‥」というイラスト投稿",
+          "posted_on": "2024-01-26"
+        }
+      ]
+    },
+    {
+      "name": "DOMDOM Tシャツ BE MY BURGER",
+      "category": "ちいかわ・マスコット",
+      "why": "ドムドムのマスコットのぬいぐるみやイベントの告知にいいねしていて、マスコットのどむぞうくんが大きく描かれた服です。",
+      "description": "ドムドムハンバーガーの公式Tシャツで、前は「BE MY BURGER」と正面のどむぞうくん、背中は「NO BURGER NO CRY」としっぽが見える後ろ姿の両面プリントです。綿100％で、白（赤・黒）、黒、赤の4色、M〜XXLまであります。",
+      "price": 3850,
+      "currency": "JPY",
+      "shop_name": "Talking公式Webショップ",
+      "shop_url": "https://shop.talking.design/products/dom26pr-001ho",
+      "deadline": null,
+      "checked_on": "2026-12-14",
+      "notes": "一覧ページでは12商品すべて在庫あり表示。価格は「セール価格」表示で、税込かどうかの明記なし（発売時の記事では税込3,850円）。同じシリーズのトート2,750円・バンダナ2,200円もあり。",
+      "status": "販売中・予約中",
+      "needs_check": false,
+      "top_pick": false,
+      "id": 96,
+      "reference_tweets": [
+        {
+          "tweet_id": "1721433082207916469",
+          "url": "https://x.com/i/status/1721433082207916469",
+          "summary": "ドムドムのボールチェーンぬいぐるみ（いっくん・にっくん）増産のお知らせ",
+          "posted_on": "2023-11-06"
+        },
+        {
+          "tweet_id": "1714131997742993561",
+          "url": "https://x.com/i/status/1714131997742993561",
+          "summary": "東京駅一番街の「ハロー！！ドムドムハンバーガー」イベント告知",
+          "posted_on": "2023-10-17"
         }
       ]
     }

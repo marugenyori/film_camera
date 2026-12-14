@@ -1,69 +1,85 @@
 import SwiftUI
 
 /// マルゲニョリのページ：持ち主（マルゲニョリ）が X でいいねした投稿から選んだ「買ったほうがいいもの」を、1 品ずつ詳しく紹介する。
-/// アルバムの右上の「…」→「マルゲニョリ」から開く。
+/// アルバムの右上の「…」→「マルゲニョリ（買ったほうがいいもの）」から開く。カテゴリごとの見出しつきで、上の列から各カテゴリへ飛べる。
 /// 一覧は GitHub の main にある marugenyori_picks.json を読む（main に入れるだけで更新できる。読めなければアプリに入れた版）。
 /// 買う機能は無い。お店のページと、根拠のツイート（X）へのリンクだけ。
 struct MarugenyoriView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var file: MarugenyoriPicks.File = MarugenyoriPicks.bundled
-    @State private var category: String?
+    @State private var current: String?
 
+    /// カテゴリの並び：JSON の categories の順、無ければ出てきた順
     private var categories: [String] {
         var seen: [String] = []
-        for item in file.items where !item.category.isEmpty && !seen.contains(item.category) {
-            seen.append(item.category)
-        }
-        return seen
+        for c in file.categories where !seen.contains(c) { seen.append(c) }
+        for item in file.items where !seen.contains(item.categoryName) { seen.append(item.categoryName) }
+        return seen.filter { c in file.items.contains { $0.categoryName == c } }
     }
 
-    /// いちおしを先に、あとは元の並び
-    private var shown: [MarugenyoriPicks.Item] {
-        let list = category.map { c in file.items.filter { $0.category == c } } ?? file.items
+    /// カテゴリの中は、いちおしが先、あとは元の並び
+    private func items(in category: String) -> [MarugenyoriPicks.Item] {
+        let list = file.items.filter { $0.categoryName == category }
         return list.filter(\.topPick) + list.filter { !$0.topPick }
     }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    header
-                    if categories.count > 1 {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
-                                chip("すべて", isOn: category == nil) { category = nil }
-                                ForEach(categories, id: \.self) { c in
-                                    chip(c, isOn: category == c) { category = c }
-                                }
-                            }
-                            .padding(.vertical, 2)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 12, pinnedViews: [.sectionHeaders]) {
+                        header
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 4)
+                        if file.items.isEmpty {
+                            Text("まだ何も入っていません。")
+                                .font(.footnote)
+                                .foregroundStyle(Deck.print)
+                                .padding(.horizontal, 16)
                         }
-                    }
-                    if file.items.isEmpty {
-                        Text("まだ何も入っていません。")
-                            .font(.footnote)
+                        ForEach(categories, id: \.self) { category in
+                            Section {
+                                ForEach(items(in: category)) { item in
+                                    MarugenyoriCard(item: item)
+                                        .padding(.horizontal, 16)
+                                }
+                            } header: {
+                                sectionHeader(category)
+                                    .id(category)
+                            }
+                        }
+                        if !file.notFound.isEmpty {
+                            notFoundSection
+                                .padding(.horizontal, 16)
+                        }
+                        Text("値段と在庫は、それぞれの「確認日」の時点です。「要確認」の品は古いページの写しなどで見たものなので、買う前にお店のページで確かめてください。ツイートの日付は投稿日です。")
+                            .font(.caption2)
                             .foregroundStyle(Deck.print)
+                            .padding(.horizontal, 16)
+                            .padding(.top, 4)
+                            .padding(.bottom, 24)
                     }
-                    ForEach(shown) { item in
-                        MarugenyoriCard(item: item)
-                    }
-                    if !file.notFound.isEmpty && category == nil {
-                        notFoundSection
-                    }
-                    Text("値段と在庫は、それぞれの「確認日」の時点です。買う前にお店のページで確かめてください。ツイートの日付は投稿日です。")
-                        .font(.caption2)
-                        .foregroundStyle(Deck.print)
-                        .padding(.top, 4)
                 }
-                .padding(16)
+                .background(Deck.body.ignoresSafeArea())
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    if categories.count > 1 {
+                        categoryBar(proxy)
+                    }
+                }
             }
-            .background(Deck.body.ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("閉じる") { dismiss() }
                 }
+                ToolbarItem(placement: .principal) {
+                    Text("マルゲニョリ")
+                        .font(.headline)
+                        .foregroundStyle(Deck.ink)
+                }
             }
+            .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Deck.body, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
         }
         .preferredColorScheme(.light)
         .tint(Deck.ink)
@@ -74,13 +90,10 @@ struct MarugenyoriView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("マルゲニョリ")
-                .font(.largeTitle.weight(.bold))
-                .foregroundStyle(Deck.ink)
             Text("買ったほうがいいもの")
-                .font(.headline)
+                .font(.title2.weight(.bold))
                 .foregroundStyle(Deck.ink)
-            Text("X でいいねした投稿から選んだ品を、理由と元のツイートといっしょに紹介します。")
+            Text("X でいいねした投稿から選んだ \(file.items.count) 品を、理由と元のツイートといっしょに紹介します。上の見出しを押すと、そのカテゴリへ飛びます。")
                 .font(.footnote)
                 .foregroundStyle(Deck.print)
             if let updated = file.updated, !updated.isEmpty {
@@ -89,6 +102,51 @@ struct MarugenyoriView: View {
                     .foregroundStyle(Deck.print)
             }
         }
+        .padding(.top, 8)
+    }
+
+    /// 上に固定したカテゴリの列。押すとそのカテゴリの見出しへ飛ぶ
+    private func categoryBar(_ proxy: ScrollViewProxy) -> some View {
+        ScrollViewReader { bar in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(categories, id: \.self) { category in
+                        chip("\(category) \(file.items.filter { $0.categoryName == category }.count)",
+                             isOn: current == category) {
+                            current = category
+                            withAnimation(.snappy) {
+                                proxy.scrollTo(category, anchor: .top)
+                                bar.scrollTo(category, anchor: .center)
+                            }
+                        }
+                        .id(category)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+            }
+        }
+        .background(Deck.body)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Deck.print.opacity(0.25)).frame(height: 0.5)
+        }
+    }
+
+    private func sectionHeader(_ category: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(category)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(Deck.ink)
+            Spacer()
+            Text("\(file.items.filter { $0.categoryName == category }.count) 品")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(Deck.print)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .background(Deck.body)
+        .onAppear { current = category }
     }
 
     private var notFoundSection: some View {
@@ -126,6 +184,7 @@ struct MarugenyoriView: View {
                     .frame(width: 5, height: 5)
                 Text(title)
                     .font(.footnote.weight(isOn ? .bold : .medium))
+                    .lineLimit(1)
             }
             .foregroundStyle(Deck.ink)
             .padding(.horizontal, 12)
@@ -144,17 +203,28 @@ private struct MarugenyoriCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 10) {
                         if item.topPick {
-                            Circle().fill(Deck.orange).frame(width: 5, height: 5)
                             Text("いちおし")
                                 .font(.caption2.weight(.bold))
                                 .foregroundStyle(Deck.ink)
                         }
-                        if !item.category.isEmpty {
-                            Text(item.category)
-                                .font(.caption2)
-                                .foregroundStyle(Deck.print)
+                        if !item.status.isEmpty {
+                            // 買える状態のときだけランプをつける
+                            HStack(spacing: 4) {
+                                Circle()
+                                    .fill(item.isAvailable ? AnyShapeStyle(Deck.orange) : AnyShapeStyle(Deck.print.opacity(0.35)))
+                                    .frame(width: 5, height: 5)
+                                Text(item.status)
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(item.isAvailable ? Deck.ink : Deck.print)
+                            }
+                        }
+                        if item.needsCheck {
+                            Label("要確認", systemImage: "exclamationmark.circle")
+                                .labelStyle(.titleAndIcon)
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(Deck.ink)
                         }
                     }
                     Text(item.name)
@@ -172,6 +242,9 @@ private struct MarugenyoriCard: View {
                 if let deadline = item.deadline, !deadline.isEmpty { infoRow("締切", deadline) }
                 if let stock = item.stock, !stock.isEmpty { infoRow("在庫", stock) }
                 infoRow("確認日", item.checkedOn.isEmpty ? "未確認" : item.checkedOn)
+                if item.needsCheck {
+                    infoRow("要確認", "古いページの写しなどで見た値段・在庫です。買う前にお店で確かめてください")
+                }
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -182,6 +255,9 @@ private struct MarugenyoriCard: View {
             }
             if !item.description.isEmpty {
                 section("どんなもの", item.description)
+            }
+            if !item.notes.isEmpty {
+                section("メモ", item.notes)
             }
 
             if let url = MarugenyoriPicks.safeURL(item.shopURL) {
@@ -333,12 +409,20 @@ enum MarugenyoriPicks {
         let stock: String?
         let checkedOn: String
         let referenceTweets: [Tweet]
-        var id: String { name + shopURL }
+        let status: String
+        let needsCheck: Bool
+        let notes: String
+        let key: String
+        var id: String { key.isEmpty ? name + shopURL : key }
+        var categoryName: String { category.isEmpty ? "そのほか" : category }
+        /// 「販売中・予約中」のときだけ買える状態としてランプをつける
+        var isAvailable: Bool { status.hasPrefix("販売中") }
 
         enum CodingKeys: String, CodingKey {
             case name, category, topPick = "top_pick", why, desc = "description", price, currency
             case shopName = "shop_name", shopURL = "shop_url", deadline, stock
             case checkedOn = "checked_on", referenceTweets = "reference_tweets"
+            case status, needsCheck = "needs_check", notes, key = "id"
         }
 
         init(from decoder: Decoder) throws {
@@ -358,6 +442,10 @@ enum MarugenyoriPicks {
             stock = s.isEmpty ? nil : s
             checkedOn = c.flexibleString(.checkedOn)
             referenceTweets = (try? c.decodeIfPresent([Tweet].self, forKey: .referenceTweets)) ?? []
+            status = c.flexibleString(.status)
+            needsCheck = (try? c.decodeIfPresent(Bool.self, forKey: .needsCheck)) ?? false
+            notes = c.flexibleString(.notes)
+            key = c.flexibleString(.key)
         }
 
         /// 「￥12,800」「$45.00（USD）」のように。値段が無ければ「未定」
@@ -398,11 +486,12 @@ enum MarugenyoriPicks {
 
     struct File: Decodable {
         var updated: String?
+        var categories: [String] = []
         var items: [Item] = []
         var notFound: [Missing] = []
 
         enum CodingKeys: String, CodingKey {
-            case updated, items, notFound = "not_found"
+            case updated, categories, items, notFound = "not_found"
         }
 
         init() {}
@@ -411,6 +500,7 @@ enum MarugenyoriPicks {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             let u = c.flexibleString(.updated)
             updated = u.isEmpty ? nil : u
+            categories = (try? c.decodeIfPresent([String].self, forKey: .categories)) ?? []
             items = (try? c.decodeIfPresent([Item].self, forKey: .items)) ?? []
             notFound = (try? c.decodeIfPresent([Missing].self, forKey: .notFound)) ?? []
         }
