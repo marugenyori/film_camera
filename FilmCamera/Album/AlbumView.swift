@@ -49,7 +49,7 @@ struct AlbumView: View {
     @State private var showingExilim = false
     @State private var showingStickers = false
     @State private var showingDebug = false
-    /// マルゲニョリのページ（買ったほうがいいもの）
+    /// 雑誌：マルゲニョリのページ（買ったほうがいいもの）
     @State private var showingMarugenyori = false
     @ObservedObject private var book = StickerBook.shared
 
@@ -659,7 +659,7 @@ struct AlbumView: View {
         picked = []
     }
 
-    /// 下の段：カメラ・ゲーム・シール帳のボタン（選んでいる間はまとめて操作する帯）
+    /// 下の段：カメラ・ゲーム・シール帳・雑誌のボタン（選んでいる間はまとめて操作する帯）
     @ViewBuilder
     private var bottomBar: some View {
         if selecting || onOpenCamera != nil {
@@ -671,10 +671,12 @@ struct AlbumView: View {
                         cameraButton(onOpenCamera)
                         if let onOpenGames {
                             gamesButton(onOpenGames)
-                                .offset(x: -96)
+                                .offset(x: -82)
                         }
                         stickerButton
-                            .offset(x: 96)
+                            .offset(x: 82)
+                        magazineButton
+                            .offset(x: 152)
                     }
                 }
             }
@@ -758,6 +760,25 @@ struct AlbumView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(book.unseen > 0 || !store.stickerAsks.isEmpty ? "シール帳（新しいシールやちょーだいがあります）" : "シール帳")
+    }
+
+    /// 雑誌（マルゲニョリ：買ったほうがいいもの）を開く小さなボタン（シール帳の右）
+    private var magazineButton: some View {
+        Button {
+            showingMarugenyori = true
+        } label: {
+            ZStack {
+                Circle()
+                    .fill(Deck.key)
+                    .shadow(color: .black.opacity(0.25), radius: 0, x: 0, y: 3)
+                Image(systemName: "book.pages.fill")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Deck.ink)
+            }
+            .frame(width: 54, height: 54)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("雑誌（マルゲニョリ）")
     }
 
     private var selectionBar: some View {
@@ -920,11 +941,6 @@ struct AlbumView: View {
                     Label("EXILIM（EX-FR100）とつなぐ", systemImage: "camera.on.rectangle")
                 }
                 .disabled(store.selected == nil)
-                Button {
-                    showingMarugenyori = true
-                } label: {
-                    Label("マルゲニョリ（買ったほうがいいもの）", systemImage: "bag")
-                }
                 Button {
                     showingDebug = true
                 } label: {

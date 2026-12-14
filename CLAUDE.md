@@ -179,12 +179,15 @@
 - 画面は「リンクバンク」（`sites`：Internet Archive の Flash コレクション、Wayback Machine、Flashpoint、Japanese Flash Web Design Archives、Ruffle、かーずSPの回顧録などのアーカイブ・リンク集・読みもの。持ち主の「アーカイブサイトへのリンクを貼るだけでもいい」「おすすめのリンク集など bank を作りたい」）と「名作」（`works`）の 2 つ
 - 一覧は `FilmCamera/Game/Flash/flash_links.json`。アプリは GitHub の main にある最新版を読むので、**main に入れるだけで増やせる（TestFlight に出し直さなくてよい）**。足すときはリンクが開けるか確かめ、作者・年・ひとことを書く。事件や実在の人をからかう不謹慎な作品は入れない
 
-## マルゲニョリのページ（買ったほうがいいもの）
+## 雑誌：マルゲニョリ（買ったほうがいいもの）
 
 - 持ち主の「購入した方がいいものは camcam_chan のマルゲニョリページを作って詳しく紹介するようにして。リファレンスのツイートも記載するようにして」（2026年12月14日）で作った。`FilmCamera/Marugenyori/MarugenyoriView.swift`
-- 入口：アルバムの右上の「…」→「マルゲニョリ（買ったほうがいいもの）」（全画面）
-- 中身は `FilmCamera/Marugenyori/marugenyori_picks.json`（items：name・category・top_pick・why・description・price・currency・shop_name・shop_url・deadline・checked_on・reference_tweets[tweet_id・url・summary・posted_on]、id・status・needs_check・notes、上に categories と not_found）。おもしろフラッシュ館と同じく、アプリは GitHub の main にある最新版を読むので **main に入れるだけで更新できる**（読めなければアプリに入れた版）
-- 96 品（15 カテゴリ）に増えたので、カテゴリごとの見出し（上に固定）と、上に固定したカテゴリの列（押すとそのカテゴリへ飛ぶ）で並べる。`LazyVStack`。1 品 1 枚のカード（カテゴリの中はいちおしが先）。status（販売中・予約中／売り切れ／店頭のみ／値段未確認。ランプは販売中だけ）と needs_check（「要確認」）と notes（メモ）もカードに出す。値段・お店・締切・確認日は黒い窓。お店のページと元のツイート（x.com）はリンクで開く。**買う機能は作らない**
+- 入口：アルバムの下の段の「雑誌」のボタン（`magazineButton`、シール帳の右。持ち主の「カメラ、ゲーム、シール帳に加えて雑誌として」「すぐアクセスできるように」。前は「…」の中だった）
+- 「文字だけで見にくい」「雑誌みたいにしてよ」で雑誌風に作り直した。表紙（いちおしの写真・総力特集）→ 目次（押すと特集へ飛ぶ。右下の「目次」で戻る）→ カテゴリごとの特集（色の扉 `Mag.palette`・最初の 1 品は大きな写真のピックアップ・残りは 2 列）→ 押すと 1 品の記事（大きな写真・見出し・リード＝why・本文＝description・DATA の黒い窓・メモ・お店のページ・元のツイート）。**シール帳・ひみつのゲームと同じ「別の世界」**なので、`docs/DESIGN.md` の 6 色の決まりは当てはめず、明朝（ヒラギノ明朝）の見出しとカテゴリの色を使う
+- 商品写真は `image_url` を `AsyncImage` で読むだけ（**画像をアプリや GitHub に入れて配らない**）。写真が無い・読めない品はカテゴリの色の地に名前。写真の出どころ（`image_source` のサイト名）を記事に出す
+- 元のツイートは**X の公式の埋め込み**（`TweetEmbed`：`WKWebView` に blockquote と widgets.js。記事を開いて画面に入ったときだけ読む。読むまでと、12 秒たっても出ない・消えた投稿・つながらないときはリンクの表示 `TweetRow`）。埋め込みの中のリンクは X のアプリかブラウザで開く。持ち主の「埋め込みで頼んで」
+- 中身は `FilmCamera/Marugenyori/marugenyori_picks.json`（items：id・name・category・top_pick・why・description・price（数・文字・null）・currency・shop_name・shop_url・deadline・checked_on・status・needs_check・notes・image_url・image_source・reference_tweets[tweet_id・url・summary・posted_on]、上に categories と not_found）。おもしろフラッシュ館と同じく、アプリは GitHub の main にある最新版を読むので **main に入れるだけで更新できる**（読めなければアプリに入れた版）
+- status（販売中・予約中／売り切れ／店頭のみ／値段未確認）と needs_check（「要確認」）は写真の上の札と記事の DATA に出す。**買う機能は作らない**
 - 日付は posted_on（ツイートの投稿日）だけ。いいねした日の記録は無いので「いいねした日」と書かない。値段・在庫は checked_on の時点なので確認日を必ず出す
 
 ## ビルドと配信
