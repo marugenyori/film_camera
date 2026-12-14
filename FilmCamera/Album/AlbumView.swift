@@ -49,6 +49,8 @@ struct AlbumView: View {
     @State private var showingExilim = false
     @State private var showingStickers = false
     @State private var showingDebug = false
+    /// マルゲニョリのページ（買ったほうがいいもの）
+    @State private var showingMarugenyori = false
     @ObservedObject private var book = StickerBook.shared
 
     /// 写真の列：3 枚以上の日は 3 列、2 枚の日は 2 列（1 枚の日は横いっぱいに 1 枚）
@@ -199,6 +201,9 @@ struct AlbumView: View {
             }
             .sheet(isPresented: $showingDebug) {
                 DebugLogView()
+            }
+            .fullScreenCover(isPresented: $showingMarugenyori) {
+                MarugenyoriView()
             }
         }
     }
@@ -915,6 +920,11 @@ struct AlbumView: View {
                     Label("EXILIM（EX-FR100）とつなぐ", systemImage: "camera.on.rectangle")
                 }
                 .disabled(store.selected == nil)
+                Button {
+                    showingMarugenyori = true
+                } label: {
+                    Label("マルゲニョリ（買ったほうがいいもの）", systemImage: "bag")
+                }
                 Button {
                     showingDebug = true
                 } label: {

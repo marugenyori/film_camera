@@ -179,6 +179,14 @@
 - 画面は「リンクバンク」（`sites`：Internet Archive の Flash コレクション、Wayback Machine、Flashpoint、Japanese Flash Web Design Archives、Ruffle、かーずSPの回顧録などのアーカイブ・リンク集・読みもの。持ち主の「アーカイブサイトへのリンクを貼るだけでもいい」「おすすめのリンク集など bank を作りたい」）と「名作」（`works`）の 2 つ
 - 一覧は `FilmCamera/Game/Flash/flash_links.json`。アプリは GitHub の main にある最新版を読むので、**main に入れるだけで増やせる（TestFlight に出し直さなくてよい）**。足すときはリンクが開けるか確かめ、作者・年・ひとことを書く。事件や実在の人をからかう不謹慎な作品は入れない
 
+## マルゲニョリのページ（買ったほうがいいもの）
+
+- 持ち主の「購入した方がいいものは camcam_chan のマルゲニョリページを作って詳しく紹介するようにして。リファレンスのツイートも記載するようにして」（2026年12月14日）で作った。`FilmCamera/Marugenyori/MarugenyoriView.swift`
+- 入口：アルバムの右上の「…」→「マルゲニョリ（買ったほうがいいもの）」（全画面）
+- 中身は `FilmCamera/Marugenyori/marugenyori_picks.json`（items：name・category・top_pick・why・description・price・currency・shop_name・shop_url・deadline・checked_on・reference_tweets[tweet_id・url・summary・posted_on]、not_found）。おもしろフラッシュ館と同じく、アプリは GitHub の main にある最新版を読むので **main に入れるだけで更新できる**（読めなければアプリに入れた版）
+- 1 品 1 枚のカード（いちおしが先、カテゴリで絞り込み）。値段・お店・締切・確認日は黒い窓。お店のページと元のツイート（x.com）はリンクで開く。**買う機能は作らない**
+- 日付は posted_on（ツイートの投稿日）だけ。いいねした日の記録は無いので「いいねした日」と書かない。値段・在庫は checked_on の時点なので確認日を必ず出す
+
 ## ビルドと配信
 
 - 友だちもプルリクエストを出す（リポジトリは公開）。手順と決まりは `CONTRIBUTING.md`、ひな形は `.github/pull_request_template.md`。プルリクエストでは `ios-build.yml` の build（署名なし）だけが動き、Secrets を使う testflight は手動の実行だけ。フォークからのプルリクエストには GitHub の決まりで Secrets が渡らない
