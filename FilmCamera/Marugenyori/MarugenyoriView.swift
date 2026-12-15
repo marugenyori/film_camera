@@ -1,42 +1,21 @@
 import SwiftUI
 import WebKit
 
-/// マルゲニョリ（雑誌）：持ち主（マルゲニョリ）が X でいいねした投稿から選んだ「買ったほうがいいもの」を、雑誌のように見せる。
+/// archive（雑誌）：持ち主（マルゲニョリ）が X でいいねしたものを、1 件ずつ深掘りして雑誌のように見せる。
 /// アルバムの下の段の「雑誌」のボタン（カメラ・ゲーム・シール帳と並ぶ）から開く。
-/// 表紙 → 目次 → カテゴリごとの特集（色の扉・大きな写真のピックアップ・2 列の誌面）→ 1 品ずつの記事。
-/// 持ち主の「文字だけで見にくい」「雑誌みたいにして」で作り直した。シール帳・ひみつのゲームと同じく、アルバムの外の「別の世界」なので、
-/// docs/DESIGN.md の 6 色の決まりは当てはめず、明朝の見出し・カテゴリの色・大きな写真で見せる。
-/// 一覧は GitHub の main にある marugenyori_picks.json を読む（main に入れるだけで更新できる。読めなければアプリに入れた版）。
-/// 商品写真は image_url を AsyncImage で読むだけ（アプリにも GitHub にも画像は入れない）。写真が無い品はカテゴリの色の地に名前。
-/// 買う機能は無い。お店のページと、根拠のツイート（X）へのリンクだけ。
+/// 表紙 → 目次（号の一覧）→ 週ごとの号（色の扉・大きな写真のリード・2 列の誌面）→ 1 件ずつの記事。
+/// 持ち主の「マルゲニョリではなくて、archive ってタイトルにして」「あくまで、購入を勧めるものではなくて、いいねしたものをふかぼるはなしね」
+/// 「ものじゃなくても、関連イベントや、背景などに feature して」「フィギュアみて、フィギュア飾る棚を紹介するのはおかしい」（2026年12月15日）で、
+/// 「買ったほうがいいもの」の雑誌（ビルド 456〜465）から、いいねそのものの記事だけの雑誌に変えた。おすすめの品・値段・お店のボタンは出さない。
+/// 号は週ごと（新しい号が先）。いいねした日の記録は無いので、ツイートの投稿日（posted_on）の週で分ける。データに号（issue）があればそれを使う。
+/// 見た目は 456 の雑誌のまま（明朝の見出し・号ごとの色・大きな写真）。シール帳・ひみつのゲームと同じ「別の世界」なので docs/DESIGN.md の 6 色の決まりは当てはめない。
+/// 写真は image_url を AsyncImage で読むだけ（アプリにも GitHub にも画像は入れない）。写真が無い記事は号の色の地に題名。
 struct MarugenyoriView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var file: MarugenyoriPicks.File = MarugenyoriPicks.bundled
+    private let archive = MarugenyoriLikes.Archive.bundled
 
-    /// カテゴリの並び：JSON の categories の順、無ければ出てきた順
-    private var categories: [String] {
-        var seen: [String] = []
-        for c in file.categories where !seen.contains(c) { seen.append(c) }
-        for item in file.items where !seen.contains(item.categoryName) { seen.append(item.categoryName) }
-        return seen.filter { c in file.items.contains { $0.categoryName == c } }
-    }
-
-    /// カテゴリの中は、いちおし → 写真のある品 → 元の並び
-    private func items(in category: String) -> [MarugenyoriPicks.Item] {
-        let list = file.items.filter { $0.categoryName == category }
-        let top = list.filter(\.topPick)
-        let rest = list.filter { !$0.topPick }
-        return top + rest.filter(\.hasImage) + rest.filter { !$0.hasImage }
-    }
-
-    private func color(for category: String) -> Color {
-        let index = categories.firstIndex(of: category) ?? 0
-        return Mag.palette[index % Mag.palette.count]
-    }
-
-    /// 表紙の写真：いちおしで写真のある品、無ければ写真のある最初の品
-    private var coverItem: MarugenyoriPicks.Item? {
-        file.items.first { $0.topPick && $0.hasImage } ?? file.items.first(where: \.hasImage) ?? file.items.first
+    private func color(for issue: MarugenyoriLikes.Issue) -> Color {
+        Mag.palette[(issue.volume - 1) % Mag.palette.count]
     }
 
     var body: some View {
@@ -47,12 +26,9 @@ struct MarugenyoriView: View {
                         cover
                         contents(proxy)
                             .id("contents")
-                        ForEach(Array(categories.enumerated()), id: \.element) { index, category in
-                            feature(category, number: index + 1)
-                                .id(category)
-                        }
-                        if !file.notFound.isEmpty {
-                            notFoundSection
+                        ForEach(archive.issues) { issue in
+                            IssueSection(issue: issue, color: color(for: issue))
+                                .id(issue.id)
                         }
                         colophon
                     }
@@ -73,8 +49,10 @@ struct MarugenyoriView: View {
                     .padding(16)
                 }
             }
-            .navigationDestination(for: MarugenyoriPicks.Item.self) { item in
-                MarugenyoriArticle(item: item, color: color(for: item.categoryName))
+            .navigationDestination(for: MarugenyoriLikes.Like.self) { like in
+                if let issue = archive.issue(of: like) {
+                    LikeArticle(like: like, issue: issue, color: color(for: issue))
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -86,29 +64,38 @@ struct MarugenyoriView: View {
         }
         .preferredColorScheme(.light)
         .tint(Mag.ink)
-        .task {
-            if let latest = await MarugenyoriPicks.fetchLatest() { file = latest }
-        }
     }
 
     // MARK: 表紙
 
+    private var latest: MarugenyoriLikes.Issue? { archive.issues.first }
+
+    /// 表紙の写真：最新号で写真のある記事、無ければ新しい号から順に写真のある記事
+    private var coverStory: MarugenyoriLikes.Like? {
+        if let latest, let story = latest.likes.first(where: \.hasImage) { return story }
+        for issue in archive.issues {
+            if let story = issue.likes.first(where: \.hasImage) { return story }
+        }
+        return latest?.likes.first
+    }
+
     private var cover: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("MARUGENYORI")
-                    .font(.system(size: 46, weight: .black, design: .serif))
+                Text("archive")
+                    .font(.system(size: 54, weight: .black, design: .serif))
                     .tracking(-1)
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                 HStack {
-                    Text("マルゲニョリ")
+                    Text("いいねの深掘り")
                         .font(Mag.mincho(15, relativeTo: .subheadline))
                     Spacer()
-                    Text(issueLabel)
-                        .font(.caption.weight(.semibold).monospacedDigit())
+                    if let latest {
+                        Text("VOL.\(latest.volume)　\(latest.label)")
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                    }
                 }
-                .foregroundStyle(Mag.ink)
                 Rectangle().fill(Mag.ink).frame(height: 2).padding(.top, 6)
             }
             .foregroundStyle(Mag.ink)
@@ -116,65 +103,54 @@ struct MarugenyoriView: View {
             .padding(.top, 8)
             .padding(.bottom, 12)
 
-            ZStack(alignment: .bottomLeading) {
-                if let coverItem {
-                    NavigationLink(value: coverItem) {
-                        ProductPhoto(item: coverItem, color: color(for: coverItem.categoryName), ratio: 4.0 / 5.0, big: true)
+            if let story = coverStory, let issue = archive.issue(of: story) {
+                NavigationLink(value: story) {
+                    ZStack(alignment: .bottomLeading) {
+                        LikePhoto(like: story, color: color(for: issue), ratio: 4.0 / 5.0, big: true)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(issue.id == latest?.id ? "最新号" : "VOL.\(issue.volume)")
+                                .font(.caption.weight(.heavy))
+                                .tracking(4)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(Rectangle().fill(Color.white))
+                                .foregroundStyle(Mag.ink)
+                            Text(story.title)
+                                .font(Mag.mincho(26, relativeTo: .largeTitle))
+                                .foregroundStyle(.white)
+                                .multilineTextAlignment(.leading)
+                                .lineLimit(4)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(20)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(
+                            LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .top, endPoint: .bottom)
+                        )
                     }
-                    .buttonStyle(.plain)
-                } else {
-                    Mag.ink.aspectRatio(4.0 / 5.0, contentMode: .fit)
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("総力特集")
-                        .font(.caption.weight(.heavy))
-                        .tracking(4)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Rectangle().fill(Color.white))
-                        .foregroundStyle(Mag.ink)
-                    Text("いいねから選んだ\n買ったほうがいいもの")
-                        .font(Mag.mincho(28, relativeTo: .largeTitle))
-                        .foregroundStyle(.white)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("\(file.items.count) 品・\(categories.count) 特集")
-                        .font(.subheadline.weight(.bold).monospacedDigit())
-                        .foregroundStyle(.white)
-                }
-                .padding(20)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(
-                    LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .top, endPoint: .bottom)
-                )
-                .allowsHitTesting(false)
+                .buttonStyle(.plain)
             }
 
-            // 表紙の見出し（カバーライン）
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(categories.prefix(6), id: \.self) { category in
-                    HStack(spacing: 8) {
-                        Rectangle().fill(color(for: category)).frame(width: 10, height: 10)
-                        Text(category)
-                            .font(Mag.mincho(16, relativeTo: .body))
-                            .foregroundStyle(Mag.ink)
+            // 表紙の見出し：最新号の記事
+            if let latest {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(latest.likes.prefix(5)) { like in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Rectangle().fill(color(for: latest)).frame(width: 10, height: 10)
+                            Text(like.title)
+                                .font(Mag.mincho(16, relativeTo: .body))
+                                .foregroundStyle(Mag.ink)
+                                .lineLimit(2)
+                        }
                     }
                 }
-                if categories.count > 6 {
-                    Text("ほか \(categories.count - 6) 特集")
-                        .font(.footnote)
-                        .foregroundStyle(Mag.gray)
-                }
+                .padding(20)
             }
-            .padding(20)
         }
     }
 
-    private var issueLabel: String {
-        guard let updated = file.updated, !updated.isEmpty else { return "創刊号" }
-        return updated.replacingOccurrences(of: "-", with: ".") + " 号"
-    }
-
-    // MARK: 目次
+    // MARK: 目次（号の一覧。新しい号が先）
 
     private func contents(_ proxy: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -186,21 +162,26 @@ struct MarugenyoriView: View {
                 .font(Mag.mincho(26, relativeTo: .title))
                 .foregroundStyle(Mag.ink)
                 .padding(.bottom, 10)
-            ForEach(Array(categories.enumerated()), id: \.element) { index, category in
+            ForEach(archive.issues) { issue in
                 Button {
-                    withAnimation(.snappy) { proxy.scrollTo(category, anchor: .top) }
+                    withAnimation(.snappy) { proxy.scrollTo(issue.id, anchor: .top) }
                 } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(String(format: "%02d", index + 1))
+                        Text(String(format: "%02d", issue.volume))
                             .font(.system(.title3, design: .serif).weight(.black).monospacedDigit())
-                            .foregroundStyle(color(for: category))
-                        Text(category)
-                            .font(Mag.mincho(17, relativeTo: .body))
-                            .foregroundStyle(Mag.ink)
+                            .foregroundStyle(color(for: issue))
+                            .frame(minWidth: 34, alignment: .leading)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(issue.label)
+                                .font(.footnote.weight(.semibold).monospacedDigit())
+                                .foregroundStyle(Mag.gray)
+                            Text(issue.likes.map(\.title).joined(separator: "／"))
+                                .font(Mag.mincho(15, relativeTo: .body))
+                                .foregroundStyle(Mag.ink)
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
+                        }
                         Spacer(minLength: 8)
-                        Text("\(file.items.filter { $0.categoryName == category }.count) 品")
-                            .font(.footnote.monospacedDigit())
-                            .foregroundStyle(Mag.gray)
                         Image(systemName: "chevron.down")
                             .font(.caption.weight(.bold))
                             .foregroundStyle(Mag.gray)
@@ -216,86 +197,8 @@ struct MarugenyoriView: View {
         .padding(.bottom, 12)
     }
 
-    // MARK: 特集
-
-    private func feature(_ category: String, number: Int) -> some View {
-        let list = items(in: category)
-        let tint = color(for: category)
-        return VStack(alignment: .leading, spacing: 0) {
-            // 扉
-            VStack(alignment: .leading, spacing: 6) {
-                Text(String(format: "FEATURE %02d", number))
-                    .font(.caption.weight(.heavy))
-                    .tracking(4)
-                Text(category)
-                    .font(Mag.mincho(34, relativeTo: .largeTitle))
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("\(list.count) 品")
-                    .font(.footnote.weight(.semibold).monospacedDigit())
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 20)
-            .padding(.top, 44)
-            .padding(.bottom, 20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(tint)
-
-            if let first = list.first {
-                NavigationLink(value: first) {
-                    PickUp(item: first, color: tint)
-                }
-                .buttonStyle(.plain)
-            }
-
-            let rest = Array(list.dropFirst())
-            if !rest.isEmpty {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 14, alignment: .top),
-                                    GridItem(.flexible(), spacing: 14, alignment: .top)],
-                          alignment: .leading, spacing: 22) {
-                    ForEach(rest) { item in
-                        NavigationLink(value: item) {
-                            GridArticle(item: item, color: tint)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 32)
-            } else {
-                Spacer().frame(height: 24)
-            }
-        }
-    }
-
-    private var notFoundSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("見つからなかったもの")
-                .font(Mag.mincho(20, relativeTo: .title3))
-                .foregroundStyle(Mag.ink)
-            ForEach(file.notFound) { miss in
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(miss.name)
-                        .font(Mag.mincho(15, relativeTo: .subheadline))
-                        .foregroundStyle(Mag.ink)
-                    if !miss.note.isEmpty {
-                        Text(miss.note)
-                            .font(.footnote)
-                            .foregroundStyle(Mag.gray)
-                    }
-                    ForEach(miss.referenceTweets) { tweet in
-                        TweetEmbed(tweet: tweet)
-                    }
-                }
-                .padding(.vertical, 8)
-                Rectangle().fill(Mag.ink.opacity(0.12)).frame(height: 1)
-            }
-        }
-        .padding(20)
-    }
-
     private var colophon: some View {
-        Text("値段と在庫は、それぞれの「確認日」の時点です。「要確認」の品は古いページの写しなどで見たものなので、買う前にお店のページで確かめてください。ツイートの日付は投稿日です。写真の権利はそれぞれのお店・メーカーにあります。")
+        Text("号は、ツイートの投稿日の週で分けています（いいねした日の記録は無いため）。写真の権利は、それぞれの持ち主にあります。")
             .font(.caption2)
             .foregroundStyle(Mag.gray)
             .padding(20)
@@ -310,7 +213,7 @@ enum Mag {
     static let paper = Color(red: 0.965, green: 0.953, blue: 0.925)
     static let ink = Color(red: 0.10, green: 0.10, blue: 0.10)
     static let gray = Color(red: 0.42, green: 0.41, blue: 0.39)
-    /// 特集ごとの色（白い字が読める濃さ）
+    /// 号ごとの色（白い字が読める濃さ）
     static let palette: [Color] = [
         Color(red: 0.80, green: 0.30, blue: 0.22),
         Color(red: 0.20, green: 0.33, blue: 0.58),
@@ -332,11 +235,15 @@ enum Mag {
     static func mincho(_ size: CGFloat, bold: Bool = true, relativeTo style: Font.TextStyle = .body) -> Font {
         .custom(bold ? "HiraMinProN-W6" : "HiraMinProN-W3", size: size, relativeTo: style)
     }
+
+    static func date(_ text: String) -> String {
+        text.replacingOccurrences(of: "-", with: ".")
+    }
 }
 
-/// 商品写真。写真が無い・読めないときは、カテゴリの色の地に名前
-private struct ProductPhoto: View {
-    let item: MarugenyoriPicks.Item
+/// 記事の写真。写真が無い・読めないときは、号の色の地に題名
+private struct LikePhoto: View {
+    let like: MarugenyoriLikes.Like
     let color: Color
     var ratio: CGFloat = 1
     var big = false
@@ -345,7 +252,7 @@ private struct ProductPhoto: View {
         color
             .aspectRatio(ratio, contentMode: .fit)
             .overlay {
-                if let url = MarugenyoriPicks.safeURL(item.imageURL) {
+                if let url = MarugenyoriPicks.safeURL(like.imageURL) {
                     AsyncImage(url: url, transaction: Transaction(animation: .easeOut(duration: 0.2))) { phase in
                         if let image = phase.image {
                             ZStack {
@@ -365,16 +272,15 @@ private struct ProductPhoto: View {
 
     private var placeholder: some View {
         VStack(alignment: .leading, spacing: big ? 10 : 6) {
-            Text(item.categoryName)
+            Text(like.category)
                 .font(.caption2.weight(.heavy))
                 .tracking(2)
                 .opacity(0.75)
             Spacer(minLength: 0)
-            Text(item.name)
+            Text(like.title)
                 .font(Mag.mincho(big ? 30 : 17, relativeTo: big ? .largeTitle : .headline))
                 .lineLimit(big ? 6 : 5)
                 .minimumScaleFactor(0.6)
-                .fixedSize(horizontal: false, vertical: false)
         }
         .foregroundStyle(.white)
         .padding(big ? 20 : 12)
@@ -382,60 +288,92 @@ private struct ProductPhoto: View {
     }
 }
 
-/// 写真の上に重ねる札：いちおし・販売の状態（販売中・予約中以外）・要確認
-private struct StatusTags: View {
-    let item: MarugenyoriPicks.Item
-
-    var body: some View {
-        HStack(spacing: 4) {
-            if item.topPick { tag("いちおし", fill: Color.accentColor) }
-            if !item.status.isEmpty && !item.isAvailable { tag(item.status, fill: Mag.ink) }
-            if item.needsCheck { tag("要確認", fill: Color.white, text: Mag.ink) }
-        }
-    }
-
-    private func tag(_ title: String, fill: Color, text: Color = .white) -> some View {
-        Text(title)
-            .font(.caption2.weight(.bold))
-            .foregroundStyle(text)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
-            .background(Capsule().fill(fill))
-    }
-}
-
-/// 特集の最初の 1 品：大きな写真と見出しとリード
-private struct PickUp: View {
-    let item: MarugenyoriPicks.Item
+/// 1 つの号：色の扉 → 最初の記事は大きな写真のリード → 残りは 2 列
+private struct IssueSection: View {
+    let issue: MarugenyoriLikes.Issue
     let color: Color
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ProductPhoto(item: item, color: color, ratio: 4.0 / 3.0, big: true)
-                .overlay(alignment: .topLeading) { StatusTags(item: item).padding(12) }
-            VStack(alignment: .leading, spacing: 10) {
-                Text("PICK UP")
+            // 扉
+            VStack(alignment: .leading, spacing: 6) {
+                Text("VOL.\(issue.volume)")
                     .font(.caption.weight(.heavy))
                     .tracking(4)
+                Text(issue.label)
+                    .font(Mag.mincho(30, relativeTo: .largeTitle))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("\(issue.likes.count) 本")
+                    .font(.footnote.weight(.semibold).monospacedDigit())
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 20)
+            .padding(.top, 44)
+            .padding(.bottom, 20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(color)
+
+            if let first = issue.likes.first {
+                NavigationLink(value: first) {
+                    LeadStory(like: first, color: color)
+                }
+                .buttonStyle(.plain)
+            }
+
+            let rest = Array(issue.likes.dropFirst())
+            if !rest.isEmpty {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 14, alignment: .top),
+                                    GridItem(.flexible(), spacing: 14, alignment: .top)],
+                          alignment: .leading, spacing: 22) {
+                    ForEach(rest) { like in
+                        NavigationLink(value: like) {
+                            GridStory(like: like, color: color)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 32)
+            } else {
+                Spacer().frame(height: 24)
+            }
+        }
+    }
+}
+
+/// 号の最初の記事：大きな写真・見出し・ツイートの要約
+private struct LeadStory: View {
+    let like: MarugenyoriLikes.Like
+    let color: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            LikePhoto(like: like, color: color, ratio: 4.0 / 3.0, big: true)
+            VStack(alignment: .leading, spacing: 10) {
+                Text(like.category)
+                    .font(.caption.weight(.heavy))
+                    .tracking(3)
                     .foregroundStyle(color)
-                Text(item.name)
+                Text(like.title)
                     .font(Mag.mincho(24, relativeTo: .title2))
                     .foregroundStyle(Mag.ink)
+                    .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                if !item.why.isEmpty {
-                    Text(item.why)
+                if !like.summary.isEmpty && like.summary != like.title {
+                    Text(like.summary)
                         .font(Mag.mincho(16, bold: false, relativeTo: .body))
                         .foregroundStyle(Mag.ink)
                         .lineSpacing(5)
                         .lineLimit(4)
+                        .multilineTextAlignment(.leading)
                 }
                 HStack(alignment: .firstTextBaseline) {
-                    Text(item.priceText)
-                        .font(.headline.monospacedDigit())
-                        .foregroundStyle(Mag.ink)
-                    Text(item.status)
-                        .font(.caption)
-                        .foregroundStyle(Mag.gray)
+                    if !like.postedOn.isEmpty {
+                        Text("投稿 \(Mag.date(like.postedOn))")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(Mag.gray)
+                    }
                     Spacer()
                     Text("記事を読む")
                         .font(.footnote.weight(.bold))
@@ -451,27 +389,28 @@ private struct PickUp: View {
     }
 }
 
-/// 2 列の誌面の 1 品
-private struct GridArticle: View {
-    let item: MarugenyoriPicks.Item
+/// 2 列の誌面の 1 本
+private struct GridStory: View {
+    let like: MarugenyoriLikes.Like
     let color: Color
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            ProductPhoto(item: item, color: color, ratio: 1)
-                .overlay(alignment: .topLeading) { StatusTags(item: item).padding(6) }
-            Text(item.name)
+            LikePhoto(like: like, color: color, ratio: 1)
+            Text(like.category)
+                .font(.caption2.weight(.heavy))
+                .tracking(1)
+                .foregroundStyle(color)
+                .lineLimit(1)
+            Text(like.title)
                 .font(Mag.mincho(15, relativeTo: .subheadline))
                 .foregroundStyle(Mag.ink)
                 .lineLimit(3)
+                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(item.priceText)
-                .font(.footnote.weight(.bold).monospacedDigit())
-                .foregroundStyle(Mag.ink)
-                .lineLimit(2)
-            if !item.status.isEmpty {
-                Text(item.status)
-                    .font(.caption2)
+            if !like.postedOn.isEmpty {
+                Text("投稿 \(Mag.date(like.postedOn))")
+                    .font(.caption2.monospacedDigit())
                     .foregroundStyle(Mag.gray)
             }
         }
@@ -479,83 +418,84 @@ private struct GridArticle: View {
     }
 }
 
-/// 1 品の記事
-private struct MarugenyoriArticle: View {
-    let item: MarugenyoriPicks.Item
+/// いいね 1 件の記事：写真 → 見出し → 元のツイート → 背景 → 見どころ → 関連イベント・見られる所 → まとめ → 手に入る所
+private struct LikeArticle: View {
+    let like: MarugenyoriLikes.Like
+    let issue: MarugenyoriLikes.Issue
     let color: Color
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                ProductPhoto(item: item, color: color, ratio: 1, big: true)
-                if !item.imageSource.isEmpty {
-                    Text("写真：\(item.imageSourceLabel)")
+                LikePhoto(like: like, color: color, ratio: 1, big: true)
+                if like.hasImage && !like.imageSource.isEmpty {
+                    Text("写真：\(MarugenyoriLikes.siteName(like.imageSource))")
                         .font(.caption2)
                         .foregroundStyle(Mag.gray)
                         .padding(.horizontal, 20)
                         .padding(.top, 6)
                 }
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(item.categoryName)
+                    Text("VOL.\(issue.volume)　\(like.category)")
                         .font(.caption.weight(.heavy))
                         .tracking(3)
                         .foregroundStyle(color)
-                    Text(item.name)
+                    Text(like.title)
                         .font(Mag.mincho(26, relativeTo: .title))
                         .foregroundStyle(Mag.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    StatusTags(item: item)
-                    if !item.why.isEmpty {
-                        Text(item.why)
+                    if !like.postedOn.isEmpty {
+                        Text("ツイートの投稿 \(Mag.date(like.postedOn))")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(Mag.gray)
+                    }
+                    if !like.summary.isEmpty && like.summary != like.title {
+                        Text(like.summary)
                             .font(Mag.mincho(18, bold: false, relativeTo: .title3))
                             .foregroundStyle(Mag.ink)
                             .lineSpacing(6)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Rectangle().fill(color).frame(width: 40, height: 3)
-                    if !item.description.isEmpty {
-                        Text(item.description)
-                            .font(.body)
-                            .foregroundStyle(Mag.ink)
-                            .lineSpacing(5)
-                            .fixedSize(horizontal: false, vertical: true)
+
+                    // いいねしたツイートそのもの
+                    VStack(alignment: .leading, spacing: 8) {
+                        heading("元のツイート")
+                        TweetEmbed(tweet: like.tweet, showCaption: false)
                     }
-                    dataBox
-                    if !item.notes.isEmpty {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("メモ")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(Mag.gray)
-                            Text(item.notes)
-                                .font(.subheadline)
+
+                    if !like.about.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            heading("背景")
+                            Text(like.about)
+                                .font(.body)
                                 .foregroundStyle(Mag.ink)
+                                .lineSpacing(5)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    if let url = MarugenyoriPicks.safeURL(item.shopURL) {
-                        Link(destination: url) {
-                            HStack {
-                                Text("お店のページを開く")
-                                Image(systemName: "arrow.up.right")
-                            }
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 46)
-                            .background(Capsule().fill(Mag.ink))
-                        }
-                    }
-                    if !item.referenceTweets.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("元のツイート")
-                                .font(Mag.mincho(17, relativeTo: .headline))
-                                .foregroundStyle(Mag.ink)
-                            ForEach(item.referenceTweets) { tweet in
-                                TweetEmbed(tweet: tweet)
+
+                    if !like.highlights.isEmpty {
+                        VStack(alignment: .leading, spacing: 10) {
+                            heading("見どころ")
+                            ForEach(Array(like.highlights.enumerated()), id: \.offset) { index, text in
+                                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                    Text(String(format: "%02d", index + 1))
+                                        .font(.system(.footnote, design: .serif).weight(.black).monospacedDigit())
+                                        .foregroundStyle(color)
+                                    Text(text)
+                                        .font(.subheadline)
+                                        .foregroundStyle(Mag.ink)
+                                        .lineSpacing(3)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
                             }
                         }
-                        .padding(.top, 6)
                     }
+
+                    placeSection("関連イベント・見られる所", like.whereToSee)
+                    placeSection("まとめられている所", like.whereCollected)
+                    placeSection("手に入る所", like.whereToBuy)
                 }
                 .padding(20)
                 .padding(.bottom, 24)
@@ -566,38 +506,258 @@ private struct MarugenyoriArticle: View {
         .toolbarBackground(Mag.paper, for: .navigationBar)
     }
 
-    private var dataBox: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Text("DATA")
-                .font(.caption2.weight(.heavy))
-                .tracking(3)
-                .foregroundStyle(Color.white.opacity(0.5))
-            infoRow("値段", item.priceText)
-            if !item.shopName.isEmpty { infoRow("お店", item.shopName) }
-            if !item.status.isEmpty { infoRow("状態", item.status) }
-            if let deadline = item.deadline, !deadline.isEmpty { infoRow("締切", deadline) }
-            if let stock = item.stock, !stock.isEmpty { infoRow("在庫", stock) }
-            infoRow("確認日", item.checkedOn.isEmpty ? "未確認" : item.checkedOn)
-            if item.needsCheck {
-                infoRow("要確認", "古いページの写しなどで見た値段・在庫です。買う前にお店で確かめてください")
-            }
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Mag.ink))
+    private func heading(_ text: String) -> some View {
+        Text(text)
+            .font(Mag.mincho(17, relativeTo: .headline))
+            .foregroundStyle(Mag.ink)
     }
 
-    private func infoRow(_ label: String, _ value: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(label)
-                .font(.caption2)
-                .foregroundStyle(Color.white.opacity(0.55))
-                .frame(width: 44, alignment: .leading)
-            Text(value)
-                .font(.footnote.monospacedDigit())
-                .foregroundStyle(.white)
-                .fixedSize(horizontal: false, vertical: true)
+    @ViewBuilder
+    private func placeSection(_ title: String, _ places: [MarugenyoriLikes.Place]) -> some View {
+        if !places.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                heading(title)
+                    .padding(.bottom, 6)
+                Rectangle().fill(Mag.ink.opacity(0.12)).frame(height: 1)
+                ForEach(places) { place in
+                    PlaceRow(place: place)
+                }
+            }
         }
+    }
+}
+
+/// 外のページへのリンクの 1 行（名前・ひとこと・確認した日・↗）。値段は出さない（買うことを勧める記事ではないので）
+private struct PlaceRow: View {
+    let place: MarugenyoriLikes.Place
+
+    var body: some View {
+        let row = HStack(alignment: .firstTextBaseline, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(place.name)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Mag.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                let detail = [place.note, place.checkedOn.isEmpty ? "" : "確認 \(Mag.date(place.checkedOn))"]
+                    .filter { !$0.isEmpty }
+                    .joined(separator: "・")
+                if !detail.isEmpty {
+                    Text(detail)
+                        .font(.caption)
+                        .foregroundStyle(Mag.gray)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 8)
+            if MarugenyoriPicks.safeURL(place.url) != nil {
+                Image(systemName: "arrow.up.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Mag.ink)
+            }
+        }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+
+        VStack(spacing: 0) {
+            if let url = MarugenyoriPicks.safeURL(place.url) {
+                Link(destination: url) { row }
+                    .buttonStyle(.plain)
+            } else {
+                row
+            }
+            Rectangle().fill(Mag.ink.opacity(0.12)).frame(height: 1)
+        }
+    }
+}
+
+// MARK: - いいねのデータ
+
+enum MarugenyoriLikes {
+    struct Place: Decodable, Identifiable {
+        let name: String
+        let url: String
+        let checkedOn: String
+        let note: String
+        let id = UUID()
+
+        enum CodingKeys: String, CodingKey {
+            case name, url, checkedOn = "checked_on", note
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            name = c.flexibleString(.name)
+            url = c.flexibleString(.url)
+            checkedOn = c.flexibleString(.checkedOn)
+            note = c.flexibleString(.note)
+        }
+    }
+
+    struct Like: Decodable, Identifiable, Hashable {
+        let tweetID: String
+        let url: String
+        let postedOn: String
+        let category: String
+        let title: String
+        let summary: String
+        let about: String
+        let highlights: [String]
+        let imageURL: String
+        let imageSource: String
+        let whereToBuy: [Place]
+        let whereToSee: [Place]
+        let whereCollected: [Place]
+        /// データが号を持っているとき（週の始まりの日 yyyy-MM-dd と、表示の名前）
+        let issueKey: String
+        let issueLabel: String
+        var id: String { tweetID.isEmpty ? url : tweetID }
+        var hasImage: Bool { MarugenyoriPicks.safeURL(imageURL) != nil }
+
+        var tweet: MarugenyoriPicks.Tweet {
+            MarugenyoriPicks.Tweet(tweetID: tweetID, url: url, summary: summary, postedOn: postedOn)
+        }
+
+        static func == (a: Like, b: Like) -> Bool { a.id == b.id }
+        func hash(into hasher: inout Hasher) { hasher.combine(id) }
+
+        enum CodingKeys: String, CodingKey {
+            case tweetID = "tweet_id", url, postedOn = "posted_on", category, title, summary, about, highlights
+            case imageURL = "image_url", imageSource = "image_source"
+            case whereToBuy = "where_to_buy", whereToSee = "where_to_see", whereCollected = "where_collected"
+            case weekStart = "week_start", issueWeekStart = "issue_week_start", issue, issueLabel = "issue_label"
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            tweetID = c.flexibleString(.tweetID)
+            url = c.flexibleString(.url)
+            postedOn = c.flexibleString(.postedOn)
+            category = c.flexibleString(.category)
+            summary = c.flexibleString(.summary)
+            let t = c.flexibleString(.title)
+            title = t.isEmpty ? summary : t
+            about = c.flexibleString(.about)
+            highlights = ((try? c.decodeIfPresent([String].self, forKey: .highlights)) ?? [])
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+            imageURL = c.flexibleString(.imageURL)
+            imageSource = c.flexibleString(.imageSource)
+            whereToBuy = (try? c.decodeIfPresent([Place].self, forKey: .whereToBuy)) ?? []
+            whereToSee = (try? c.decodeIfPresent([Place].self, forKey: .whereToSee)) ?? []
+            whereCollected = (try? c.decodeIfPresent([Place].self, forKey: .whereCollected)) ?? []
+            let start = c.flexibleString(.weekStart)
+            issueKey = start.isEmpty ? c.flexibleString(.issueWeekStart) : start
+            let label = c.flexibleString(.issueLabel)
+            issueLabel = label.isEmpty ? c.flexibleString(.issue) : label
+        }
+    }
+
+    /// 週ごとの号
+    struct Issue: Identifiable {
+        /// 週の始まり（月曜）の日 yyyy-MM-dd。日付の無いいいねは "unknown"
+        let id: String
+        let label: String
+        let volume: Int
+        let likes: [Like]
+    }
+
+    struct Archive {
+        /// 新しい号が先
+        let issues: [Issue]
+        private let issueByLike: [String: Int]
+
+        func issue(of like: Like) -> Issue? {
+            issueByLike[like.id].map { issues[$0] }
+        }
+
+        init(likes: [Like]) {
+            var groups: [String: [Like]] = [:]
+            var labels: [String: String] = [:]
+            for like in likes {
+                let key = like.issueKey.isEmpty ? Self.weekStart(of: like.postedOn) ?? "unknown" : like.issueKey
+                groups[key, default: []].append(like)
+                if !like.issueLabel.isEmpty { labels[key] = like.issueLabel }
+            }
+            // 号の番号は古い号から 1, 2, 3…。日付の無い号は最後
+            let ordered = groups.keys.filter { $0 != "unknown" }.sorted()
+            var result: [Issue] = []
+            for (index, key) in ordered.enumerated() {
+                let list = (groups[key] ?? []).sorted { $0.postedOn > $1.postedOn }
+                result.append(Issue(id: key, label: labels[key] ?? Self.label(forWeekStarting: key), volume: index + 1, likes: list))
+            }
+            result.reverse()
+            if let unknown = groups["unknown"] {
+                result.append(Issue(id: "unknown", label: "日付のわからないいいね", volume: ordered.count + 1, likes: unknown))
+            }
+            issues = result
+            var map: [String: Int] = [:]
+            for (index, issue) in result.enumerated() {
+                for like in issue.likes { map[like.id] = index }
+            }
+            issueByLike = map
+        }
+
+        static let bundled: Archive = {
+            guard let url = Bundle.main.url(forResource: "likes_deepdive", withExtension: "json"),
+                  let data = try? Data(contentsOf: url),
+                  let file = try? JSONDecoder().decode(File.self, from: data) else { return Archive(likes: []) }
+            return Archive(likes: file.likes)
+        }()
+
+        private static var calendar: Calendar {
+            var cal = Calendar(identifier: .gregorian)
+            cal.timeZone = TimeZone(identifier: "Asia/Tokyo") ?? .current
+            cal.firstWeekday = 2
+            return cal
+        }
+
+        private static func formatter(_ format: String) -> DateFormatter {
+            let f = DateFormatter()
+            f.calendar = calendar
+            f.timeZone = calendar.timeZone
+            f.locale = Locale(identifier: "en_US_POSIX")
+            f.dateFormat = format
+            return f
+        }
+
+        /// 投稿日の週の月曜（yyyy-MM-dd）
+        static func weekStart(of day: String) -> String? {
+            let day = String(day.prefix(10))
+            let f = formatter("yyyy-MM-dd")
+            guard let date = f.date(from: day),
+                  let start = calendar.dateInterval(of: .weekOfYear, for: date)?.start else { return nil }
+            return f.string(from: start)
+        }
+
+        /// 「2026.12.07 – 12.13」
+        static func label(forWeekStarting key: String) -> String {
+            let f = formatter("yyyy-MM-dd")
+            guard let start = f.date(from: key),
+                  let end = calendar.date(byAdding: .day, value: 6, to: start) else { return key }
+            let sameYear = calendar.component(.year, from: start) == calendar.component(.year, from: end)
+            return formatter("yyyy.MM.dd").string(from: start) + " – " + formatter(sameYear ? "MM.dd" : "yyyy.MM.dd").string(from: end)
+        }
+    }
+
+    struct File: Decodable {
+        var updated: String?
+        var likes: [Like] = []
+
+        enum CodingKeys: String, CodingKey { case updated, likes }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            updated = try? c.decodeIfPresent(String.self, forKey: .updated)
+            likes = (try? c.decode([Like].self, forKey: .likes)) ?? []
+        }
+    }
+
+    /// 写真の出どころの表示（URL ならサイトの名前だけ）
+    static func siteName(_ text: String) -> String {
+        guard let url = URL(string: text), let host = url.host else { return text }
+        return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
     }
 }
 
@@ -675,6 +835,14 @@ enum MarugenyoriPicks {
 
         enum CodingKeys: String, CodingKey {
             case tweetID = "tweet_id", url, summary, postedOn = "posted_on", imageURL = "tweet_image_url"
+        }
+
+        init(tweetID: String, url: String, summary: String, postedOn: String, imageURL: String = "") {
+            self.tweetID = tweetID
+            self.url = url
+            self.summary = summary
+            self.postedOn = postedOn
+            self.imageURL = imageURL
         }
 
         init(from decoder: Decoder) throws {
@@ -860,6 +1028,8 @@ private extension KeyedDecodingContainer {
 /// 記事を開いて画面に入ったときだけ読み込む。読み込むまでと、読めなかったとき（消えた投稿・つながらない・12 秒たっても出ない）はリンクの表示。
 private struct TweetEmbed: View {
     let tweet: MarugenyoriPicks.Tweet
+    /// 埋め込みの下にツイートの要約を添える（記事では見出しの下に要約があるので出さない）
+    var showCaption = true
     @State private var height: CGFloat = 0
     @State private var failed = false
     @State private var visible = false
@@ -886,7 +1056,7 @@ private struct TweetEmbed: View {
                         TweetRow(tweet: tweet)
                     }
                 }
-                if height > 0, !tweet.summary.isEmpty {
+                if showCaption, height > 0, !tweet.summary.isEmpty {
                     Text(tweet.summary)
                         .font(.caption)
                         .foregroundStyle(Mag.gray)

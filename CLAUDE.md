@@ -182,18 +182,19 @@
 - 画面は「リンクバンク」（`sites`：Internet Archive の Flash コレクション、Wayback Machine、Flashpoint、Japanese Flash Web Design Archives、Ruffle、かーずSPの回顧録などのアーカイブ・リンク集・読みもの。持ち主の「アーカイブサイトへのリンクを貼るだけでもいい」「おすすめのリンク集など bank を作りたい」）と「名作」（`works`）の 2 つ
 - 一覧は `FilmCamera/Game/Flash/flash_links.json`。アプリは GitHub の main にある最新版を読むので、**main に入れるだけで増やせる（TestFlight に出し直さなくてよい）**。足すときはリンクが開けるか確かめ、作者・年・ひとことを書く。事件や実在の人をからかう不謹慎な作品は入れない
 
-## 雑誌：マルゲニョリ（買ったほうがいいもの）
+## 雑誌：archive（いいねしたものの深掘り）
 
-- 持ち主の「購入した方がいいものは camcam_chan のマルゲニョリページを作って詳しく紹介するようにして。リファレンスのツイートも記載するようにして」（2026年12月14日）で作った。`FilmCamera/Marugenyori/MarugenyoriView.swift`
-- 入口：アルバムの下の段の「雑誌」のボタン（`magazineButton`、シール帳の右。持ち主の「カメラ、ゲーム、シール帳に加えて雑誌として」「すぐアクセスできるように」。前は「…」の中だった）
-- 「文字だけで見にくい」「雑誌みたいにしてよ」で雑誌風に作り直した。表紙（いちおしの写真・総力特集）→ 目次（押すと特集へ飛ぶ。右下の「目次」で戻る）→ カテゴリごとの特集（色の扉 `Mag.palette`・最初の 1 品は大きな写真のピックアップ・残りは 2 列）→ 押すと 1 品の記事（大きな写真・見出し・リード＝why・本文＝description・DATA の黒い窓・メモ・お店のページ・元のツイート）。**シール帳・ひみつのゲームと同じ「別の世界」**なので、`docs/DESIGN.md` の 6 色の決まりは当てはめず、明朝（ヒラギノ明朝）の見出しとカテゴリの色を使う
-- 商品写真は `image_url` を `AsyncImage` で読むだけ（**画像をアプリや GitHub に入れて配らない**）。写真が無い・読めない品はカテゴリの色の地に名前。写真の出どころ（`image_source` のサイト名）を記事に出す
-- 元のツイートは**X の公式の埋め込み**（`TweetEmbed`：`WKWebView` に blockquote と widgets.js。記事を開いて画面に入ったときだけ読む。読むまでと、12 秒たっても出ない・消えた投稿・つながらないときはリンクの表示 `TweetRow`）。埋め込みの中のリンクは X のアプリかブラウザで開く。持ち主の「埋め込みで頼んで」
-- 中身は `FilmCamera/Marugenyori/marugenyori_picks.json`（items：id・name・category・top_pick・why・description・price（数・文字・null）・currency・shop_name・shop_url・deadline・checked_on・status・needs_check・notes・image_url・image_source・reference_tweets[tweet_id・url・summary・posted_on]、上に categories と not_found）。おもしろフラッシュ館と同じく、アプリは GitHub の main にある最新版を読むので **main に入れるだけで更新できる**（読めなければアプリに入れた版）
-- status（販売中・予約中／売り切れ／店頭のみ／値段未確認）と needs_check（「要確認」）は写真の上の札と記事の DATA に出す。**買う機能は作らない**
-- 2026年12月15日、いちど LIKES（いいね 60 件の深掘り）と PICKS に分けた版（ビルド 459・463）を作ったが、持ち主の「456の雑誌に戻す」でこの形に戻した。そのときの深掘りデータ `likes_deepdive.json` は使っていないが残してある。上の題の MARUGENYORI もこの形のまま
-- 写真や動画の入ったツイートの埋め込みは、持ち主の「画像が入っているやつは小さく表示しといて」（12/15）で幅 250（埋め込みの最小）にして真ん中に置く
-- 日付は posted_on（ツイートの投稿日）だけ。いいねした日の記録は無いので「いいねした日」と書かない。値段・在庫は checked_on の時点なので確認日を必ず出す
+- 始まりは持ち主の「購入した方がいいものは camcam_chan のマルゲニョリページを作って詳しく紹介するようにして。リファレンスのツイートも記載するようにして」（2026年12月14日）。`FilmCamera/Marugenyori/MarugenyoriView.swift`
+- 入口：アルバムの下の段の「雑誌」のボタン（`magazineButton`、シール帳の右。持ち主の「カメラ、ゲーム、シール帳に加えて雑誌として」）
+- 2026年12月15日、持ち主の「マルゲニョリではなくて、archive ってタイトルにして」「あくまで、購入を勧めるものではなくて、いいねしたものをふかぼるはなしね」「ものじゃなくても、関連イベントや、背景などに feature して」「フィギュアみて、フィギュア飾る棚を紹介するのはおかしい」で、「買ったほうがいいもの」の雑誌から**いいねそのものの記事だけの雑誌**に変えた。おすすめの品（`marugenyori_picks.json`）・値段・お店のボタンは出さない（JSON は残っているが使っていない）
+- 構成：表紙（archive・最新号の写真と見出し）→ 目次（号の一覧）→ **週ごとの号**（新しい号が先。色の扉・最初の記事は大きな写真のリード・残りは 2 列）→ 記事（写真・見出し・ツイートの投稿日・要約・元のツイート（X の埋め込み）・背景（about）・見どころ（highlights）・関連イベント・見られる所（where_to_see）・まとめられている所（where_collected）・手に入る所（where_to_buy、値段は出さない））
+- 号：いいねした日の記録は無いので、ツイートの投稿日（posted_on）の週（月曜始まり、日本時間）で分ける。号の番号は古い号から 1, 2, 3…。データに `week_start`／`issue_week_start`（週の始まりの日）と `issue_label`／`issue` があればそれを使う
+- 見た目は 456 の雑誌のまま（ヒラギノ明朝の見出し・号ごとの色 `Mag.palette`・大きな写真）。**シール帳・ひみつのゲームと同じ「別の世界」**なので `docs/DESIGN.md` の 6 色の決まりは当てはめない
+- データ：`likes_deepdive.json`（tweet_id・url・posted_on・category・title・summary・about・highlights・image_url・image_source・where_to_buy/where_to_see/where_collected[name・url・checked_on・note]）。アプリに入れた版だけを読む。12/15 にカテゴリをツイートの中身に合わせて直し（フィギュアの棚の写真は「フィギュア」など）、おすすめの品へのつながり（related_item_ids）を外した。**記事はツイートに写っているもの・話題そのものを扱う**（別の品を勧めない）
+- 写真は `image_url` を `AsyncImage` で読むだけ（**画像をアプリや GitHub に入れて配らない**）。写真が無い記事は号の色の地に題名
+- 元のツイートは X の公式の埋め込み（`TweetEmbed`：画面に入ったときだけ読む。読めないときはリンクの表示）。写真や動画の入ったツイートは、持ち主の「画像が入っているやつは小さく表示しといて」で幅 250（埋め込みの最小）にして真ん中に置く。**買う機能は作らない**
+- 日付は posted_on（ツイートの投稿日）だけ。「いいねした日」と書かない
+- いきさつ：LIKES／PICKS の 2 ページ版（ビルド 459・463）と zine 風の作り直しの話もあったが、持ち主の「456の雑誌に戻す」（465）を経て、この形になった
 
 ## ビルドと配信
 

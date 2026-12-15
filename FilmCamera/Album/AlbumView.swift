@@ -49,7 +49,7 @@ struct AlbumView: View {
     @State private var showingExilim = false
     @State private var showingStickers = false
     @State private var showingDebug = false
-    /// 雑誌：マルゲニョリのページ（買ったほうがいいもの）
+    /// 雑誌：archive（いいねしたものの深掘り）
     @State private var showingMarugenyori = false
     @ObservedObject private var book = StickerBook.shared
 
@@ -765,7 +765,7 @@ struct AlbumView: View {
         .accessibilityLabel(book.unseen > 0 || !store.stickerAsks.isEmpty ? "シール帳（新しいシールやちょーだいがあります）" : "シール帳")
     }
 
-    /// 雑誌（マルゲニョリ：買ったほうがいいもの）を開く小さなボタン（シール帳の右）
+    /// 雑誌（archive：いいねしたものの深掘り）を開く小さなボタン（シール帳の右）
     private var magazineButton: some View {
         Button {
             showingMarugenyori = true
@@ -781,7 +781,7 @@ struct AlbumView: View {
             .frame(width: 54, height: 54)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("雑誌（マルゲニョリ）")
+        .accessibilityLabel("雑誌（archive）")
     }
 
     private var selectionBar: some View {
