@@ -1295,16 +1295,20 @@ private struct TweetWebView: UIViewRepresentable {
         web.configuration.userContentController.removeScriptMessageHandler(forName: "tweet")
     }
 
+    /// 写真や動画の入ったツイートは、持ち主の「画像が入っているやつは小さく表示しといて」（12/15）で幅を 250（埋め込みの最小）にして真ん中に置く。
+    /// 埋め込みの中身は同じ platform.twitter.com から読むので、中に写真・動画があるかを見られる（見られなければ普通の大きさのまま）
     private static func html(_ id: String) -> String {
         """
         <!doctype html><html><head>
         <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-        <style>html,body{margin:0;padding:0;background:transparent}.twitter-tweet{margin:0 auto!important}</style>
+        <style>html,body{margin:0;padding:0;background:transparent}.twitter-tweet{margin:0 auto!important}body.media #w{width:250px;margin:0 auto}</style>
         </head><body>
-        <blockquote class="twitter-tweet" data-dnt="true" data-lang="ja" data-theme="light"><a href="https://twitter.com/x/status/\(id)"></a></blockquote>
+        <div id="w"><blockquote class="twitter-tweet" data-dnt="true" data-lang="ja" data-theme="light"><a href="https://twitter.com/x/status/\(id)"></a></blockquote></div>
         <script>
         function post(v){try{webkit.messageHandlers.tweet.postMessage(v)}catch(e){}}
-        function report(){var f=document.querySelector('iframe');var h=Math.ceil(document.body.getBoundingClientRect().height);if(f&&h>60){post(h)}}
+        var small=false;
+        function media(f){if(small||!f)return;try{var d=f.contentDocument;if(d&&d.querySelector('img[src*="/media/"],img[src*="video_thumb"],video')){small=true;document.body.className='media'}}catch(e){}}
+        function report(){var f=document.querySelector('iframe');media(f);var h=Math.ceil(document.body.getBoundingClientRect().height);if(f&&h>60){post(h)}}
         setInterval(report,400);
         if(window.ResizeObserver){new ResizeObserver(report).observe(document.body)}
         </script>
