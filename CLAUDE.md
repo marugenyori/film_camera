@@ -187,7 +187,7 @@
   - **LIKES（いいね、最初に開く）**：いいね 1 件ずつ。誌面は大きな 1 枚 → 2 枚並び ×2 のくり返し。記事は写真・題名・解説（about）・見どころ（highlights）・いいねしたツイートそのもの（X の埋め込み）・買える所（where_to_buy）・見られる所（where_to_see）・まとめられている所（where_collected）・このいいねから選んだおすすめ
   - **PICKS（おすすめ）**：いいねの好みから選んだ「買ったほうがいいもの」（2 列、記事に値段・お店・状態・確認日・要確認）
 - 見た目：白い紙・黒い文字（ヒラギノ角ゴ W3/W6）・細い罫・字間の広い英字の小見出し・写真が主役。前の明朝とカテゴリの色の版（ビルド 456）は「もっとかっこよく」でやめた。**シール帳・ひみつのゲームと同じ「別の世界」**なので `docs/DESIGN.md` の 6 色の決まりは当てはめない
-- データ：`marugenyori_picks.json`（おすすめ）と `likes_deepdive.json`（いいねの深掘り。tweet_id・url・posted_on・category・title・summary・about・highlights・image_url・image_source・where_to_buy/where_to_see/where_collected[name・url・price・checked_on・note]・related_item_ids）。likes_deepdive.json が無いうちは、おすすめの根拠のツイートからいいねを組む（`MarugenyoriLikes.derived`。売っている所＝それを根拠にした品のお店）
+- データ：`marugenyori_picks.json`（おすすめ）と `likes_deepdive.json`（いいねの深掘り。tweet_id・url・posted_on・category・title・summary・about・highlights・image_url・image_source・where_to_buy/where_to_see/where_collected[name・url・price・checked_on・note]・related_item_ids）。likes_deepdive.json は 2026年12月15日に 60 件（写真のあるいいねを先に並べる）。無いときは、おすすめの根拠のツイートからいいねを組む（`MarugenyoriLikes.derived`。売っている所＝それを根拠にした品のお店）
 - **アプリに入れた JSON だけを読む**（前は GitHub の main の最新版も読んでいたが、いいねのデータを公開リポジトリから配るのを広げないためにやめた。ただしアプリに入れる JSON もこのリポジトリには載る）
 - 写真は URL を `AsyncImage` で読むだけ（画像をアプリや GitHub に入れて配らない）。写真が無い品は淡い地に題名。ツイートは X の公式の埋め込み（`TweetEmbed`、画面に入ったときだけ読む、12 秒で出なければリンク）。**買う機能は作らない**
 - 日付は posted_on（ツイートの投稿日）だけ。いいねした日の記録は無いので「いいねした日」と書かない。値段・在庫は確認した日の時点なので確認日を出す

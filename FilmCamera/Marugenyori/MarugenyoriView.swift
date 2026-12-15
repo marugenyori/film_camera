@@ -167,7 +167,7 @@ private struct PlaceRow: View {
                     .font(Mag.sans(15, relativeTo: .subheadline))
                     .foregroundStyle(Mag.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                let detail = [place.price, place.note, place.checkedOn.isEmpty ? "" : "確認 \(Mag.date(place.checkedOn))"]
+                let detail = [place.priceText, place.note, place.checkedOn.isEmpty ? "" : "確認 \(Mag.date(place.checkedOn))"]
                     .filter { !$0.isEmpty }
                     .joined(separator: "・")
                 if !detail.isEmpty {
@@ -872,16 +872,23 @@ enum MarugenyoriLikes {
         let name: String
         let url: String
         let price: String
+        let currency: String
         let checkedOn: String
         let note: String
         var id: String { name + url }
 
+        /// 「￥6,900」「$45（USD）」。数でなければそのまま
+        var priceText: String {
+            guard !price.isEmpty else { return "" }
+            return MarugenyoriPicks.formatPrice(price, currency: currency)
+        }
+
         enum CodingKeys: String, CodingKey {
-            case name, url, price, checkedOn = "checked_on", note
+            case name, url, price, currency, checkedOn = "checked_on", note
         }
 
         init(name: String, url: String, price: String = "", checkedOn: String = "", note: String = "") {
-            self.name = name; self.url = url; self.price = price; self.checkedOn = checkedOn; self.note = note
+            self.name = name; self.url = url; self.price = price; self.currency = ""; self.checkedOn = checkedOn; self.note = note
         }
 
         init(from decoder: Decoder) throws {
@@ -889,6 +896,7 @@ enum MarugenyoriLikes {
             name = c.flexibleString(.name)
             url = c.flexibleString(.url)
             price = c.flexibleString(.price)
+            currency = c.flexibleString(.currency)
             checkedOn = c.flexibleString(.checkedOn)
             note = c.flexibleString(.note)
         }
@@ -980,8 +988,12 @@ enum MarugenyoriLikes {
     static func load(picks: MarugenyoriPicks.File) -> File {
         if let url = Bundle.main.url(forResource: "likes_deepdive", withExtension: "json"),
            let data = try? Data(contentsOf: url),
-           let file = try? JSONDecoder().decode(File.self, from: data),
+           var file = try? JSONDecoder().decode(File.self, from: data),
            !file.likes.isEmpty {
+            // 写真が主役の誌面なので、写真のあるいいねを先に（その中は元の並び）
+            let withPhoto = file.likes.filter { !photo(for: $0, picks: picks).isEmpty }
+            let without = file.likes.filter { photo(for: $0, picks: picks).isEmpty }
+            file.likes = withPhoto + without
             return file
         }
         return derived(from: picks)
@@ -1134,16 +1146,7 @@ enum MarugenyoriPicks {
         /// 「￥12,800」「$45.00（USD）」のように。値段が無ければ「未定」
         var priceText: String {
             guard !price.isEmpty else { return "未定" }
-            guard let number = Double(price.replacingOccurrences(of: ",", with: "")) else {
-                return currency.isEmpty ? price : "\(currency) \(price)"
-            }
-            let formatter = NumberFormatter()
-            formatter.numberStyle = .currency
-            formatter.currencyCode = currency.isEmpty ? "JPY" : currency
-            formatter.locale = Locale(identifier: "ja_JP")
-            if formatter.currencyCode == "JPY" { formatter.maximumFractionDigits = 0 }
-            let text = formatter.string(from: NSNumber(value: number)) ?? price
-            return currency.isEmpty || currency == "JPY" ? text : "\(text)（\(currency)）"
+            return MarugenyoriPicks.formatPrice(price, currency: currency)
         }
     }
 
@@ -1195,6 +1198,20 @@ enum MarugenyoriPicks {
               let file = try? JSONDecoder().decode(File.self, from: data) else { return File() }
         return file
     }()
+
+    /// 値段の表示：数なら通貨の書き方で（円以外は通貨名を添える）、数でなければ通貨名と並べてそのまま
+    static func formatPrice(_ price: String, currency: String) -> String {
+        guard let number = Double(price.replacingOccurrences(of: ",", with: "")) else {
+            return currency.isEmpty ? price : "\(currency) \(price)"
+        }
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.currencyCode = currency.isEmpty ? "JPY" : currency
+        formatter.locale = Locale(identifier: "ja_JP")
+        if formatter.currencyCode == "JPY" { formatter.maximumFractionDigits = 0 }
+        let text = formatter.string(from: NSNumber(value: number)) ?? price
+        return currency.isEmpty || currency == "JPY" ? text : "\(text)（\(currency)）"
+    }
 
     /// https のリンクだけ開く
     static func safeURL(_ text: String) -> URL? {
