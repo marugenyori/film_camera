@@ -487,23 +487,25 @@ struct HaikuColumn: View {
         Button {
             showingSheet = true
         } label: {
-            VStack(alignment: .trailing, spacing: 8) {
-                Text("今日の一句")
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(.white.opacity(0.5))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if today.isEmpty {
+            // 白いカード（キーの色）に墨の字（持ち主の「白くする」、2026年12月15日。前は黒い窓いっぱい）
+            if today.isEmpty {
+                // まだだれもよんでいない日は 1 行だけ
+                HStack(spacing: 10) {
+                    Text("今日の一句")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(Deck.print)
                     Spacer(minLength: 0)
-                    VStack(spacing: 8) {
-                        Image(systemName: "pencil.line")
-                            .font(.title3.weight(.semibold))
-                        Text("一句よむ")
-                            .font(.caption.weight(.bold))
-                    }
-                    .foregroundStyle(.white.opacity(0.85))
-                    .frame(maxWidth: .infinity)
-                    Spacer(minLength: 0)
-                } else {
+                    Label("一句よむ", systemImage: "pencil.line")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(Deck.ink)
+                }
+                .contentShape(Rectangle())
+            } else {
+                VStack(alignment: .trailing, spacing: 6) {
+                    Text("今日の一句")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(Deck.print)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     // 今日よんだ全員の句を横に並べる（縦書きなので右から読む。新しい句ほど右）。
                     // 入りきれば右に寄せて並べ、入りきらなければゆっくり流す
                     ViewThatFits(in: .horizontal) {
@@ -514,11 +516,9 @@ struct HaikuColumn: View {
                     }
                     .frame(minWidth: 0, maxWidth: .infinity)
                     .clipped()
-                    Spacer(minLength: 0)
                 }
+                .contentShape(Rectangle())
             }
-            .frame(maxHeight: .infinity, alignment: .top)
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(today.isEmpty ? "今日の一句をよむ" : "今日の一句")
@@ -551,10 +551,10 @@ struct HaikuColumn: View {
         HStack(alignment: .top, spacing: size * 1.2) {
             ForEach(today.reversed()) { haiku in
                 VStack(spacing: 6) {
-                    VerticalHaiku(text: haiku.text, size: size, color: .white)
+                    VerticalHaiku(text: haiku.text, size: size, color: Deck.ink)
                     Text(store.name(of: haiku))
                         .font(.system(size: max(9, size * 0.65), weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(Deck.print)
                         .lineLimit(1)
                         .frame(maxWidth: size * 5.5)
                     if let review = store.review(of: haiku) {

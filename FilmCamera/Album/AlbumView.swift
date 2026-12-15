@@ -283,13 +283,14 @@ struct AlbumView: View {
     // MARK: - アルバムの情報（黒い表示窓）
 
     private var infoPanel: some View {
-        // 黒い窓いっぱいに今日の一句（縦書き・大きめ）。今日の一枚はラジオの横へ移した（持ち主の希望）。
+        // 今日の一句の白い小さなカード（持ち主の「白くする」、2026年12月15日。前は黒い窓いっぱいに大きく）。
         // 数字やメンバーの情報は「いらない」と言われて外した。招待と「自動で入れる」は右上の「…」のメニューへ移した
-        HaikuColumn(store: store, size: 17)
+        HaikuColumn(store: store, size: 13)
             .frame(minWidth: 0, maxWidth: .infinity)
-            .frame(minHeight: store.todayHaikus.isEmpty ? 84 : 150, alignment: .top)
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Deck.display))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Deck.key)
+            .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
         .padding(.horizontal, 16)
     }
 
