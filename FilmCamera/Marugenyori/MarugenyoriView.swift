@@ -3,7 +3,7 @@ import WebKit
 
 /// 雑誌「マルゲニョリ」：アルバムの下の段の「雑誌」のボタン（カメラ・ゲーム・シール帳と並ぶ）から開く。
 /// 2 つのページ：
-/// - LIKES（いいね）：持ち主が X でいいねしたもの自体を深掘りする。それが何か、どこで買えるか、どこで見られるか、どこにまとめられているか。
+/// - LIKES（いいねのアーカイブ）：持ち主が X でいいねしたもの自体を、そのツイートを主役にした特集として深掘りする。それが何か、どこで買えるか、どこで見られるか、どこにまとめられているか。
 /// - PICKS（おすすめ）：いいねの好みから選んだ「買ったほうがいいもの」。
 /// 持ち主の「もっとかっこよく見やすく、GINE っぽく、写真が主体で」で（GINE は zine のことだったが、作り直しは不要と言われたのでこのまま）、白い紙・黒い文字・細い罫・大きな写真にした。
 /// シール帳・ひみつのゲームと同じく、アルバムの外の「別の世界」なので docs/DESIGN.md の 6 色の決まりは当てはめない。
@@ -41,11 +41,19 @@ struct MarugenyoriView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("閉じる") { dismiss() }
                 }
+                // 「マルゲニョリ」の題は持ち主の「いらない」で外し、いいねのアーカイブだと書く（12/15）
                 ToolbarItem(placement: .principal) {
-                    Text("MARUGENYORI")
-                        .font(.system(size: 15, weight: .semibold))
-                        .tracking(5)
+                    if page == .likes {
+                        VStack(spacing: 1) {
+                            Text("LIKES ARCHIVE")
+                                .font(.system(size: 14, weight: .semibold))
+                                .tracking(4)
+                            Text("いいねのアーカイブ")
+                                .font(Mag.sans(9, bold: false, relativeTo: .caption2))
+                                .foregroundStyle(Mag.gray)
+                        }
                         .foregroundStyle(Mag.ink)
+                    }
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -218,47 +226,13 @@ private struct LikesIssue: View {
         return likes.likes.filter { $0.category == category }
     }
 
-    /// 誌面のリズム：大きな 1 枚 → 2 枚並び → 2 枚並び → …（5 件で 1 巡）
-    private var rows: [[MarugenyoriLikes.Like]] {
-        var result: [[MarugenyoriLikes.Like]] = []
-        var index = 0
-        let list = shown
-        while index < list.count {
-            if result.count % 3 == 0 {
-                result.append([list[index]])
-                index += 1
-            } else {
-                result.append(Array(list[index..<min(index + 2, list.count)]))
-                index += 2
-            }
-        }
-        return result
-    }
-
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 masthead
                 categoryBar
-                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                    if row.count == 1, let like = row.first {
-                        NavigationLink(value: like) {
-                            LikeFeature(like: like, number: number(of: like), photo: MarugenyoriLikes.photo(for: like, picks: picks))
-                        }
-                        .buttonStyle(.plain)
-                    } else {
-                        HStack(alignment: .top, spacing: 14) {
-                            ForEach(row) { like in
-                                NavigationLink(value: like) {
-                                    LikeTile(like: like, number: number(of: like), photo: MarugenyoriLikes.photo(for: like, picks: picks))
-                                }
-                                .buttonStyle(.plain)
-                            }
-                            if row.count == 1 { Color.clear.frame(maxWidth: .infinity) }
-                        }
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 18)
-                    }
+                ForEach(shown) { like in
+                    LikeFeatureCard(like: like, number: number(of: like))
                 }
                 Text(likes.isDerived
                      ? "いま載せているのは、おすすめの根拠にしたいいねです。見られる所・まとめのページは、調べがつきしだい足します。ツイートの日付は投稿日です。"
@@ -278,7 +252,7 @@ private struct LikesIssue: View {
     private var masthead: some View {
         VStack(alignment: .leading, spacing: 10) {
             // 大見出しと説明文は、持ち主の「どちらもいらない」（12/15）で外した
-            Mag.label("Likes issue · \(Mag.date(likes.updated ?? ""))")
+            Mag.label("\(likes.likes.count) likes · \(Mag.date(likes.updated ?? ""))")
         }
         .padding(.horizontal, 18)
         .padding(.top, 24)
@@ -311,57 +285,65 @@ private struct LikesIssue: View {
     }
 }
 
-/// 大きな 1 枚の扱い（横いっぱいの写真）
-private struct LikeFeature: View {
+/// いいね 1 件の特集の入口：見出し → 元のツイート（X の埋め込み）→ 買える所などの数と「特集を読む」
+/// 持ち主の「もっと、ツイートもとに feature したまとめ方にして」（12/15）で、商品写真ではなくツイートを主役にした
+private struct LikeFeatureCard: View {
     let like: MarugenyoriLikes.Like
     let number: Int
-    let photo: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Photo(url: photo, title: like.title, ratio: 4.0 / 5.0, big: true)
-            VStack(alignment: .leading, spacing: 8) {
-                LikeMeta(like: like, number: number)
-                Text(like.title)
-                    .font(Mag.sans(22, relativeTo: .title2))
-                    .foregroundStyle(Mag.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !(like.about.isEmpty ? like.summary : like.about).isEmpty {
-                    Text(like.about.isEmpty ? like.summary : like.about)
-                        .font(Mag.sans(13, bold: false, relativeTo: .footnote))
-                        .foregroundStyle(Mag.gray)
-                        .lineSpacing(3)
-                        .lineLimit(3)
+        VStack(alignment: .leading, spacing: 12) {
+            NavigationLink(value: like) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        LikeMeta(like: like, number: number)
+                        Spacer(minLength: 8)
+                        if !like.postedOn.isEmpty {
+                            Text("投稿 \(Mag.date(like.postedOn))")
+                                .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                                .foregroundStyle(Mag.gray)
+                        }
+                    }
+                    Text(like.title)
+                        .font(Mag.sans(21, relativeTo: .title2))
+                        .foregroundStyle(Mag.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !like.summary.isEmpty && like.summary != like.title {
+                        Text(like.summary)
+                            .font(Mag.sans(13, bold: false, relativeTo: .footnote))
+                            .foregroundStyle(Mag.gray)
+                            .lineSpacing(3)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-                WhereCounts(like: like)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 14)
-            .padding(.bottom, 26)
-        }
-        .contentShape(Rectangle())
-    }
-}
+            .buttonStyle(.plain)
 
-/// 2 枚並びの 1 枚
-private struct LikeTile: View {
-    let like: MarugenyoriLikes.Like
-    let number: Int
-    let photo: String
+            // 主役：いいねしたツイートそのもの（画面から外れたら読み込みをやめて軽くする）
+            TweetEmbed(tweet: like.tweet, showCaption: false, unloadWhenHidden: true)
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Photo(url: photo, title: like.title, ratio: 3.0 / 4.0)
-            LikeMeta(like: like, number: number)
-            Text(like.title)
-                .font(Mag.sans(14, relativeTo: .subheadline))
-                .foregroundStyle(Mag.ink)
-                .lineLimit(3)
-                .fixedSize(horizontal: false, vertical: true)
-            WhereCounts(like: like)
+            NavigationLink(value: like) {
+                HStack(alignment: .firstTextBaseline) {
+                    WhereCounts(like: like)
+                    Spacer(minLength: 8)
+                    HStack(spacing: 4) {
+                        Text("特集を読む")
+                        Image(systemName: "arrow.right")
+                    }
+                    .font(Mag.sans(13, relativeTo: .footnote))
+                    .foregroundStyle(Mag.ink)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
+        .padding(.horizontal, 18)
+        .padding(.vertical, 22)
+        .overlay(alignment: .bottom) { Mag.hairline.padding(.horizontal, 18) }
     }
 }
 
@@ -412,17 +394,10 @@ private struct LikeArticle: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Photo(url: MarugenyoriLikes.photo(for: like, picks: picks), title: like.title, ratio: 4.0 / 5.0, big: true)
-                if !like.imageSource.isEmpty {
-                    Text("写真：\(MarugenyoriLikes.siteName(like.imageSource))")
-                        .font(Mag.sans(10, bold: false, relativeTo: .caption2))
-                        .foregroundStyle(Mag.gray)
-                        .padding(.horizontal, 18)
-                        .padding(.top, 6)
-                }
+                // 特集の組み方：見出し → 元のツイート（主役）→ 解説 → そのものの写真 → 見どころ → 買える所・見られる所・まとめ
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 8) {
-                        Mag.label(like.category.isEmpty ? "Likes" : "Likes · \(like.category)")
+                        Mag.label(like.category.isEmpty ? "Feature" : "Feature · \(like.category)")
                         Spacer()
                         if !like.postedOn.isEmpty {
                             Mag.label("投稿 \(Mag.date(like.postedOn))")
@@ -438,6 +413,9 @@ private struct LikeArticle: View {
                             .foregroundStyle(Mag.gray)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    // 主役：いいねしたツイートそのもの（X の埋め込み）
+                    TweetEmbed(tweet: like.tweet, showCaption: false)
+                        .padding(.top, 4)
                     // 解説（それが何か・誰の作品か・背景）
                     if !like.about.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
@@ -449,6 +427,18 @@ private struct LikeArticle: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         .padding(.top, 4)
+                    }
+                    // そのものの写真（いいねに写真があるときだけ。関連のおすすめの写真は使わない）
+                    if MarugenyoriPicks.safeURL(like.imageURL) != nil {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Photo(url: like.imageURL, title: like.title, ratio: 4.0 / 3.0, big: true)
+                            if !like.imageSource.isEmpty {
+                                Text("写真：\(MarugenyoriLikes.siteName(like.imageSource))")
+                                    .font(Mag.sans(10, bold: false, relativeTo: .caption2))
+                                    .foregroundStyle(Mag.gray)
+                            }
+                        }
+                        .padding(.top, 8)
                     }
                     // 見どころ
                     if !like.highlights.isEmpty {
@@ -478,13 +468,6 @@ private struct LikeArticle: View {
                         }
                         .padding(.top, 8)
                     }
-
-                    // いいねしたツイートそのもの（X の埋め込み）
-                    VStack(alignment: .leading, spacing: 8) {
-                        Mag.label("The post")
-                        TweetEmbed(tweet: like.tweet)
-                    }
-                    .padding(.top, 8)
 
                     placeSection("Where to buy", "買える所", like.whereToBuy)
                     placeSection("Where to see", "見られる所", like.whereToSee)
@@ -1231,6 +1214,10 @@ private extension KeyedDecodingContainer {
 /// 記事を開いて画面に入ったときだけ読み込む。読み込むまでと、読めなかったとき（消えた投稿・つながらない・12 秒たっても出ない）はリンクの表示。
 private struct TweetEmbed: View {
     let tweet: MarugenyoriPicks.Tweet
+    /// 埋め込みの下にツイートの要約を添える
+    var showCaption = true
+    /// 一覧のように数が多いところでは、画面から外れたら読み込みをやめる（高さは覚えておく）
+    var unloadWhenHidden = false
     @State private var height: CGFloat = 0
     @State private var failed = false
     @State private var visible = false
@@ -1252,12 +1239,15 @@ private struct TweetEmbed: View {
                         TweetWebView(statusID: statusID, height: $height, failed: $failed)
                             .frame(height: max(height, 1))
                             .opacity(height > 0 ? 1 : 0)
+                    } else if height > 0 {
+                        // 読み込みをやめている間も、同じ高さを空けておく（一覧が跳ねないように）
+                        Color.clear.frame(height: height)
                     }
                     if height == 0 {
                         TweetRow(tweet: tweet)
                     }
                 }
-                if height > 0, !tweet.summary.isEmpty {
+                if showCaption, height > 0, !tweet.summary.isEmpty {
                     Text(tweet.summary)
                         .font(.caption)
                         .foregroundStyle(Mag.gray)
@@ -1265,6 +1255,7 @@ private struct TweetEmbed: View {
                 }
             }
             .onAppear { visible = true }
+            .onDisappear { if unloadWhenHidden { visible = false } }
         }
     }
 }
