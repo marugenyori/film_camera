@@ -179,16 +179,18 @@
 - 画面は「リンクバンク」（`sites`：Internet Archive の Flash コレクション、Wayback Machine、Flashpoint、Japanese Flash Web Design Archives、Ruffle、かーずSPの回顧録などのアーカイブ・リンク集・読みもの。持ち主の「アーカイブサイトへのリンクを貼るだけでもいい」「おすすめのリンク集など bank を作りたい」）と「名作」（`works`）の 2 つ
 - 一覧は `FilmCamera/Game/Flash/flash_links.json`。アプリは GitHub の main にある最新版を読むので、**main に入れるだけで増やせる（TestFlight に出し直さなくてよい）**。足すときはリンクが開けるか確かめ、作者・年・ひとことを書く。事件や実在の人をからかう不謹慎な作品は入れない
 
-## 雑誌：マルゲニョリ（買ったほうがいいもの）
+## 雑誌：マルゲニョリ
 
-- 持ち主の「購入した方がいいものは camcam_chan のマルゲニョリページを作って詳しく紹介するようにして。リファレンスのツイートも記載するようにして」（2026年12月14日）で作った。`FilmCamera/Marugenyori/MarugenyoriView.swift`
-- 入口：アルバムの下の段の「雑誌」のボタン（`magazineButton`、シール帳の右。持ち主の「カメラ、ゲーム、シール帳に加えて雑誌として」「すぐアクセスできるように」。前は「…」の中だった）
-- 「文字だけで見にくい」「雑誌みたいにしてよ」で雑誌風に作り直した。表紙（いちおしの写真・総力特集）→ 目次（押すと特集へ飛ぶ。右下の「目次」で戻る）→ カテゴリごとの特集（色の扉 `Mag.palette`・最初の 1 品は大きな写真のピックアップ・残りは 2 列）→ 押すと 1 品の記事（大きな写真・見出し・リード＝why・本文＝description・DATA の黒い窓・メモ・お店のページ・元のツイート）。**シール帳・ひみつのゲームと同じ「別の世界」**なので、`docs/DESIGN.md` の 6 色の決まりは当てはめず、明朝（ヒラギノ明朝）の見出しとカテゴリの色を使う
-- 商品写真は `image_url` を `AsyncImage` で読むだけ（**画像をアプリや GitHub に入れて配らない**）。写真が無い・読めない品はカテゴリの色の地に名前。写真の出どころ（`image_source` のサイト名）を記事に出す
-- 元のツイートは**X の公式の埋め込み**（`TweetEmbed`：`WKWebView` に blockquote と widgets.js。記事を開いて画面に入ったときだけ読む。読むまでと、12 秒たっても出ない・消えた投稿・つながらないときはリンクの表示 `TweetRow`）。埋め込みの中のリンクは X のアプリかブラウザで開く。持ち主の「埋め込みで頼んで」
-- 中身は `FilmCamera/Marugenyori/marugenyori_picks.json`（items：id・name・category・top_pick・why・description・price（数・文字・null）・currency・shop_name・shop_url・deadline・checked_on・status・needs_check・notes・image_url・image_source・reference_tweets[tweet_id・url・summary・posted_on]、上に categories と not_found）。おもしろフラッシュ館と同じく、アプリは GitHub の main にある最新版を読むので **main に入れるだけで更新できる**（読めなければアプリに入れた版）
-- status（販売中・予約中／売り切れ／店頭のみ／値段未確認）と needs_check（「要確認」）は写真の上の札と記事の DATA に出す。**買う機能は作らない**
-- 日付は posted_on（ツイートの投稿日）だけ。いいねした日の記録は無いので「いいねした日」と書かない。値段・在庫は checked_on の時点なので確認日を必ず出す
+- 持ち主の「購入した方がいいものは camcam_chan のマルゲニョリページを作って詳しく紹介するようにして。リファレンスのツイートも記載するようにして」（2026年12月14日）から始まった。`FilmCamera/Marugenyori/MarugenyoriView.swift`
+- 入口：アルバムの下の段の「雑誌」のボタン（`magazineButton`、シール帳の右。持ち主の「カメラ、ゲーム、シール帳に加えて雑誌として」）
+- 2026年12月15日、持ち主の「もっとかっこよく見やすく、GINE っぽく（女性誌 GINZA のような誌面と受け取った）。写真が主体で。新しい商品の提案よりは、いいねしたもの自体がどこに売っているか、どこで鑑賞できるか、どこでまとめられているか。いいね内容からのおすすめはまた別ページ」「いいねしたものの解説もしてほしい」で 2 ページに分けた：
+  - **LIKES（いいね、最初に開く）**：いいね 1 件ずつ。誌面は大きな 1 枚 → 2 枚並び ×2 のくり返し。記事は写真・題名・解説（about）・見どころ（highlights）・いいねしたツイートそのもの（X の埋め込み）・買える所（where_to_buy）・見られる所（where_to_see）・まとめられている所（where_collected）・このいいねから選んだおすすめ
+  - **PICKS（おすすめ）**：いいねの好みから選んだ「買ったほうがいいもの」（2 列、記事に値段・お店・状態・確認日・要確認）
+- 見た目：白い紙・黒い文字（ヒラギノ角ゴ W3/W6）・細い罫・字間の広い英字の小見出し・写真が主役。前の明朝とカテゴリの色の版（ビルド 456）は「もっとかっこよく」でやめた。**シール帳・ひみつのゲームと同じ「別の世界」**なので `docs/DESIGN.md` の 6 色の決まりは当てはめない
+- データ：`marugenyori_picks.json`（おすすめ）と `likes_deepdive.json`（いいねの深掘り。tweet_id・url・posted_on・category・title・summary・about・highlights・image_url・image_source・where_to_buy/where_to_see/where_collected[name・url・price・checked_on・note]・related_item_ids）。likes_deepdive.json が無いうちは、おすすめの根拠のツイートからいいねを組む（`MarugenyoriLikes.derived`。売っている所＝それを根拠にした品のお店）
+- **アプリに入れた JSON だけを読む**（前は GitHub の main の最新版も読んでいたが、いいねのデータを公開リポジトリから配るのを広げないためにやめた。ただしアプリに入れる JSON もこのリポジトリには載る）
+- 写真は URL を `AsyncImage` で読むだけ（画像をアプリや GitHub に入れて配らない）。写真が無い品は淡い地に題名。ツイートは X の公式の埋め込み（`TweetEmbed`、画面に入ったときだけ読む、12 秒で出なければリンク）。**買う機能は作らない**
+- 日付は posted_on（ツイートの投稿日）だけ。いいねした日の記録は無いので「いいねした日」と書かない。値段・在庫は確認した日の時点なので確認日を出す
 
 ## ビルドと配信
 
