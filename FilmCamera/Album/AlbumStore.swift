@@ -517,7 +517,7 @@ final class AlbumStore: ObservableObject {
         AlbumActivity.memberNames(of: share)
     }
 
-    // MARK: - 今日の一句
+    // MARK: - 今週の一句（2026年12月15日、持ち主の「1日の俳句ではなく、一週間の俳句にして」で 1 日 1 句から週 1 句に）
 
     /// 一句の反応の target（句はすべてここにまとめる）
     nonisolated static let haikuTarget = "haiku"
@@ -527,19 +527,45 @@ final class AlbumStore: ObservableObject {
         (reactions[Self.haikuTarget] ?? []).filter { $0.kind == .haiku }.sorted { $0.createdAt > $1.createdAt }
     }
 
-    /// 今日よまれた句
-    var todayHaikus: [AlbumReaction] { haikus.filter { Calendar.current.isDateInToday($0.createdAt) } }
+    /// 週の区切り（月曜はじまり）
+    nonisolated static var weekCalendar: Calendar {
+        var calendar = Calendar.current
+        calendar.firstWeekday = 2
+        return calendar
+    }
 
-    var myTodayHaiku: AlbumReaction? { todayHaikus.first { isMine($0.creator) } }
+    /// その日をふくむ週（月曜〜日曜）
+    nonisolated static func week(of date: Date) -> DateInterval {
+        weekCalendar.dateInterval(of: .weekOfYear, for: date)
+            ?? DateInterval(start: Calendar.current.startOfDay(for: date), duration: 7 * 24 * 3600)
+    }
 
-    /// 今日の一句をよむ（1 日 1 句。同じ日にもう一度よむと書き直し）
+    /// 今週よまれた句（1 人 1 句。前の版で日ごとに何句もよんでいれば、いちばん新しい句だけ）
+    var weekHaikus: [AlbumReaction] {
+        let start = Self.week(of: Date()).start
+        var seen = Set<String>()
+        return haikus.filter { $0.createdAt >= start }.filter { haiku in
+            seen.insert(isMine(haiku.creator) ? "me" : (haiku.creator ?? haiku.id.recordName)).inserted
+        }
+    }
+
+    var myWeekHaiku: AlbumReaction? { weekHaikus.first { isMine($0.creator) } }
+
+    /// 今週の一句をよむ（週 1 句。同じ週にもう一度よむと書き直し）
     func postHaiku(_ text: String) async -> Bool {
         let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !body.isEmpty else { return false }
-        let day = Self.dayStamp.string(from: Date())
-        let ok = await addReaction(target: Self.haikuTarget, kind: .haiku, text: String(body.prefix(60)), key: "haiku-" + day)
+        // 今週もうよんでいれば、その句を上書きする（レコード名は haiku-その週に最初によんだ日-haiku-自分）
+        let key: String
+        if let mine = myWeekHaiku, let range = mine.id.recordName.range(of: "-\(Self.haikuTarget)-", options: .backwards),
+           !mine.id.recordName[..<range.lowerBound].isEmpty {
+            key = String(mine.id.recordName[..<range.lowerBound])
+        } else {
+            key = "haiku-" + Self.dayStamp.string(from: Date())
+        }
+        let ok = await addReaction(target: Self.haikuTarget, kind: .haiku, text: String(body.prefix(60)), key: key)
         // 投稿したらすぐ AI 先生に添削させる（持ち主の希望。先生を呼べない iPhone では何もしない）
-        if ok, let mine = myTodayHaiku { Task { await autoReview(mine) } }
+        if ok, let mine = myWeekHaiku { Task { await autoReview(mine) } }
         return ok
     }
 
@@ -576,9 +602,9 @@ final class AlbumStore: ObservableObject {
         }
     }
 
-    /// アルバムを開いたとき、今日の自分の句がまだ添削されていなければ添削させる
+    /// アルバムを開いたとき、今週の自分の句がまだ添削されていなければ添削させる
     func autoReviewMyHaiku() async {
-        if let mine = myTodayHaiku { await autoReview(mine) }
+        if let mine = myWeekHaiku { await autoReview(mine) }
     }
 
     /// AI 先生の査定（句ごと。いちばん新しいもの）
@@ -808,7 +834,7 @@ final class AlbumStore: ObservableObject {
         await addReaction(target: photo.id.recordName, kind: kind, text: text, key: key, asset: asset)
     }
 
-    /// 反応を保存する（target は写真のレコード名、今日の一句なら "haiku"、句へのいいねなら句のレコード名）
+    /// 反応を保存する（target は写真のレコード名、今週の一句なら "haiku"、句へのいいねなら句のレコード名）
     @discardableResult
     private func addReaction(target: String, kind: AlbumReaction.Kind, text: String, key: String?,
                              asset: URL? = nil) async -> Bool {

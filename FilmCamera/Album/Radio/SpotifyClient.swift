@@ -181,6 +181,12 @@ final class SpotifyClient: ObservableObject {
         return result.items.compactMap { $0.track?.track }
     }
 
+    /// お気に入りの曲の offset 番目の 1 曲と、お気に入りの曲の数（今日の一曲で使う）
+    func savedTrack(at offset: Int) async throws -> (track: SpotifyTrack?, total: Int) {
+        let result: SavedPage = try await get("/me/tracks", query: ["limit": "1", "offset": String(max(0, offset))])
+        return (result.items.first?.track?.track, result.total)
+    }
+
     /// 自分のプレイリスト（50 件まで）
     func myPlaylists() async throws -> [SpotifyPlaylist] {
         let result: Paged<RawPlaylist> = try await get("/me/playlists", query: ["limit": "50"])
@@ -386,6 +392,18 @@ final class SpotifyClient: ObservableObject {
             track = try? c.decode(RawTrack.self, forKey: .track)
         }
         enum CodingKeys: String, CodingKey { case track }
+    }
+
+    /// お気に入りの曲の 1 ページと全部の数
+    private struct SavedPage: Decodable {
+        let items: [Saved]
+        let total: Int
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            items = (try c.decodeIfPresent([Lenient<Saved>].self, forKey: .items) ?? []).compactMap(\.value)
+            total = (try? c.decode(Int.self, forKey: .total)) ?? items.count
+        }
+        enum CodingKeys: String, CodingKey { case items, total }
     }
 
     /// プレイリストの 1 行（2026年からは item、前は track に曲が入る）

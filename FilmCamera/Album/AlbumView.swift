@@ -82,6 +82,8 @@ struct AlbumView: View {
                     infoPanel
                     if store.selected != nil { TeacherStrip(store: store) }
                     if store.selected != nil { radioRow }
+                    // 今日の一曲（その人の Spotify のいいねから毎日 1 曲）
+                    TodayTrackCard().padding(.horizontal, 16)
                     if !people.isEmpty { personChips }
                     messages
                     if showingMap {
@@ -283,7 +285,7 @@ struct AlbumView: View {
     // MARK: - アルバムの情報（黒い表示窓）
 
     private var infoPanel: some View {
-        // 今日の一句の白い小さなカード（持ち主の「白くする」、2026年12月15日。前は黒い窓いっぱいに大きく）。
+        // 今週の一句の白い小さなカード（2026年12月15日に今日の一句から週 1 句に。持ち主の「白くする」、2026年12月15日。前は黒い窓いっぱいに大きく）。
         // 数字やメンバーの情報は「いらない」と言われて外した。招待と「自動で入れる」は右上の「…」のメニューへ移した
         HaikuColumn(store: store, size: 13)
             .frame(minWidth: 0, maxWidth: .infinity)

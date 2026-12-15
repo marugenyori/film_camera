@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// 今日の一句：共有アルバムのメンバーが 1 日 1 句ずつよんで見せ合う（アルバムの画面の、情報の窓の下）。
+/// 今週の一句：共有アルバムのメンバーが 1 週間に 1 句ずつよんで見せ合う（アルバムの画面の、情報の窓の下）。
+/// 2026年12月15日、持ち主の「1日の俳句ではなく、一週間の俳句にして」で、1 日 1 句から週 1 句（月曜はじまり）に変えた。
 /// 句は AlbumReaction（kind = haiku、photo = "haiku"、text = 3 行の句）に保存するので、iCloud のスキーマの変更はいらない。
-/// 1 日 1 句（レコード名 haiku-yyyyMMdd-haiku-自分）で、同じ日によみ直すと上書き。句へのいいねは kind = like、photo = 句のレコード名
+/// 週 1 句（レコード名 haiku-その週に最初によんだ日 yyyyMMdd-haiku-自分）で、同じ週によみ直すと上書き。句へのいいねは kind = like、photo = 句のレコード名
 struct HaikuCorner: View {
     @ObservedObject var store: AlbumStore
     @State private var composing = false
@@ -11,14 +12,14 @@ struct HaikuCorner: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("今日の一句")
+                Text("今週の一句")
                     .font(.headline)
                     .foregroundStyle(Deck.ink)
-                Text(Date().formatted(.dateTime.month().day().weekday(.abbreviated)))
+                Text(HaikuWeek.label(AlbumStore.week(of: Date())))
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Deck.print)
                 Spacer()
-                if store.haikus.count > store.todayHaikus.count {
+                if store.haikus.count > store.weekHaikus.count {
                     Button("これまでの句") { showingArchive = true }
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Deck.print)
@@ -27,11 +28,11 @@ struct HaikuCorner: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 10) {
                     composeKey
-                    ForEach(store.todayHaikus) { haiku in
+                    ForEach(store.weekHaikus) { haiku in
                         TanzakuCard(store: store, haiku: haiku)
                     }
-                    if store.todayHaikus.isEmpty {
-                        Text("まだ だれも よんでいません")
+                    if store.weekHaikus.isEmpty {
+                        Text("今週は まだ だれも よんでいません")
                             .font(.footnote)
                             .foregroundStyle(Deck.print)
                             .frame(height: 232)
@@ -57,20 +58,20 @@ struct HaikuCorner: View {
             composing = true
         } label: {
             VStack(spacing: 8) {
-                Image(systemName: store.myTodayHaiku == nil ? "pencil.line" : "arrow.triangle.2.circlepath")
+                Image(systemName: store.myWeekHaiku == nil ? "pencil.line" : "arrow.triangle.2.circlepath")
                     .font(.title3.weight(.semibold))
-                Text(store.myTodayHaiku == nil ? "一句\nよむ" : "よみ\nなおす")
+                Text(store.myWeekHaiku == nil ? "一句\nよむ" : "よみ\nなおす")
                     .font(.caption.weight(.bold))
                     .multilineTextAlignment(.center)
             }
-            .foregroundStyle(store.myTodayHaiku == nil ? Color.white : Deck.ink)
+            .foregroundStyle(store.myWeekHaiku == nil ? Color.white : Deck.ink)
             .frame(width: 64, height: 232)
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(store.myTodayHaiku == nil ? Deck.orange : Deck.key)
+                .fill(store.myWeekHaiku == nil ? Deck.orange : Deck.key)
                 .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(store.myTodayHaiku == nil ? "今日の一句をよむ" : "今日の一句をよみなおす")
+        .accessibilityLabel(store.myWeekHaiku == nil ? "今週の一句をよむ" : "今週の一句をよみなおす")
     }
 }
 
@@ -325,7 +326,7 @@ private struct HaikuComposer: View {
                 .padding(16)
             }
             .background(Deck.body.ignoresSafeArea())
-            .navigationTitle("今日の一句")
+            .navigationTitle("今週の一句")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Deck.body, for: .navigationBar)
             .toolbar {
@@ -333,14 +334,14 @@ private struct HaikuComposer: View {
                     Button("やめる") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(store.myTodayHaiku == nil ? "よむ" : "よみなおす") { send() }
+                    Button(store.myWeekHaiku == nil ? "よむ" : "よみなおす") { send() }
                         .fontWeight(.bold)
                         .disabled(sending || lines.allSatisfy { $0.trimmingCharacters(in: .whitespaces).isEmpty })
                 }
             }
         }
         .onAppear {
-            if let mine = store.myTodayHaiku {
+            if let mine = store.myWeekHaiku {
                 let parts = mine.text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
                 lines = (0..<3).map { parts.indices.contains($0) ? parts[$0] : "" }
             }
@@ -402,7 +403,21 @@ private struct HaikuComposer: View {
     }
 }
 
-/// これまでの句（日ごと）
+/// 週の見出し（「12月14日〜20日」。月をまたぐときは「12月28日〜1月3日」）
+enum HaikuWeek {
+    static func label(_ week: DateInterval) -> String {
+        let calendar = AlbumStore.weekCalendar
+        let last = calendar.date(byAdding: .day, value: -1, to: week.end) ?? week.end
+        let start = calendar.dateComponents([.year, .month, .day], from: week.start)
+        let end = calendar.dateComponents([.year, .month, .day], from: last)
+        let thisYear = calendar.component(.year, from: Date())
+        let head = (start.year != thisYear ? "\(start.year ?? 0)年" : "") + "\(start.month ?? 0)月\(start.day ?? 0)日"
+        let tail = start.month == end.month ? "\(end.day ?? 0)日" : "\(end.month ?? 0)月\(end.day ?? 0)日"
+        return head + "〜" + tail
+    }
+}
+
+/// これまでの句（週ごと）
 private struct HaikuArchive: View {
     @ObservedObject var store: AlbumStore
     @Environment(\.dismiss) private var dismiss
@@ -410,14 +425,14 @@ private struct HaikuArchive: View {
     @State private var redoing = false
 
     var body: some View {
-        let days = Dictionary(grouping: store.haikus) { Calendar.current.startOfDay(for: $0.createdAt) }
+        let weeks = Dictionary(grouping: store.haikus) { AlbumStore.week(of: $0.createdAt).start }
             .sorted { $0.key > $1.key }
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 18) {
-                    ForEach(days, id: \.key) { day, list in
+                    ForEach(weeks, id: \.key) { start, list in
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(day.formatted(.dateTime.year().month().day().weekday(.abbreviated)))
+                            Text(HaikuWeek.label(AlbumStore.week(of: start)))
                                 .font(.subheadline.weight(.bold))
                                 .foregroundStyle(Deck.ink)
                             ScrollView(.horizontal, showsIndicators: false) {
@@ -428,7 +443,7 @@ private struct HaikuArchive: View {
                                 }
                                 .padding(.vertical, 4)
                             }
-                            // その日の句の添削（元の句・直した句・講評・はんこ。押すと全文と「もう一度見てもらう」）
+                            // その週の句の添削（元の句・直した句・講評・はんこ。押すと全文と「もう一度見てもらう」）
                             TeacherStrip(store: store, haikus: list, inset: 0)
                         }
                     }
@@ -474,8 +489,8 @@ private struct HaikuArchive: View {
     }
 }
 
-/// アルバムの黒い窓の左に書く今日の一句（縦書き、白い字。写真には重ねない）。
-/// 今日の句が何句かあれば 5 秒ごとに入れ替わる。押すと今日の句の一覧（よむ・いいね・これまでの句）
+/// アルバムの上の白いカードに書く今週の一句（縦書き、墨の字。写真には重ねない）。
+/// 今週の句が何句かあれば横に並べ、入りきらなければゆっくり流す。押すと今週の句の一覧（よむ・いいね・これまでの句）
 struct HaikuColumn: View {
     @ObservedObject var store: AlbumStore
     /// 句の字の大きさ（黒い窓いっぱいに出すので大きめ）
@@ -483,15 +498,15 @@ struct HaikuColumn: View {
     @State private var showingSheet = false
 
     var body: some View {
-        let today = store.todayHaikus
+        let today = store.weekHaikus
         Button {
             showingSheet = true
         } label: {
             // 白いカード（キーの色）に墨の字（持ち主の「白くする」、2026年12月15日。前は黒い窓いっぱい）
             if today.isEmpty {
-                // まだだれもよんでいない日は 1 行だけ
+                // 今週まだだれもよんでいないときは 1 行だけ
                 HStack(spacing: 10) {
-                    Text("今日の一句")
+                    Text("今週の一句")
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(Deck.print)
                     Spacer(minLength: 0)
@@ -502,11 +517,11 @@ struct HaikuColumn: View {
                 .contentShape(Rectangle())
             } else {
                 VStack(alignment: .trailing, spacing: 6) {
-                    Text("今日の一句")
+                    Text("今週の一句")
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(Deck.print)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    // 今日よんだ全員の句を横に並べる（縦書きなので右から読む。新しい句ほど右）。
+                    // 今週よんだ全員の句を横に並べる（縦書きなので右から読む。新しい句ほど右）。
                     // 入りきれば右に寄せて並べ、入りきらなければゆっくり流す
                     ViewThatFits(in: .horizontal) {
                         haikuRow(today)
@@ -521,8 +536,8 @@ struct HaikuColumn: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(today.isEmpty ? "今日の一句をよむ" : "今日の一句")
-        // 通知をタップしたとき：今日の一句を開く
+        .accessibilityLabel(today.isEmpty ? "今週の一句をよむ" : "今週の一句")
+        // 通知をタップしたとき：今週の一句を開く
         .task(id: store.jump) {
             guard store.jump == "haiku" else { return }
             store.jump = nil
@@ -534,7 +549,7 @@ struct HaikuColumn: View {
                     HaikuCorner(store: store).padding(.vertical, 16)
                 }
                 .background(Deck.body.ignoresSafeArea())
-                .navigationTitle("今日の一句")
+                .navigationTitle("今週の一句")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbarBackground(Deck.body, for: .navigationBar)
                 .toolbar {
@@ -625,17 +640,17 @@ struct RankStamp: View {
 }
 
 
-/// アルバムの黒い窓のすぐ下：今日の句への AI 先生の添削（「もっと見えるところで」と言われて置いた）。
+/// アルバムの一句のカードのすぐ下：今週の句への AI 先生の添削（「もっと見えるところで」と言われて置いた）。
 /// 句が投稿されると、投稿した人の iPhone の先生がすぐ添削して、ここに並ぶ
 struct TeacherStrip: View {
     @ObservedObject var store: AlbumStore
-    /// 出す句（nil なら今日の句）。「これまでの句」では日ごとの句
+    /// 出す句（nil なら今週の句）。「これまでの句」では週ごとの句
     var haikus: [AlbumReaction]? = nil
     var inset: CGFloat = 16
     @State private var opened: AlbumReaction?
 
     var body: some View {
-        let today = haikus ?? store.todayHaikus
+        let today = haikus ?? store.weekHaikus
         let reviewed = today.compactMap { haiku in store.review(of: haiku).map { (haiku, $0) } }
         let working = today.filter { store.reviewingHaikus.contains($0.id.recordName) }
         // まだ添削されていない句も出す（押すとその場で先生が添削する）

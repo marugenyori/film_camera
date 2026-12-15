@@ -216,7 +216,7 @@ enum AlbumActivity {
                                     body: "タップして写真を見る", album: albumTitle, imageURL: thumbnailFile(photo),
                                     albumID: albumID, target: photoTarget(record)))
             case "haiku":
-                events.append(Event(title: "✍️ \(who)さんの今日の一句", body: text.replacingOccurrences(of: "\n", with: "　"),
+                events.append(Event(title: "✍️ \(who)さんの今週の一句", body: text.replacingOccurrences(of: "\n", with: "　"),
                                     album: albumTitle, imageURL: nil, albumID: albumID, target: "haiku"))
             case "sticker" where mine:
                 events.append(Event(title: "\(who)さんがあなたの写真にシール :\(text):",
@@ -249,7 +249,7 @@ enum AlbumActivity {
                 let what = isHaiku ? "句" : whose(photo)
                 let mark = kind == "like" ? "❤️" : kind == "sticker" ? ":\(text):" : text
                 events.append(Event(title: "\(who)さんが\(what)に \(mark)",
-                                    body: isHaiku ? "タップして今日の一句を見る" : "タップして写真を見る",
+                                    body: isHaiku ? "タップして今週の一句を見る" : "タップして写真を見る",
                                     album: albumTitle, imageURL: thumbnailFile(photo), quiet: true,
                                     albumID: albumID, target: isHaiku ? "haiku" : photoTarget(record)))
             default:

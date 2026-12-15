@@ -66,7 +66,7 @@ struct RadioStrip: View {
 }
 
 /// ジャケットの画像（読み込み中・無しのときは黒い四角）
-private struct Artwork: View {
+struct Artwork: View {
     let url: String?
     let size: CGFloat
 
