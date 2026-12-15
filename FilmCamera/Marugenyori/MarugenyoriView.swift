@@ -5,7 +5,7 @@ import WebKit
 /// 2 つのページ：
 /// - LIKES（いいね）：持ち主が X でいいねしたもの自体を深掘りする。それが何か、どこで買えるか、どこで見られるか、どこにまとめられているか。
 /// - PICKS（おすすめ）：いいねの好みから選んだ「買ったほうがいいもの」。
-/// 持ち主の「もっとかっこよく見やすく、GINE っぽく（女性誌 GINZA のような誌面と受け取った）、写真が主体で」で、白い紙・黒い文字・細い罫・大きな写真にした。
+/// 持ち主の「もっとかっこよく見やすく、GINE っぽく、写真が主体で」で（GINE は zine のことだったが、作り直しは不要と言われたのでこのまま）、白い紙・黒い文字・細い罫・大きな写真にした。
 /// シール帳・ひみつのゲームと同じく、アルバムの外の「別の世界」なので docs/DESIGN.md の 6 色の決まりは当てはめない。
 /// 写真は URL を AsyncImage で読むだけ（画像をアプリや GitHub に入れて配らない）。中身はアプリに入れた JSON だけを読む。
 /// 買う機能は無い。お店・配信・まとめのページと、元のツイート（X の埋め込み）へのリンクだけ。
@@ -277,17 +277,8 @@ private struct LikesIssue: View {
 
     private var masthead: some View {
         VStack(alignment: .leading, spacing: 10) {
+            // 大見出しと説明文は、持ち主の「どちらもいらない」（12/15）で外した
             Mag.label("Likes issue · \(Mag.date(likes.updated ?? ""))")
-            Text("いいねしたものは、\nどこで買えて、\nどこで見られる？")
-                .font(Mag.sans(28, relativeTo: .largeTitle))
-                .foregroundStyle(Mag.ink)
-                .lineSpacing(4)
-                .fixedSize(horizontal: false, vertical: true)
-            Text("X でいいねした \(likes.likes.count) のもの。それが何か、売っている所、見られる所、まとめられている所。")
-                .font(Mag.sans(13, bold: false, relativeTo: .footnote))
-                .foregroundStyle(Mag.gray)
-                .lineSpacing(3)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 18)
         .padding(.top, 24)
