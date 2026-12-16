@@ -80,7 +80,7 @@ struct AlbumView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     albumStrip
                     infoPanel
-                    if store.selected != nil { TeacherStrip(store: store) }
+                    // 先生の添削は今週の一句のカードの中へ移した（2026年12月16日）。下の帯は外した
                     if store.selected != nil { radioRow }
                     // 今日の一曲（その人の Spotify のいいねから毎日 1 曲）
                     TodayTrackCard().padding(.horizontal, 16)

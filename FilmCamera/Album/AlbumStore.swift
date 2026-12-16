@@ -256,6 +256,7 @@ final class AlbumStore: ObservableObject {
             }
             cache.save(state)
             apply(state, to: album)
+            if album.id == selected?.id { freshAlbumID = album.id }
         } catch {
             guard !Self.isCancellation(error) else { return }
             // つながらないときも、控えの写真はそのまま見られる
@@ -378,7 +379,48 @@ final class AlbumStore: ObservableObject {
         }
         authorNames = names
         AlbumActivity.rememberAuthors(names)
-        reactions = Dictionary(grouping: loaded, by: \.photo).mapValues { $0.sorted { $0.createdAt < $1.createdAt } }
+        reactions = Dictionary(grouping: Self.merge(loaded, pending: settlePending(state, album: album)), by: \.photo)
+            .mapValues { $0.sorted { $0.createdAt < $1.createdAt } }
+    }
+
+    // MARK: 保存したばかりの反応を、読み直しで消さない（2026年12月16日、「納得不服が保存されない」）
+    // 保存の途中や直後に読み直しが終わると、控え（state）にはまだ新しい反応が無いので、画面から消えていた。
+    // 自分が保存・削除した反応は、iCloud から同じもの（以降）が届くまで、ここに取っておいて重ねる
+
+    private struct PendingWrite {
+        let albumID: String
+        /// nil なら削除
+        let reaction: AlbumReaction?
+        let at: Date
+    }
+    private var pendingWrites: [String: PendingWrite] = [:]
+
+    private func rememberPending(_ name: String, album: AlbumRef, reaction: AlbumReaction?) {
+        pendingWrites[name] = PendingWrite(albumID: album.id, reaction: reaction, at: Date())
+    }
+
+    /// 届いた控えで片づいた保存を外し、まだ届いていない保存（と削除）を返す
+    private func settlePending(_ state: AlbumCache.State, album: AlbumRef) -> [String: PendingWrite] {
+        let now = Date()
+        for (name, write) in pendingWrites where write.albumID == album.id {
+            let arrived = state.reactions[name]
+            let settled: Bool
+            if let reaction = write.reaction {
+                settled = arrived.map { $0.createdAt >= reaction.createdAt.addingTimeInterval(-1) } ?? false
+            } else {
+                settled = arrived == nil
+            }
+            // 10 分たっても届かないものは、もう重ねない（どこかで消された・上書きされた）
+            if settled || now.timeIntervalSince(write.at) > 600 { pendingWrites[name] = nil }
+        }
+        return pendingWrites.filter { $0.value.albumID == album.id }
+    }
+
+    private static func merge(_ loaded: [AlbumReaction], pending: [String: PendingWrite]) -> [AlbumReaction] {
+        guard !pending.isEmpty else { return loaded }
+        var list = loaded.filter { pending[$0.id.recordName] == nil }
+        list.append(contentsOf: pending.values.compactMap(\.reaction))
+        return list
     }
 
     /// ホーム画面のウィジェットに、選んでいるアルバムの新しい写真を渡す（変わったときだけ書き直す）
@@ -569,6 +611,15 @@ final class AlbumStore: ObservableObject {
         return ok
     }
 
+    /// iCloud から読み終えたアルバム（控えだけで、まだ読めていないときは講評を新しく作らない。
+    /// 読めていないと「講評がまだ無い」に見えて、別の講評ができ、みんなの納得・不服が消えていた）
+    @Published private(set) var freshAlbumID: String?
+
+    /// 句の講評を新しく作ってよいか（講評がまだ無く、iCloud から読み終えている）
+    func canStartReview(_ haiku: AlbumReaction) -> Bool {
+        review(of: haiku) == nil && freshAlbumID != nil && freshAlbumID == selected?.id
+    }
+
     /// 添削中の句（レコード名）。アルバムの「AI 先生の添削」の帯に「添削中…」を出す
     @Published private(set) var reviewingHaikus: Set<String> = []
     private var autoReviewTried: Set<String> = []
@@ -576,7 +627,7 @@ final class AlbumStore: ObservableObject {
     /// 自分の句をまだ添削していなければ、先生に添削させてアルバムに残す
     func autoReview(_ haiku: AlbumReaction) async {
         let key = haiku.id.recordName + "|" + haiku.text
-        guard isMine(haiku.creator), review(of: haiku) == nil, HaikuTeacher.unavailableReason == nil,
+        guard isMine(haiku.creator), canStartReview(haiku), HaikuTeacher.unavailableReason == nil,
               !autoReviewTried.contains(key) else { return }
         autoReviewTried.insert(key)
         reviewingHaikus.insert(haiku.id.recordName)
@@ -596,7 +647,9 @@ final class AlbumStore: ObservableObject {
         reviewingHaikus.insert(haiku.id.recordName)
         defer { reviewingHaikus.remove(haiku.id.recordName) }
         do {
-            let review = try await HaikuTeacher.review(haiku.text)
+            guard let current = self.review(of: haiku) else { return }
+            var review = try await HaikuTeacher.review(haiku.text)
+            review.after = Self.reviewMark(current)
             _ = await saveReview(review, for: haiku)
         } catch {
             DebugLog.add("AI 先生：添削しなおせなかった \(error)")
@@ -615,20 +668,36 @@ final class AlbumStore: ObservableObject {
         let revised: String
         /// 査定したときの句（同じ日によみ直したら、前の句の査定を出さないため。古い査定には無い）
         var original: String? = nil
+        /// やり直した講評なら、前の講評の印（全員が不服でやり直したときだけ付く。これが無い講評があとから来ても、前の講評を替えない）
+        var after: String? = nil
     }
 
+    /// いまの講評。最初の講評（やり直しでないもの）のうちいちばん新しいものから、「全員が不服」でやり直した講評をたどる
     func review(of haiku: AlbumReaction) -> HaikuReview? {
-        (reactions[haiku.id.recordName] ?? []).filter { $0.kind == .review }
+        let all = (reactions[haiku.id.recordName] ?? []).filter { $0.kind == .review }
             .sorted { $0.createdAt > $1.createdAt }
-            .lazy.compactMap { try? JSONDecoder().decode(HaikuReview.self, from: Data($0.text.utf8)) }
-            .first { $0.original == nil || $0.original == haiku.text }
-            .map { HaikuReview(rank: $0.rank, comment: $0.comment, revised: HaikuTeacher.clean($0.revised), original: $0.original) }
+            .compactMap { try? JSONDecoder().decode(HaikuReview.self, from: Data($0.text.utf8)) }
+            .filter { $0.original == nil || $0.original == haiku.text }
+            .map { HaikuReview(rank: $0.rank, comment: $0.comment, revised: HaikuTeacher.clean($0.revised),
+                               original: $0.original, after: $0.after) }
+        guard var current = all.first(where: { $0.after == nil }) ?? all.first else { return nil }
+        var seen: Set<String> = []
+        while seen.insert(Self.reviewMark(current)).inserted,
+              let next = all.first(where: { $0.after == Self.reviewMark(current) }) {
+            current = next
+        }
+        return current
     }
 
     /// 査定をアルバムに残す（みんなが見られる。同じ人がもう一度査定してもらうと上書き）
     func saveReview(_ review: HaikuReview, for haiku: AlbumReaction) async -> Bool {
         var review = review
         review.original = haiku.text
+        // 先生が考えている間に、ほかの人の講評が届いていたら、最初の講評は重ねて作らない（票が消えないように）
+        if review.after == nil, self.review(of: haiku) != nil {
+            DebugLog.add("AI 先生：もう講評があるので、新しい講評は残さない")
+            return true
+        }
         guard let data = try? JSONEncoder().encode(review) else { return false }
         // 前の版は AlbumReaction の review-… に置いていた。種類の違うレコードは同じ名前にできないので、名前を分ける
         return await addReaction(target: haiku.id.recordName, kind: .review, text: String(decoding: data, as: UTF8.self),
@@ -694,12 +763,16 @@ final class AlbumStore: ObservableObject {
     }
 
     /// 納得・不服を入れる（同じほうをもう一度押すと取り消し）
-    func vote(_ vote: Vote, on haiku: AlbumReaction) async {
-        guard let review = review(of: haiku), canToggle("verdict-\(haiku.id.recordName)") else { return }
+    /// 保存できなかったら false（理由は status）。連打で無視したときは true
+    @discardableResult
+    func vote(_ vote: Vote, on haiku: AlbumReaction) async -> Bool {
+        guard let review = review(of: haiku) else { return false }
+        guard canToggle("verdict-\(haiku.id.recordName)") else { return true }
         let next: Vote = verdicts(for: haiku).mine == vote ? .none : vote
-        guard let data = try? JSONEncoder().encode(VoteBody(vote: next, review: Self.reviewMark(review))) else { return }
-        await addReaction(target: haiku.id.recordName, kind: .verdict, text: String(decoding: data, as: UTF8.self),
-                          key: "note-verdict")
+        guard let data = try? JSONEncoder().encode(VoteBody(vote: next, review: Self.reviewMark(review))) else { return false }
+        DebugLog.add("講評に \(next.rawValue)：\(haiku.id.recordName)")
+        return await addReaction(target: haiku.id.recordName, kind: .verdict, text: String(decoding: data, as: UTF8.self),
+                                 key: "note-verdict")
     }
 
     func haikuLikes(_ haiku: AlbumReaction) -> [AlbumReaction] {
@@ -915,7 +988,8 @@ final class AlbumStore: ObservableObject {
         record["photo"] = target as NSString
         record["kind"] = kind.rawValue as NSString
         record["text"] = text as NSString
-        record["createdAt"] = Date() as NSDate
+        let now = Date()
+        record["createdAt"] = now as NSDate
         let author = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
         if !author.isEmpty { record["author"] = author as NSString }
         if let asset {
@@ -929,9 +1003,12 @@ final class AlbumStore: ObservableObject {
         }
         // 先に画面に出しておく（失敗したら戻す）
         let pending = AlbumReaction(id: recordID, photo: target, kind: kind, text: text,
-                                    creator: CKCurrentUserDefaultName, createdAt: Date(), author: author)
+                                    creator: CKCurrentUserDefaultName, createdAt: now, author: author)
         reactions[target, default: []].removeAll { $0.id == recordID }
         reactions[target, default: []].append(pending)
+        // 前に入れていたもの（同じ名前）は、保存に失敗したら戻す
+        let before = pendingWrites[name]
+        rememberPending(name, album: album, reaction: pending)
         do {
             do {
                 do {
@@ -955,6 +1032,8 @@ final class AlbumStore: ObservableObject {
             return true
         } catch {
             reactions[target]?.removeAll { $0.id == recordID }
+            pendingWrites[name] = before
+            if let old = before?.reaction { reactions[target, default: []].append(old) }
             status = (kind == .comment ? "コメントできませんでした：" : kind == .haiku ? "句を保存できませんでした：" : "反応できませんでした：")
                 + Self.describe(error)
             DebugLog.add("⚠️ 反応の保存に失敗 \(kind.rawValue) \(name): \(error)")
@@ -972,13 +1051,16 @@ final class AlbumStore: ObservableObject {
     func removeReaction(_ reaction: AlbumReaction) async {
         guard let album = selected, allowWrite("反応を削除 \(reaction.kind.rawValue) \(reaction.text.prefix(20)) 写真=\(reaction.photo.prefix(8)) アルバム=\(album.zoneID.zoneName)") else { return }
         let backup = reactions[reaction.photo]
+        let before = pendingWrites[reaction.id.recordName]
         reactions[reaction.photo]?.removeAll { $0.id == reaction.id }
+        rememberPending(reaction.id.recordName, album: album, reaction: nil)
         do {
             _ = try await database(for: album).deleteRecord(withID: reaction.id)
         } catch let error as CKError where error.code == .unknownItem {
             // もう消えている
         } catch {
             DebugLog.add("⚠️ 反応の削除に失敗 \(reaction.id.recordName): \(error)")
+            pendingWrites[reaction.id.recordName] = before
             reactions[reaction.photo] = backup
             status = "取り消せませんでした：" + Self.describe(error)
         }

@@ -217,8 +217,9 @@ private struct HaikuReviewSheet: View {
             }
             .background(Deck.body.ignoresSafeArea())
             .task {
-                // 開いたら、まだ査定がなければすぐ先生に見せる（ボタンを押す手間をはぶく）
-                if store.review(of: haiku) == nil && !thinking { ask() }
+                // 自分の句を開いたら、まだ査定がなければすぐ先生に見せる（ボタンを押す手間をはぶく）。
+                // ほかの人の句は、よんだ人の iPhone の先生が添削するので、ここでは勝手に作らない（講評が 2 つできて票が消えていた）
+                if store.isMine(haiku.creator) && store.canStartReview(haiku) && !thinking { ask() }
             }
             .navigationTitle("AI 先生の査定")
             .navigationBarTitleDisplayMode(.inline)
@@ -234,6 +235,10 @@ private struct HaikuReviewSheet: View {
     /// まだ講評が無い句を先生に見せる（講評のやり直しは VerdictPanel から、全員が不服のときだけ）
     private func ask() {
         guard store.review(of: haiku) == nil else { return }
+        guard store.canStartReview(haiku) else {
+            message = "まだアルバムを読み込んでいます。少し待ってから、もう一度押してください"
+            return
+        }
         thinking = true
         message = nil
         Task {
@@ -252,23 +257,26 @@ private struct HaikuReviewSheet: View {
 
 /// 先生の講評への「納得」「不服」（持ち主の希望、2026年12月16日）。その週に句をよんだ人全員（＋票を入れた人）が
 /// 不服なら「講評をやり直す」が出る。講評がやり直されると、票はまっさらに戻る
-private struct VerdictPanel: View {
+struct VerdictPanel: View {
     @ObservedObject var store: AlbumStore
     let haiku: AlbumReaction
     @Binding var thinking: Bool
     @Binding var message: String?
+    /// 今週の一句のカードの中に置く小さい版（名前は出さず、数だけ）
+    var compact = false
 
     var body: some View {
         let verdicts = store.verdicts(for: haiku)
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: compact ? 6 : 10) {
+            HStack(spacing: compact ? 8 : 10) {
                 voteKey("納得", icon: "hand.thumbsup.fill", vote: .agree, names: verdicts.agree, mine: verdicts.mine)
                 voteKey("不服", icon: "hand.thumbsdown.fill", vote: .object, names: verdicts.object, mine: verdicts.mine)
             }
             Text(verdicts.allObject
                  ? "全員（\(verdicts.total) 人）が不服です。講評をやり直してもらえます。"
+                 : compact ? "不服 \(verdicts.object.count) / \(verdicts.total) 人（全員が不服なら講評をやり直せる）"
                  : "不服 \(verdicts.object.count) / \(verdicts.total) 人。今週句をよんだ全員が不服なら、講評をやり直せます。")
-                .font(.caption)
+                .font(compact ? .caption2 : .caption)
                 .foregroundStyle(Deck.print)
                 .fixedSize(horizontal: false, vertical: true)
             if verdicts.allObject {
@@ -276,11 +284,18 @@ private struct VerdictPanel: View {
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 46)
+                    .frame(height: compact ? 36 : 46)
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(Deck.orange)
                         .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
                     .disabled(thinking)
+            }
+            if compact, thinking {
+                ProgressView("先生が読み直しています…").font(.caption2)
+            }
+            if compact, let message {
+                Text(message).font(.caption2).foregroundStyle(Deck.orange)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -289,19 +304,26 @@ private struct VerdictPanel: View {
                          mine: AlbumStore.Vote) -> some View {
         let lit = mine == vote
         return Button {
-            Task { await store.vote(vote, on: haiku) }
+            message = nil
+            Task {
+                if !(await store.vote(vote, on: haiku)) {
+                    message = "保存できませんでした" + (store.status.map { "：\($0)" } ?? "。もう一度押してください")
+                }
+            }
         } label: {
             VStack(spacing: 4) {
                 Label("\(title)\(names.isEmpty ? "" : " \(names.count)")", systemImage: icon)
-                    .font(.subheadline.weight(.bold))
-                Text(names.isEmpty ? " " : names.joined(separator: "・"))
-                    .font(.caption2)
-                    .lineLimit(1)
-                    .opacity(0.8)
+                    .font(compact ? .footnote.weight(.bold) : .subheadline.weight(.bold))
+                if !compact {
+                    Text(names.isEmpty ? " " : names.joined(separator: "・"))
+                        .font(.caption2)
+                        .lineLimit(1)
+                        .opacity(0.8)
+                }
             }
             .foregroundStyle(lit ? Color.white : Deck.ink)
             .frame(maxWidth: .infinity)
-            .frame(height: 56)
+            .frame(height: compact ? 36 : 56)
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(lit ? (vote == .agree ? Deck.display : Deck.orange) : Deck.key)
                 .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
@@ -555,6 +577,38 @@ struct HaikuColumn: View {
 
     var body: some View {
         let today = store.weekHaikus
+        VStack(alignment: .leading, spacing: 10) {
+            haikuButton(today)
+            // 先生の添削と、その場で「納得」「不服」（持ち主の「添削は今週の一句に載せといて。そこで納得不服ボタン置いていて」、2026年12月16日）
+            if !today.isEmpty { WeekCritiques(store: store, haikus: today) }
+        }
+        // 通知をタップしたとき：今週の一句を開く
+        .task(id: store.jump) {
+            guard store.jump == "haiku" else { return }
+            store.jump = nil
+            showingSheet = true
+        }
+        .sheet(isPresented: $showingSheet) {
+            NavigationStack {
+                ScrollView {
+                    HaikuCorner(store: store).padding(.vertical, 16)
+                }
+                .background(Deck.body.ignoresSafeArea())
+                .navigationTitle("今週の一句")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbarBackground(Deck.body, for: .navigationBar)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("閉じる") { showingSheet = false }
+                    }
+                }
+            }
+            .presentationDetents([.medium, .large])
+        }
+    }
+
+    /// 句を並べたところ（押すと今週の句の一覧）
+    private func haikuButton(_ today: [AlbumReaction]) -> some View {
         Button {
             showingSheet = true
         } label: {
@@ -593,29 +647,6 @@ struct HaikuColumn: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(today.isEmpty ? "今週の一句をよむ" : "今週の一句")
-        // 通知をタップしたとき：今週の一句を開く
-        .task(id: store.jump) {
-            guard store.jump == "haiku" else { return }
-            store.jump = nil
-            showingSheet = true
-        }
-        .sheet(isPresented: $showingSheet) {
-            NavigationStack {
-                ScrollView {
-                    HaikuCorner(store: store).padding(.vertical, 16)
-                }
-                .background(Deck.body.ignoresSafeArea())
-                .navigationTitle("今週の一句")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbarBackground(Deck.body, for: .navigationBar)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("閉じる") { showingSheet = false }
-                    }
-                }
-            }
-            .presentationDetents([.medium, .large])
-        }
     }
 
     private func haikuRow(_ today: [AlbumReaction]) -> some View {
@@ -634,6 +665,89 @@ struct HaikuColumn: View {
                 }
                 .fixedSize()
             }
+        }
+    }
+}
+
+/// 今週の一句のカードの中：句ごとの先生の添削（はんこ・直した句・講評）と「納得」「不服」。
+/// 1 句なら幅いっぱい、何句かあれば横に並べる。添削の字を押すと、全文の査定（大きいはんこ・名前つきの票）
+private struct WeekCritiques: View {
+    @ObservedObject var store: AlbumStore
+    let haikus: [AlbumReaction]
+
+    var body: some View {
+        if haikus.count == 1, let haiku = haikus.first {
+            CritiquePanel(store: store, haiku: haiku)
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 8) {
+                    ForEach(haikus) { haiku in
+                        CritiquePanel(store: store, haiku: haiku).frame(width: 264)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct CritiquePanel: View {
+    @ObservedObject var store: AlbumStore
+    let haiku: AlbumReaction
+    @State private var opened = false
+    @State private var thinking = false
+    @State private var message: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button {
+                opened = true
+            } label: {
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack(spacing: 6) {
+                        Text("先生の添削")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(Deck.print)
+                        Text(store.name(of: haiku))
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(Deck.ink)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                        if let review = store.review(of: haiku) { RankStamp(rank: review.rank) }
+                    }
+                    if let review = store.review(of: haiku) {
+                        TeacherStrip.marked(review.revised, against: haiku.text)
+                            .font(.custom("HiraMinProN-W6", size: 14, relativeTo: .subheadline))
+                            .lineLimit(2)
+                        Text(review.comment)
+                            .font(.caption)
+                            .foregroundStyle(Deck.ink)
+                            .lineLimit(3)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if store.reviewingHaikus.contains(haiku.id.recordName) {
+                        HStack(spacing: 6) {
+                            ProgressView()
+                            Text("先生が添削しています…").font(.caption).foregroundStyle(Deck.print)
+                        }
+                    } else {
+                        Text("まだ添削されていません（押すと先生に見せられます）")
+                            .font(.caption)
+                            .foregroundStyle(Deck.print)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if store.review(of: haiku) != nil {
+                VerdictPanel(store: store, haiku: haiku, thinking: $thinking, message: $message, compact: true)
+            }
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Deck.ink.opacity(0.05)))
+        .sheet(isPresented: $opened) {
+            HaikuReviewSheet(store: store, haiku: haiku)
+                .presentationDetents([.medium, .large])
         }
     }
 }
