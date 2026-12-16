@@ -19,7 +19,6 @@ struct MarugenyoriView: View {
     @State private var selectedID: String?
     @State private var showingSidebar = false
     @State private var path = NavigationPath()
-    @State private var scrollToTop = 0
 
     private var selected: MarugenyoriLikes.Issue? {
         archive.issues.first { $0.id == selectedID } ?? archive.issues.first
@@ -65,7 +64,6 @@ struct MarugenyoriView: View {
                         masthead
                         if let issue = selected {
                             IssuePage(issue: issue, color: color(for: issue))
-                            pager(for: issue, proxy: proxy)
                         }
                         colophon
                     }
@@ -74,9 +72,7 @@ struct MarugenyoriView: View {
                 .onChange(of: selectedID) { _, _ in
                     proxy.scrollTo("top", anchor: .top)
                 }
-                .onChange(of: scrollToTop) { _, _ in
-                    withAnimation(.snappy) { proxy.scrollTo("top", anchor: .top) }
-                }
+                .simultaneousGesture(edgeSwipe)
                 .task(id: selected?.id) { await prefetch() }
                 .task { await content.refresh() }
             }
@@ -109,14 +105,9 @@ struct MarugenyoriView: View {
                     .keyboardShortcut("l", modifiers: .command)
                 }
                 ToolbarItem(placement: .principal) {
-                    // 号の名前を押すと号の先頭へ
-                    Button { scrollToTop += 1 } label: {
-                        Text(selected?.title ?? "archive")
-                            .font(Mag.mincho(15, relativeTo: .headline))
-                            .foregroundStyle(Mag.ink)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("号の先頭へ")
+                    Text(selected?.title ?? "archive")
+                        .font(Mag.mincho(15, relativeTo: .headline))
+                        .foregroundStyle(Mag.ink)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("閉じる") { dismiss() }
@@ -150,68 +141,21 @@ struct MarugenyoriView: View {
         .padding(.bottom, 12)
     }
 
-    // MARK: 前の号・次の号
-
-    private func pager(for issue: MarugenyoriLikes.Issue, proxy: ScrollViewProxy) -> some View {
-        let index = archive.issues.firstIndex { $0.id == issue.id } ?? 0
-        let newer = index > 0 ? archive.issues[index - 1] : nil
-        let older = index + 1 < archive.issues.count ? archive.issues[index + 1] : nil
-        return HStack(spacing: 12) {
-            if let older {
-                pageButton("前の号", older.title, systemImage: "chevron.left", leading: true) { open(older) }
-                    .keyboardShortcut(.leftArrow, modifiers: [])
-            } else {
-                Spacer().frame(maxWidth: .infinity)
-            }
-            if let newer {
-                pageButton("次の号", newer.title, systemImage: "chevron.right", leading: false) { open(newer) }
-                    .keyboardShortcut(.rightArrow, modifiers: [])
-            } else {
-                Spacer().frame(maxWidth: .infinity)
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-    }
-
-    private func pageButton(_ caption: String, _ title: String, systemImage: String, leading: Bool,
-                            action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                if leading { Image(systemName: systemImage).font(.footnote.weight(.bold)) }
-                VStack(alignment: leading ? .leading : .trailing, spacing: 2) {
-                    Text(caption)
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(Mag.gray)
-                    Text(title)
-                        .font(Mag.mincho(15, relativeTo: .subheadline))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-                if !leading { Image(systemName: systemImage).font(.footnote.weight(.bold)) }
-            }
-            .foregroundStyle(Mag.ink)
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: leading ? .leading : .trailing)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Mag.ink.opacity(0.15)))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
     private func open(_ issue: MarugenyoriLikes.Issue) {
         selectedID = issue.id
     }
 
-    // MARK: 操作のショートカット（持ち主の「雑誌の操作ショートカットもつけといて」2026年12月16日）
-    // 左右のスワイプで前の号・次の号、左端から右へ引くと号の一覧、号の名前（上）を押すと号の先頭へ。
-    // キーボードでは ← → で号をめくる、⌘L で号の一覧。
+    // MARK: 操作（持ち主の「号をめくるのはいらない。スワイプでサイドバー出すようにして。」2026年12月16日）
+    // 号の移動はサイドバーから。左の端から右へ引くとサイドバー、サイドバーを左へ払うと閉じる。⌘L でも開け閉め
 
-    private func neighbour(_ step: Int) -> MarugenyoriLikes.Issue? {
-        guard let current = selected,
-              let index = archive.issues.firstIndex(where: { $0.id == current.id }) else { return nil }
-        let target = index + step   // 号は新しい順なので、-1 が次の号、+1 が前の号
-        return archive.issues.indices.contains(target) ? archive.issues[target] : nil
+    private var edgeSwipe: some Gesture {
+        DragGesture(minimumDistance: 20, coordinateSpace: .global)
+            .onEnded { value in
+                let dx = value.translation.width
+                guard !showingSidebar, value.startLocation.x < 32, dx > 50,
+                      abs(dx) > abs(value.translation.height) else { return }
+                withAnimation(.snappy) { showingSidebar = true }
+            }
     }
 
     // MARK: サイドバー（号の一覧）
@@ -231,6 +175,13 @@ struct MarugenyoriView: View {
                 .frame(maxHeight: .infinity)
                 .background(Mag.paper.ignoresSafeArea())
                 .transition(.move(edge: .leading))
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 20).onEnded { value in
+                        if value.translation.width < -50, abs(value.translation.width) > abs(value.translation.height) {
+                            withAnimation(.snappy) { showingSidebar = false }
+                        }
+                    }
+                )
             }
             .transition(.opacity)
         }
