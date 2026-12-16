@@ -355,20 +355,30 @@ struct VerticalHaiku: View {
     var color: Color = Deck.ink
     /// 2 行目・3 行目を少しずつ下げる（短冊の書き方）。写真の上では下まで伸びないよう、下げない
     var indent = true
+    /// 先生が直した句。あれば、元の句の上に朱で赤入れを重ねる（消す字に線、直した字は左の余白に朱の小さい字）
+    var revised: String? = nil
 
     var body: some View {
         let lines = text.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
-        HStack(alignment: .top, spacing: size * 0.45) {
+        let marks = revised.map { RedPen.marks(original: lines.map(Self.upright), revised: Self.upright($0)) }
+        let corrected = marks?.contains { $0.contains { $0.deleted || !$0.before.isEmpty || !$0.after.isEmpty } } ?? false
+        HStack(alignment: .top, spacing: size * (corrected ? 1.1 : 0.45)) {
             ForEach(Array(Array(lines.enumerated()).reversed()), id: \.offset) { index, line in
                 VStack(spacing: 0) {
-                    ForEach(Array(Self.upright(line).enumerated()), id: \.offset) { _, char in
-                        glyph(char)
+                    ForEach(Array(Self.upright(line).enumerated()), id: \.offset) { offset, char in
+                        if let mark = marks?[safe: index]?[safe: offset] {
+                            glyph(char).overlay { redPen(mark) }
+                        } else {
+                            glyph(char)
+                        }
                     }
                 }
                 // 2 行目・3 行目を少しずつ下げる（短冊の書き方）
                 .padding(.top, indent ? CGFloat(index) * size * 0.9 : 0)
             }
         }
+        // 赤入れがあると、いちばん左の行の書き込みが外へ出るので、その分あける
+        .padding(.leading, corrected ? size * 0.75 : 0)
         .foregroundStyle(color)
     }
 
@@ -380,6 +390,29 @@ struct VerticalHaiku: View {
             }
             return Character(scalar)
         })
+    }
+
+    /// 1 字ぶんの朱筆：消す字に縦の線、その字の前（後）に入れる字を左の余白に小さく
+    private func redPen(_ mark: RedPen.Mark) -> some View {
+        let red = Color(red: 0.8, green: 0.16, blue: 0.12)
+        let small = size * 0.62
+        let cell = CGSize(width: size * 1.1, height: size * 1.15)
+        return ZStack(alignment: .topLeading) {
+            if mark.deleted {
+                Rectangle().fill(red).frame(width: max(1.2, size * 0.09), height: cell.height)
+                    .frame(width: cell.width, height: cell.height)
+            }
+            if !mark.before.isEmpty {
+                RedPen.column(mark.before, size: small, color: red)
+                    .offset(x: -small * 1.15, y: -small * 0.2)
+            }
+            if !mark.after.isEmpty {
+                RedPen.column(mark.after, size: small, color: red)
+                    .offset(x: -small * 1.15, y: cell.height - small * 0.2)
+            }
+        }
+        .frame(width: cell.width, height: cell.height, alignment: .topLeading)
+        .allowsHitTesting(false)
     }
 
     @ViewBuilder
@@ -398,6 +431,79 @@ struct VerticalHaiku: View {
             label.frame(width: size * 1.1, height: size * 1.15)
         }
     }
+}
+
+/// 先生の添削を、元の句への赤入れ（朱筆）にする。行や空白は無視して字で比べ、元の字ごとに
+/// 「消す」「この字の前に入れる字」（行の最後の字なら「後に入れる字」）を出す。字を差し替えたところは、消した最初の字の横に書く
+enum RedPen {
+    struct Mark { var deleted = false; var before = ""; var after = "" }
+
+    static func marks(original lines: [String], revised: String) -> [[Mark]] {
+        let a = lines.flatMap { Array($0.filter { !$0.isWhitespace }) }
+        let b = Array(revised.filter { !$0.isWhitespace })
+        var flat = Array(repeating: Mark(), count: a.count)
+        // 長さ（字数）だけで比べる最長共通部分列
+        var table = Array(repeating: Array(repeating: 0, count: b.count + 1), count: a.count + 1)
+        if !a.isEmpty && !b.isEmpty {
+            for i in stride(from: a.count - 1, through: 0, by: -1) {
+                for j in stride(from: b.count - 1, through: 0, by: -1) {
+                    table[i][j] = a[i] == b[j] ? table[i + 1][j + 1] + 1 : max(table[i + 1][j], table[i][j + 1])
+                }
+            }
+        }
+        var i = 0, j = 0
+        var runStart: Int?   // いま続いている「消す」字の最初
+        var pending = ""     // まだ置き場所の決まっていない入れる字
+        func place(at index: Int) {
+            guard !pending.isEmpty else { return }
+            if index < flat.count { flat[index].before += pending } else if !flat.isEmpty { flat[flat.count - 1].after += pending }
+            pending = ""
+        }
+        while i < a.count || j < b.count {
+            if i < a.count, j < b.count, a[i] == b[j] {
+                place(at: runStart ?? i)
+                runStart = nil
+                i += 1; j += 1
+            } else if i < a.count, j == b.count || table[i + 1][j] >= table[i][j + 1] {
+                flat[i].deleted = true
+                if runStart == nil { runStart = i }
+                i += 1
+            } else {
+                pending.append(b[j])
+                j += 1
+            }
+        }
+        place(at: runStart ?? a.count)
+        // 行ごとに分け直す
+        var result: [[Mark]] = []
+        var k = 0
+        for line in lines {
+            var row: [Mark] = []
+            for char in line {
+                if char.isWhitespace { row.append(Mark()) } else { row.append(k < flat.count ? flat[k] : Mark()); k += 1 }
+            }
+            result.append(row)
+        }
+        return result
+    }
+
+    /// 朱の小さい縦書き（赤入れの書き込み）
+    static func column(_ text: String, size: CGFloat, color: Color) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(text.enumerated()), id: \.offset) { _, char in
+                Text(String(char))
+                    .font(.custom("HiraMinProN-W6", size: size, relativeTo: .caption))
+                    .rotationEffect(.degrees("ー〜～…‥-－―".contains(char) ? 90 : 0))
+                    .frame(width: size * 1.1, height: size * 1.12)
+            }
+        }
+        .foregroundStyle(color)
+        .fixedSize()
+    }
+}
+
+private extension Array {
+    subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
 
 /// 一句よむ（上の句・中の句・下の句。音の数のめやすを出す）
@@ -653,7 +759,8 @@ struct HaikuColumn: View {
         HStack(alignment: .top, spacing: size * 1.2) {
             ForEach(today.reversed()) { haiku in
                 VStack(spacing: 6) {
-                    VerticalHaiku(text: haiku.text, size: size, color: Deck.ink)
+                    // 元の句に、先生の赤入れを朱で重ねる（持ち主の「赤入れたものを今週の一句に反映して」「後の句じゃない」、2026年12月17日）
+                    VerticalHaiku(text: haiku.text, size: size, color: Deck.ink, revised: store.review(of: haiku)?.revised)
                     Text(store.name(of: haiku))
                         .font(.system(size: max(9, size * 0.65), weight: .semibold))
                         .foregroundStyle(Deck.print)
@@ -715,9 +822,7 @@ private struct CritiquePanel: View {
                         if let review = store.review(of: haiku) { RankStamp(rank: review.rank) }
                     }
                     if let review = store.review(of: haiku) {
-                        TeacherStrip.marked(review.revised, against: haiku.text)
-                            .font(.custom("HiraMinProN-W6", size: 14, relativeTo: .subheadline))
-                            .lineLimit(2)
+                        // 直した字は、上の句に朱で書き込んである
                         Text(review.comment)
                             .font(.caption)
                             .foregroundStyle(Deck.ink)
