@@ -1,244 +1,156 @@
 {
   "updated": "2026-12-15",
+  "note": "買い物候補の根拠ツイート169件すべてについて、いいねした物そのものを調べた。確かめたページの内容だけを書いている。image_url は公式・お店・資料ページの写真。highlights は about などに書いた確認済みの内容から作った見どころ（確かめた内容が少ないものは空）。何も買っていない。 毎月号: issue_month はツイートが投稿された月（いいねした日はXの記録にないため投稿日で分けた）。issues は新しい号から順。 tweet_images: ツイートに付いた写真を、ブラウザで開いて画面から保存したもの（project files の /x-likes/tweet_images/）。 （2026年分だけを抜き出したもの） 2026-12-16（雑誌スレッド）：持ち主の「とりあえずこの一年分だけにして」で 2026 年の 61 件にした。棚の写真は「飾る棚」ではなく「フィギュア」に（持ち主の「フィギュアみて、フィギュア飾る棚を紹介するのはおかしい」）、IKEA の棚へのつながりと、テールランプの記事から腕時計へのつながりは外した。tweet_images は作った側の手元のファイル名で、アプリは使わない（ツイートの写真は X から読む）。",
   "likes": [
     {
-      "tweet_id": "1184034876636332032",
-      "url": "https://x.com/i/status/1184034876636332032",
-      "posted_on": "2019-10-15",
+      "tweet_id": "2131619406530895974",
+      "url": "https://x.com/i/status/2131619406530895974",
+      "posted_on": "2026-12-12",
+      "category": "フィギュア",
+      "related_item_ids": [
+        2
+      ],
+      "title": "村田蓮爾デザインの1/12可動フィギュア",
+      "summary": "村田蓮爾の1/12可動フィギュアが送料込み65ドルと70ドルで出るという投稿。",
+      "about": "イラストレーター村田蓮爾のデザインによる1/12スケールの可動フィギュアについて、送料込みで65ドルと70ドルの2種が出ると伝えた投稿。今回の検索では、該当商品の販売ページやメーカーの告知を見つけられなかったため、商品名・メーカー・発売時期は確認できていない。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [],
+      "highlights": [],
+      "issue_title": "2026年12月号",
+      "issue_month": "2026-12",
+      "tweet_images": [
+        "/x-likes/tweet_images/2131619406530895974_card.png"
+      ],
+      "tweet_media": "card",
+      "seen_in_post": "uvbc.comのリンクカードで、村田蓮爾のヘルメットを抱えた少女のイラストが表示されている。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2130854230827376994",
+      "url": "https://x.com/i/status/2130854230827376994",
+      "posted_on": "2026-12-10",
       "category": "Y2K・平成レトロ",
-      "title": "G-SHOCK DW-5600SB カラースケルトンシリーズ",
-      "summary": "G-SHOCKの定番DW-5600に、半透明のカラフルなスケルトン素材のモデルが登場したというニュース。",
-      "about": "G-SHOCKの原点である角型ケースのDW-5600をベースに、ベゼルとバンドを半透明のカラー樹脂にしたシリーズ。g-centralによると、ラインアップはブルー（DW-5600SB-2）、グリーン（-3）、レッド（-4）の3色で、日本では2019年10月に税別12,000円で発売、米国でも各110ドルで展開された。文字盤も同系色の反転液晶でまとめたミニマルな顔つきが特徴。カシオ公式サイトでは、シースルー素材と堅牢なデザインでストリートやカジュアルファッションで人気のDW-5600に新たな半透明カラーを加えたモデルと紹介されている。現在は公式サイト上で「Old Model」（生産終了扱い）表示になっている。",
-      "image_url": "https://www.casio.com/content/dam/casio/product-info/locales/intl/en/timepiece/product/watch/D/DW/DW5/DW-5600SB-2/assets/DW-5600SB-2_Seq1.png",
-      "image_source": "https://www.casio.com/intl/watches/gshock/product.DW-5600SB-2/",
+      "related_item_ids": [],
+      "title": "ピンクの星形テールランプを付けた銀色の車（詳細不明）",
+      "summary": "銀色の車の後部に、ラメ入りのピンク色の星形テールランプが付いた画像（本文はリンクのみ）。",
+      "about": "銀色の車のリアフェンダー付近に、大きなピンク色の星形テールランプがはめ込まれた画像です。投稿本文は画像リンクだけで説明がなく、実在の車やパーツなのか、どこのものなのかは特定できませんでした。",
+      "image_url": null,
+      "image_source": null,
       "where_to_buy": [],
-      "where_to_see": [
-        {
-          "name": "カシオ公式 DW-5600SB-2 製品ページ",
-          "url": "https://www.casio.com/intl/watches/gshock/product.DW-5600SB-2/",
-          "note": "公式（Old Model表示）"
-        }
+      "where_to_see": [],
+      "where_collected": [],
+      "highlights": [],
+      "issue_title": "2026年12月号",
+      "issue_month": "2026-12",
+      "seen_in_post": "銀色の車の後部に付いた、ピンクのラメ入り星形テールランプの写真。",
+      "checked_against_post": "fixed",
+      "tweet_images": [
+        "/x-likes/tweet_images/2130854230827376994_1.png"
       ],
-      "where_collected": [
-        {
-          "name": "G-Central: DW-5600SB Color Skeleton Series",
-          "url": "https://www.g-central.com/?p=28398",
-          "note": "G-SHOCK専門ニュースサイトの記事（型番・価格・発売時期）"
-        },
-        {
-          "name": "カシオ公式サポート DW-5600SB-2",
-          "url": "https://www.casio.com/jp/watches/gshock/support.DW-5600SB-2/",
-          "note": "公式サポート（取扱説明書等）。検索結果の掲載URL"
-        }
-      ],
-      "highlights": [
-        "原点の角型DW-5600が、半透明カラー樹脂で生まれ変わった。",
-        "ブルー・グリーン・レッドの3色展開、文字盤も同系色の反転液晶で統一。",
-        "2019年10月に税別12,000円で登場、今は公式で「Old Model」扱いのレア枠。"
-      ],
-      "related_item_ids": [
-        72
-      ]
+      "tweet_media": "photo",
+      "media_matches_entry": "no"
     },
     {
-      "tweet_id": "1182660814873993217",
-      "url": "https://x.com/i/status/1182660814873993217",
-      "posted_on": "2019-10-11",
-      "category": "lain・ワイヤード",
-      "title": "Club Cyberia layer:03（lain 21周年イベント）メインビジュアル",
-      "summary": "2019年11月に開かれた『serial experiments lain』のクラブイベント「Club Cyberia」のメインビジュアルを描いたというイラストレーターの告知。",
-      "about": "Club Cyberia は『serial experiments lain』に登場する渋谷のクラブ「サイベリア」の名を冠したファンイベント。ねとらぼの記事によると、3回目の「Club Cyberia layer:03」は2019年11月16日、東京・渋谷の地下空間で開かれた。作中のDJ・JJを演じた WASEI \"JJ\" CHIKADA がDJを務め、脚本の小中千昭、玲音役の清水香里、キャラクターデザインの安倍吉俊がトークに出演し、安倍吉俊はライブペイントも行った。会場ではJJの新作アルバム『Cyberia Layer:3』が先行販売された。同じ年の7月には二次創作のガイドライン「lainTTL」が公開され、ファンは #lainTTL のタグで作品を投稿している。記事には「Illustrated by あきま」と書かれた画像が載っているが、メインビジュアルの作者は記事中で明記されていない。",
-      "image_url": "https://preresearch.image.itmedia.co.jp/nl/articles/1912/01/cover_news014.jpg",
-      "image_source": "https://nlab.itmedia.co.jp/cont/articles/3298303/amp/",
+      "tweet_id": "2130223194565226513",
+      "url": "https://x.com/i/status/2130223194565226513",
+      "posted_on": "2026-12-08",
+      "category": "ゼロ年代美少女ゲーム",
+      "related_item_ids": [
+        26
+      ],
+      "title": "麻枝准さんの訃報",
+      "summary": "『AIR』『CLANNAD』などで知られるシナリオライター・作曲家の麻枝准さんが亡くなったというニュースの投稿。",
+      "highlights": [
+        "“泣きゲー”の先駆者",
+        "『Kanon』『AIR』『CLANNAD』『リトルバスターズ！』のシナリオと音楽",
+        "『Angel Beats!』『Charlotte』の原作・脚本",
+        "『ヘブンバーンズレッド』のメインシナリオ"
+      ],
+      "about": "麻枝准さんは1975年生まれのゲームクリエイター、シナリオライター、作曲家で、ビジュアルアーツ傘下のブランドKeyの中心人物でした。『Kanon』『AIR』『CLANNAD』『リトルバスターズ！』でシナリオと音楽を手がけ、“泣きゲー”の先駆者とされています。アニメでは『Angel Beats!』『Charlotte』『神様になった日』で原作・脚本・音楽を担当し、2022年からはゲーム『ヘブンバーンズレッド』の企画とメインシナリオを担いました。KAI-YOUの報道によると、2026年10月に咽頭がんを公表し、11月28日に亡くなりました（51歳）。12月8日にビジュアルアーツ／Keyが公式に発表しています。葬儀は近親者のみで行われ、後日「お別れの会」が予定されています。",
+      "image_url": "https://img.kai-you.net/storage/2026/12/8fb4194a-7841-4a2e-a97b-7998682b05bc/jpg/heaven_burns_red.jpg",
+      "image_source": "https://kai-you.net/article/97372",
       "where_to_buy": [],
       "where_to_see": [],
       "where_collected": [
         {
-          "name": "ねとらぼ: Club Cyberia layer:03 イベントレポート",
-          "url": "https://nlab.itmedia.co.jp/cont/articles/3298303/amp/",
-          "note": "2019年12月1日の記事"
+          "name": "KAI-YOU 訃報記事",
+          "url": "https://kai-you.net/article/97372",
+          "note": "ニュース記事"
         },
         {
-          "name": "lain.wiki: Cyberia",
-          "url": "https://lain.wiki/wiki/Cyberia",
-          "note": "作中のクラブ「サイベリア」の解説（ファンwiki）"
+          "name": "GameBusiness.jp 訃報記事",
+          "url": "https://www.gamebusiness.jp/article/2026/12/08/29048.html",
+          "note": "ニュース記事（検索結果に掲載、未閲覧）"
         }
       ],
-      "highlights": [
-        "lainのクラブ「サイベリア」を現実の渋谷の地下に立ち上げたファンイベント。",
-        "作中DJ・JJ役の近田和生がDJ、小中千昭・清水香里・安倍吉俊がトークに登壇。",
-        "安倍吉俊のライブペイントに、JJの新作『Cyberia Layer:3』の先行販売まで。"
+      "issue_title": "2026年12月号",
+      "issue_month": "2026-12",
+      "tweet_images": [
+        "/x-likes/tweet_images/2130223194565226513_card.png"
       ],
-      "related_item_ids": [
-        33
-      ]
+      "tweet_media": "card",
+      "seen_in_post": "産経ニュースの記事カードで、麻枝准さんの横顔写真に死去の見出しが入っている。",
+      "media_matches_entry": "yes"
     },
     {
-      "tweet_id": "1010111878259855366",
-      "url": "https://x.com/i/status/1010111878259855366",
-      "posted_on": "2018-06-22",
-      "category": "lain・ワイヤード",
-      "title": "JJ presents『Cyberia Layer_2』（lain 20周年記念アルバム）",
-      "summary": "serial experiments lain 20周年を記念したJJ（近田和生）のアルバム『Cyberia Layer_2』の、安倍吉俊デザインのジャケット公開告知。",
-      "about": "『Cyberia Layer_2』は、アニメ『serial experiments lain』の20周年記念として作られた、近田和生（Wasei \"JJ\" Chikada）によるテクノ・コンピレーションCDで、2018年7月14日に発売された。lain.wikiによると、レーベルはstudio eyebrow Records、収録時間は69分20秒で、Q'HEY、Ko Kimura、Hideo Kobayashi、TaQ、DJ Koji Nakamura、WATUSI（COLDFEET）、ScummVらが参加している。パッケージは安倍吉俊がデザインした。作中のクラブ「サイベリア」を思わせるテクノ、エレクトロ、アシッドハウス、トリップホップが並ぶ。CDには、DJミックス「JJ's Bootleg Mix」（MP3）と、Bôa「Duvet」のScummV Remix（WAV）のダウンロードコードが付いていた。同年12月には、安倍吉俊のジャケットイラストを使ったTシャツとパーカーがMESSA STOREから発売された。",
-      "image_url": "https://lain.wiki/images/thumb/8/8a/Cyberia_Layer_2_cover.jpeg/250px-Cyberia_Layer_2_cover.jpeg",
-      "image_source": "https://lain.wiki/wiki/Cyberia_Layer_2",
-      "where_to_buy": [
-        {
-          "name": "JJ STORE（近田和生 公式ショップ）",
-          "url": "https://www.wasei.tokyo/shop-1",
-          "price": 2500,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "CDとして掲載。カートに追加ボタンあり、売り切れ表示なし（在庫数は不明）"
-        }
-      ],
-      "where_to_see": [
-        {
-          "name": "wasei.tokyo アルバムページ",
-          "url": "https://www.wasei.tokyo/album",
-          "note": "公式アルバム紹介ページ（YouTube動画埋め込みあり）"
-        }
-      ],
-      "where_collected": [
-        {
-          "name": "lain.wiki「Cyberia Layer_2」",
-          "url": "https://lain.wiki/wiki/Cyberia_Layer_2",
-          "note": "lainファンwiki。曲目・参加アーティストのデータあり（取得したのは保存版、2025年5月時点）"
-        },
-        {
-          "name": "DreamNews（MESSA STOREコラボTシャツ・パーカーのプレスリリース）",
-          "url": "https://www.dreamnews.jp/index.php/press/0000185371",
-          "note": "2018年の関連グッズ発売告知"
-        }
-      ],
-      "highlights": [
-        "lain20周年を祝う、近田和生監修のテクノ・コンピレーション。",
-        "Q'HEY、Ko Kimura、TaQ、ScummVら豪華な顔ぶれが69分超にわたって並ぶ。",
-        "安倍吉俊デザインのパッケージに、DJミックスとリミックスのDLコード付き。"
-      ],
+      "tweet_id": "2130210788732481989",
+      "url": "https://x.com/i/status/2130210788732481989",
+      "posted_on": "2026-12-08",
+      "category": "ゼロ年代美少女ゲーム",
       "related_item_ids": [
-        33
-      ]
-    },
-    {
-      "tweet_id": "2092489319026237583",
-      "url": "https://x.com/i/status/2092489319026237583",
-      "posted_on": "2026-08-26",
-      "category": "lain・ワイヤード",
-      "title": "lain全13話特別上映＆SEVESKIGコラボPOPUP「let's all love lain」",
-      "summary": "TVアニメ『serial experiments lain』の全13話特別上映（池袋HUMAXシネマズ）と、ラフォーレ原宿のPOPUP展示の告知。",
-      "about": "ファッションブランドSEVESKIGとTVアニメ『serial experiments lain』のコラボ企画「let's all love lain」の告知。2026年9月2日〜9日に池袋HUMAXシネマズ（シネマ3）で全13話を特別上映し、料金は平日2,000円、土日3,000円（税込）だった。9月2日〜8日にはラフォーレ原宿5F「MAKE THE STAGE」で入場無料のPOPUP展示を開き、アニメを読み替えた展示やコラボ案を紹介した。SEVESKIGの2026-27AWコラボは7型で、ウールボアのパジャマジャケット（79,200円）、フラグメントカーディガン（66,000円）、Tシャツなどがある。会場限定品は、Tシャツ（16,500円）、レンチキュラーA3ポスター（7,700円）、アクリルキーホルダー、ベアマグ（各2,200円）など。両会場を回った先着500人には缶バッジが配られた。ジャカードブランケット（19,800円）だけは9月30日までオンラインで受注販売された。",
-      "image_url": "https://cimg.kgl-systems.io/camion/files/85764/ogp_qMRS.jpg?x=1280",
-      "image_source": "https://dengekionline.com/article/202608/85764",
-      "where_to_buy": [
-        {
-          "name": "SEVESKIG 公式（let's all love lain 特設ページ）",
-          "url": "https://seveskig.com/pages/lets-all-love-lain",
-          "price": 19800,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "ジャカードブランケットのオンライン受注（2026年9月30日まで、受付終了）。コラボ服はSEVESKIGの直営店と取扱店で販売と案内あり"
-        }
+        26,
+        27
       ],
-      "where_to_see": [
-        {
-          "name": "電撃オンライン 告知記事",
-          "url": "https://dengekionline.com/article/202608/85764",
-          "note": "上映・展示・グッズ情報（取得したのは保存版）。イベントは終了"
-        }
-      ],
-      "where_collected": [],
+      "title": "麻枝准さん逝去（ビジュアルアーツ／Key発表）",
+      "summary": "ビジュアルアーツ／Keyが、所属クリエイター麻枝准さんの逝去を報告した公式ツイート。",
       "highlights": [
-        "lain全13話を池袋のスクリーンで一気に観られた特別上映。",
-        "ラフォーレ原宿では、アニメを読み替えた入場無料のPOPUP展示も開催。",
-        "SEVESKIGの2026-27AWコラボは7型、会場限定のレンチキュラーポスターなども登場。"
+        "『Kanon』『AIR』『CLANNAD』の“泣きゲー”を生んだKey創設メンバー",
+        "『Angel Beats!』『Charlotte』『ヘブンバーンズレッド』も手がけた",
+        "闘病中も緩和ケアを選び、創作を続けた"
       ],
-      "related_item_ids": [
-        29
-      ]
-    },
-    {
-      "tweet_id": "2083886009356628043",
-      "url": "https://x.com/i/status/2083886009356628043",
-      "posted_on": "2026-08-02",
-      "category": "ちいかわ・マスコット",
-      "title": "『映画ちいかわ 人魚の島のひみつ』のセイレーン（ファンアート）",
-      "summary": "ちいかわの映画を観てセイレーンにはまった人が、北斎の「神奈川沖浪裏」をオマージュして描いた記念イラスト。",
-      "about": "『映画ちいかわ 人魚の島のひみつ』は、ナガノの漫画『ちいかわ』を初めて映画にした作品で、2026年7月24日に公開された。監督は及川啓、アニメーション制作はCygamesPictures、配給は東宝、上映時間は99分。ナガノが原作・脚本・監修を務め、原作で人気の「セイレーン編」をもとにしている。ちいかわとハチワレが「特別な島」での簡単なお仕事に誘われ、船で島へ渡るところから物語が始まる。セイレーンの声は鈴木みのりが担当した。投稿のイラストは、葛飾北斎の「富嶽三十六景 神奈川沖浪裏」をオマージュしたファンアートである。",
-      "image_url": "https://chiikawa.toho-movie.jp/ogp_sw.jpg",
-      "image_source": "https://chiikawa.toho-movie.jp",
+      "about": "ビジュアルアーツ／Keyは2026年12月8日、シナリオライター・作曲家の麻枝准さんが11月28日に亡くなったと発表した。享年52（満51歳）。10月19日に咽頭がんを公表しており、創作に専念したいという本人の意向で積極的な治療は行わず、緩和ケア中心で過ごしていた。1998年のKey立ち上げに関わり、『Kanon』『AIR』『CLANNAD』『リトルバスターズ！』のシナリオと音楽で“泣きゲー”を切り拓いた。アニメ『Angel Beats!』『Charlotte』『神様になった日』の原作・脚本、RPG『ヘブンバーンズレッド』のシナリオと音楽も手がけた。葬儀は近親者のみで済ませ、後日お別れの会を開く予定としている。",
+      "image_url": null,
+      "image_source": null,
       "where_to_buy": [],
       "where_to_see": [
         {
-          "name": "映画ちいかわ 公式サイト",
-          "url": "https://chiikawa.toho-movie.jp",
-          "note": "公式（劇場の上映情報。取得したのは保存版）。Blu-rayや配信の情報はなし"
+          "name": "GameBusiness.jp 訃報記事",
+          "url": "https://www.gamebusiness.jp/article/2026/12/08/29048.html",
+          "note": "ニュース記事（保存コピーで確認）"
         },
         {
-          "name": "映画.com 作品ページ",
-          "url": "https://eiga.com/movie/105109/",
-          "note": "作品情報・キャスト"
+          "name": "KAI-YOU 訃報記事",
+          "url": "https://kai-you.net/article/97372",
+          "note": "ニュース記事"
         }
       ],
-      "where_collected": [],
-      "highlights": [
-        "北斎「神奈川沖浪裏」を下敷きに、映画のセイレーンを描いたファンアート。",
-        "元になった『映画ちいかわ』は、原作人気の「セイレーン編」を初めて映画化した作品。",
-        "セイレーンの声は鈴木みのり、ナガノ自身が脚本・監修まで担当。"
-      ],
-      "related_item_ids": [
-        93
-      ]
-    },
-    {
-      "tweet_id": "2123814432702947785",
-      "url": "https://x.com/i/status/2123814432702947785",
-      "posted_on": "2026-11-20",
-      "category": "ガジェット・制作",
-      "title": "Teenage Engineering EP/BC-1（CDプレーヤー）",
-      "summary": "Teenage EngineeringのCDプレーヤーEP/BC-1で、テンキー入力、3つのCUEボタン、50〜150%のテンポ変更、むき出しで回るディスクを見せる動画の投稿。",
-      "about": "EP/BC-1は、スウェーデンのTeenage Engineeringが初めて手がけたCDプレーヤーで、「Broadcast Series」の第1弾となるポータブル機です。本体上面でディスクがむき出しのまま回るデザインで、HYPEBEASTはCDプレーヤーよりターンテーブルに近い見た目だと評しています。ビートマッチ用のバリスピードダイヤル、テンポに同期した出力、Bluetooth／Auracastでのストリーミング、ヘッドホン端子、USB-C充電を備え、音楽CDのリッピングにも対応します。公式ページでは、タイムストレッチ、デジタルVUメーター、ライン出力、テンポシンク出力、データディスクの読み込みなども紹介されています。HYPEBEASTの記事では価格は329米ドルとされ、公式ダウンロードページには2026年11月20日付のOS 1.0.3が公開されています。",
-      "image_url": "https://assets.teenage.engineering/_img/6b001470726cdf59ea2eaa8c_1024.webp",
-      "image_source": "https://teenage.engineering/products/bc-1",
-      "where_to_buy": [
-        {
-          "name": "teenage engineering 公式 EP/BC-1",
-          "url": "https://teenage.engineering/products/bc-1",
-          "price": null,
-          "currency": "USD",
-          "checked_on": "2026-12-15",
-          "note": "公式製品ページ（価格・在庫表示なし、保存コピー。HYPEBEASTによると329ドル）"
-        }
-      ],
-      "where_to_see": [],
       "where_collected": [
         {
-          "name": "HYPEBEAST「Teenage Engineering Unveils the EP/BC-1 as Its First-Ever CD Player」",
-          "url": "https://hypebeast.com/2026/11/teenage-engineering-ep-bc-1-first-ever-cd-player-release-info",
-          "note": "発表ニュース（保存コピー）"
-        },
-        {
-          "name": "teenage engineering EP/BC-1 ダウンロード",
-          "url": "https://teenage.engineering/downloads/bc-1",
-          "note": "公式ファームウェア配布ページ"
+          "name": "ニコニコ大百科「Key」",
+          "url": "https://dic.nicovideo.jp/a/key",
+          "note": "事典（検索結果に掲載、未訪問）"
         }
       ],
-      "highlights": [
-        "Teenage Engineering初のCDプレーヤーで、「Broadcast Series」の第1弾。",
-        "上面でディスクがむき出しで回る姿は、まるでターンテーブル。",
-        "バリスピードダイヤルやテンポ同期出力など、DJ的に遊べる機能がぎっしり。"
+      "issue_title": "2026年12月号",
+      "issue_month": "2026-12",
+      "tweet_images": [
+        "/x-likes/tweet_images/2130210788732481989_1.png"
       ],
-      "related_item_ids": [
-        79,
-        80
-      ]
+      "tweet_media": "photo",
+      "seen_in_post": "ビジュアルアーツ代表名義の麻枝准さん逝去を知らせる「訃報」文書の画像。",
+      "media_matches_entry": "yes"
     },
     {
       "tweet_id": "2129986846465949932",
       "url": "https://x.com/i/status/2129986846465949932",
       "posted_on": "2026-12-07",
       "category": "ガジェット・制作",
+      "related_item_ids": [
+        82
+      ],
       "title": "SmartKnob（ハプティック・スマートノブ）",
       "summary": "オープンソースのハプティックノブSmartKnobのファームウェアを作り直し、多様な回し心地を再現できるようにしたという制作報告の投稿。",
       "about": "SmartKnobはscottbez1（Scott Bez）が公開したオープンソースの入力デバイスで、ブラシレスのジンバルモーターと磁気エンコーダーで閉ループのトルク制御を行い、クリック感（デテント）や端の突き当たりをソフトウェアで自由に作り出せる。SmartKnob Viewの構成はESP32-PICO-V3-02、モータードライバTMC6300、240×240の丸型液晶GC9A01、磁気エンコーダーMT6701などで、中空軸モーターの中心に液晶を置き、押し込みは基板に組み込んだひずみゲージで検出する。作者のコメントでは、細かいデテントは比例制御だけだと不安定になりやすく微分ゲインを使うと良いとされており、投稿の「比例制御＝バネのような質感からの再設計」はまさにこの制御部分の改造にあたる。ソフトや回路はApache 2.0、ハードと機構設計はCC BY 4.0で公開。作者自身はキットや完成品を販売していない。",
@@ -269,1763 +181,137 @@
         "中空軸モーターの中心に丸型液晶を収めた、凝った構成も見逃せない。",
         "バネのような比例制御から作り直し、多様な回し心地を再現した改造がポイント。"
       ],
-      "related_item_ids": [
-        82
-      ]
+      "issue_title": "2026年12月号",
+      "issue_month": "2026-12",
+      "tweet_images": [
+        "/x-likes/tweet_images/2129986846465949932_video.png"
+      ],
+      "tweet_media": "video",
+      "seen_in_post": "Detent Dialの設定画面（回し心地のプリセット一覧）と、実物のノブを回す手元が映った動画。",
+      "media_matches_entry": "yes"
     },
     {
-      "tweet_id": "1294215461777727491",
-      "url": "https://x.com/i/status/1294215461777727491",
-      "posted_on": "2020-08-14",
-      "category": "ガジェット・制作",
-      "title": "Nintendo Switch I2S to S/PDIF（FPGAでSwitchのデジタル音声を取り出す）",
-      "summary": "Nintendo Switch内部のデジタル音声（I2S）をFPGAでS/PDIFに変換して直接取り出す方法を書いたブログ記事の告知。",
-      "about": "puhitakuによる制作記事とそのプロジェクトで、Switchの携帯モードではヘッドホン出力の質が低くUSBオーディオの対応も限られるため、本体内部から音声をデジタルのまま取り出すことを目指したもの。SoCからアンプ（Realtek ALC5639）に送られるI2S信号（BCLK・LRCLK・SDATA）に配線をはんだ付けし、SiPeed Tang Nano（GOWIN GW1N-LV1）のFPGAでS/PDIFに変換して、同軸出力のほか、Tang Nano上のRGB LEDを使った光（TOSLINK）出力も試している。はんだ付けを誤るとSwitchの音声が壊れる恐れがあると注意書きがある。ソースはMITライセンスで、2020年8月に公開された。",
-      "image_url": "https://www.gamebrew.org/images/d/de/Nintendoswitchi2stospdif02.png",
-      "image_source": "https://gamebrew.org/wiki/Nintendo_Switch_I2S_To_SPDIF",
+      "tweet_id": "2129540422880162021",
+      "url": "https://x.com/i/status/2129540422880162021",
+      "posted_on": "2026-12-06",
+      "category": "初音ミク・ボカロ",
+      "related_item_ids": [
+        14
+      ],
+      "title": "ボカクロ Vol.56 出演DJ公募",
+      "summary": "2027年2月6日にnagomix渋谷で開かれるボカクロVol.56の出演DJを、合成音声楽曲100%のDJ MIXで公募する告知。",
+      "highlights": [],
+      "about": "ツイートによると、ボカクロVol.56は2027年2月6日（土）13時〜20時にnagomix渋谷で開催され、合成音声ソフトを使った楽曲100%の40分程度のDJ MIX（WAV形式）で出演DJを公募している。締切は2027年1月11日（月・祝）23:59。イベント自体の公式情報は今回の検索では確認できなかった。",
+      "image_url": null,
+      "image_source": null,
       "where_to_buy": [],
-      "where_to_see": [
-        {
-          "name": "GitHub puhitaku/nintendo-switch-i2s-to-spdif",
-          "url": "https://github.com/puhitaku/nintendo-switch-i2s-to-spdif",
-          "note": "公式リポジトリ（配線・FPGAデザイン、保存コピーで確認）"
-        }
-      ],
-      "where_collected": [
-        {
-          "name": "GameBrew: Nintendo Switch I2S To SPDIF",
-          "url": "https://gamebrew.org/wiki/Nintendo_Switch_I2S_To_SPDIF",
-          "note": "ホームブリューのwikiデータベース"
-        }
-      ],
-      "highlights": [
-        "Switch内部の音声を、デジタルのまま本体から引き出す試み。",
-        "I2S信号をFPGA（Tang Nano）でS/PDIFに変換する、ハードウェア改造の真骨頂。",
-        "同軸出力に加え、基板上のRGB LEDを使った光出力まで試している。"
-      ],
-      "related_item_ids": [
-        83
-      ]
-    },
-    {
-      "tweet_id": "2026869889445892545",
-      "url": "https://x.com/i/status/2026869889445892545",
-      "posted_on": "2026-02-26",
-      "category": "ゼロ年代美少女ゲーム",
-      "title": "CROSS†CHANNEL",
-      "summary": "五美大展で見たオタク的な絵画作品を、クリアしたばかりのCROSS†CHANNELに重ねて語った投稿。",
-      "about": "CROSS†CHANNEL は FlyingShine が2003年9月26日にWindows向けに発売したビジュアルノベル。群青学院の放送部員・黒須太一たちが合宿から戻ると、部員以外の人間が消えた世界で同じ一週間が繰り返される、という物語で、太一は孤独な世界で壊れた関係を取り戻そうとする。PS2、PSP、Xbox 360、PS3/Vita などに移植され、2018年には英語版も出た。Nintendo Switch版『CROSS†CHANNEL ～For all people～』は2020年8月20日にレジスタから配信され、当時の通常価格は税込5,980円。なお投稿で触れている五美大展の絵画作品については特定できなかった。",
-      "image_url": "https://store-jp.nintendo.com/on/demandware.static/-/Sites-all-master-catalog/ja_JP/dw69b9aa38/products/D70010000033351/heroBanner/d5407f0502f53137b29c5b7633a84301876950ff3f9a9d5b0431d02cf448282f.jpg",
-      "image_source": "https://store-jp.nintendo.com/list/software/70010000033351.html",
-      "where_to_buy": [
-        {
-          "name": "マイニンテンドーストア（Switch版 For all people）",
-          "url": "https://store-jp.nintendo.com/list/software/70010000033351.html",
-          "price": null,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "ダウンロード版。価格は読み込めず未確認"
-        }
-      ],
       "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "Wikipedia: Cross Channel (video game)",
-          "url": "https://en.wikipedia.org/wiki/Flying_Shine",
-          "note": "英語版。各機種移植の一覧（保存コピーで確認）"
-        },
-        {
-          "name": "電撃オンライン: Switch版配信開始",
-          "url": "https://dengekionline.com/articles/47238/",
-          "note": "2020年配信時のニュース"
-        },
-        {
-          "name": "萌娘百科: CROSS CHANNEL",
-          "url": "https://zh.moegirl.org.cn/ja/CROSS_CHANNEL",
-          "note": "中国語wiki（検索結果の掲載のみ、未読）"
-        }
+      "where_collected": [],
+      "issue_title": "2026年12月号",
+      "issue_month": "2026-12",
+      "tweet_images": [
+        "/x-likes/tweet_images/2129540422880162021_card.png"
       ],
-      "highlights": [
-        "人が消えた世界で、同じ一週間が繰り返されるビジュアルノベルの名作。",
-        "放送部員・黒須太一が、壊れた関係を取り戻そうとあがく物語。",
-        "2003年のPC版から各機種へ移植が続き、Switch版や英語版まで出ている。"
-      ],
-      "related_item_ids": [
-        23
-      ]
+      "tweet_media": "card",
+      "seen_in_post": "docs.google.comの「ボカクロ 公募用フォーム」のリンクカード（フォーム画面のサムネイル）。",
+      "media_matches_entry": "yes"
     },
     {
-      "tweet_id": "2102631404316291109",
-      "url": "https://x.com/i/status/2102631404316291109",
-      "posted_on": "2026-09-23",
-      "category": "ゼロ年代美少女ゲーム",
-      "title": "駄作（CYCLET）",
-      "summary": "ゲーム『駄作』が euphoria やフラテルニテ、すばらしき日々よりも尖っていると驚く投稿。",
-      "about": "『駄作』はCYCLETが発売したPC向けの18禁ADVで、パッケージ版は2014年11月28日、ダウンロード版は2015年2月27日に発売された。シナリオは桜庭丸男、原画は憂狐が担当している。公式サイトでは「バケモノの、バケモノによる、バケモノのための、ADV」とうたい、どこにでもいそうな仲良し5人組が実はとてつもないバケモノだった、という物語を描く。萌娘百科の解説によれば、いじめや暴力、四肢切断などの過激な描写を含む猟奇系の作品で、1周目の共通ルートの後に各ヒロインの個別ルート、さらに3周目に「純白の救済END」が用意されている。続編としてダウンロード専売の『駄作～アリスとクロエの繋がる日～』（2015年9月25日）もある。公式サイトには2020年6月26日発売のWindows完全対応リマスター版も掲載されている。",
-      "image_url": "https://www.cyc-soft.com/cyclet_pro/dasaku/img/main_l.jpg",
-      "image_source": "http://www.cyc-soft.com/cyclet_pro/dasaku/index.html",
+      "tweet_id": "2128365172352065815",
+      "url": "https://x.com/i/status/2128365172352065815",
+      "posted_on": "2026-12-03",
+      "category": "フィギュア",
+      "related_item_ids": [
+        5
+      ],
+      "title": "朝倉涼子フィギュアと星形液晶ゲームの飾り棚",
+      "summary": "『涼宮ハルヒの憂鬱』の朝倉涼子のフィギュアと、銀色の星形の液晶ゲームを並べた棚の写真。",
+      "about": "投稿本文は画像リンクのみで、写っているフィギュアの具体的な商品名や星形液晶ゲームの製品名は特定できなかった。",
+      "image_url": null,
+      "image_source": null,
       "where_to_buy": [],
-      "where_to_see": [
-        {
-          "name": "駄作 公式サイト（CYCLET）",
-          "url": "http://www.cyc-soft.com/cyclet_pro/dasaku/index.html",
-          "note": "公式サイト。PK版6,800円（税別）、DL版4,986円（税込）、リマスター版の案内あり"
-        }
+      "where_to_see": [],
+      "where_collected": [],
+      "highlights": [],
+      "issue_title": "2026年12月号",
+      "issue_month": "2026-12",
+      "seen_in_post": "白い棚にナイフを持った朝倉涼子のフィギュアと、銀色の星形液晶ゲーム、宇宙服の犬のおもちゃが並んだ写真。",
+      "checked_against_post": "ok",
+      "tweet_images": [
+        "/x-likes/tweet_images/2128365172352065815_1.png"
       ],
-      "where_collected": [
-        {
-          "name": "萌娘百科「駄作」",
-          "url": "https://zh.moegirl.org.cn/ja/%E9%A9%AE%E4%BD%9C",
-          "note": "作品解説wiki（機械翻訳の日本語表示、一部欠落あり）"
-        }
-      ],
-      "highlights": [
-        "「バケモノの、バケモノによる、バケモノのための、ADV」という強烈なキャッチ。",
-        "仲良し5人組が実はとてつもないバケモノだった、という仕掛けの猟奇系作品。",
-        "3周目に用意された「純白の救済END」まで、構成も凝っている。"
-      ],
-      "related_item_ids": [
-        23
-      ]
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
     },
     {
-      "tweet_id": "1384876705999990784",
-      "url": "https://x.com/i/status/1384876705999990784",
-      "posted_on": "2021-04-21",
+      "tweet_id": "2128429052180525433",
+      "url": "https://x.com/i/status/2128429052180525433",
+      "posted_on": "2026-12-03",
       "category": "レトロゲーム",
-      "title": "ハローキティ ドリームキャスト（ピンク・1999年）",
-      "summary": "1999年に日本で出たハローキティ仕様のピンク色ドリームキャストの写真。",
-      "about": "セガのドリームキャストにハローキティ仕様の限定モデルがあり、1999年11月19日に日本だけで発売された。色はピンクとブルーの2色。本体、ビジュアルメモリ、キーボード、コントローラーがすべてスケルトンのハローキティ仕様で、『Hello Kitty Dream Passport』と『ハローキティのガーデンパニック』も付いた、通常版よりずっと豪華なセットだった。Boing Boingの2017年の記事では、eBayでの相場は送料込みで最低250ドル、通常のドリームキャストの約5倍と紹介されている。現在のeBayでは中古・未使用品が数百ドルから約1000ドルで出品されている。",
-      "image_url": "https://i0.wp.com/boingboing.net/wp-content/uploads/2017/06/s-l1600-6.jpg?fit=1588%2C1024&ssl=1",
-      "image_source": "https://boingboing.net/2017/06/27/there-was-a-translucent-pink-h.html",
-      "where_to_buy": [
-        {
-          "name": "eBay: Sega Dreamcast Hello Kitty Pink Console",
-          "url": "https://www.ebay.com/p/110986102",
-          "price": 989.63,
-          "currency": "USD",
-          "checked_on": "2026-12-15",
-          "note": "未使用品（送料・輸入手数料込み、保存コピーで確認）"
-        },
-        {
-          "name": "eBay: Dreamcast HELLO KITTY PINK Console Boxed",
-          "url": "https://ebay.com/itm/304830051994",
-          "price": 720,
-          "currency": "USD",
-          "checked_on": "2026-12-15",
-          "note": "中古・黄ばみあり、送料48ドル別、残り1点（保存コピーで確認）"
-        }
-      ],
-      "where_to_see": [
-        {
-          "name": "Boing Boing: translucent pink Hello Kitty Dreamcast",
-          "url": "https://boingboing.net/2017/06/27/there-was-a-translucent-pink-h.html",
-          "note": "紹介記事（2017年）"
-        }
-      ],
-      "where_collected": [
-        {
-          "name": "Sega Wiki (Fandom): Dreamcast (Hello Kitty edition)",
-          "url": "https://sega.fandom.com/wiki/Dreamcast_(Hello_Kitty_edition)",
-          "note": "Sega Wiki（Fandom）の記事。発売日と同梱品（保存コピーで確認）"
-        }
-      ],
-      "highlights": [
-        "1999年に日本だけで出た、ハローキティ仕様のドリームキャスト。",
-        "本体からコントローラーまで、すべてスケルトンのキティ仕様で揃えた豪華セット。",
-        "通常版の約5倍の相場がついた、コレクター垂涎の一台。"
-      ],
       "related_item_ids": [
-        24,
-        77,
         78
-      ]
-    },
-    {
-      "tweet_id": "2048235989924298977",
-      "url": "https://x.com/i/status/2048235989924298977",
-      "posted_on": "2026-04-26",
-      "category": "フィギュア",
-      "title": "ギガンティックシリーズ ロックマン「ロール」（エクスプラス）",
-      "summary": "エクスプラスのギガンティックシリーズ「ロール」の再販が決まり、価格16,500円・2026年8月発売予定と告知したツイート。",
-      "about": "エクスプラスの大型フィギュアシリーズ「ギガンティックシリーズ」から、『ロックマン』シリーズのロールを立体化したフィギュアの再販です。2016年に発売された商品の再販で、全高は約30cmあります。メーカー希望小売価格は16,500円（税込）で、再販分は2026年8月発売とされています。PVC製の塗装済み完成品で、ゲームのドット絵時代のロールを大きなサイズで手元に置けるのが見どころです。電撃オンラインの記事では複数の商品写真が公開されています。",
-      "image_url": "https://cimg.kgl-systems.io/camion/files/dengeki/76031/aecfe0c47336ceb6d7e21393a9f99696c.jpg?x=1280",
-      "image_source": "https://dengekionline.com/article/202605/76031",
-      "where_to_buy": [
-        {
-          "name": "Amazon.co.jp",
-          "url": "https://www.amazon.co.jp/dp/B0GZTFJY3Y?tag=dengekionline-article-41741-22",
-          "price": null,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "電撃オンライン記事内の商品リンク。記事掲載時は13,889円だったが、現在の価格・在庫は未確認"
-        },
-        {
-          "name": "ゲームペディア 価格比較（DMM通販・楽天ブックスほか）",
-          "url": "https://premium.gamepedia.jp/hobby/shopping-items/AB0GZTFJY3Y",
-          "price": 13860,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "比較ページ（2026/12/15更新）ではDMM通販13,860円・楽天ブックス16,500円ともに在庫なし。楽天の他店や中古の出品もあり"
-        }
       ],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "電撃オンライン（再販告知記事）",
-          "url": "https://dengekionline.com/article/202605/76031",
-          "note": "商品写真・仕様のニュース記事"
-        }
-      ],
-      "highlights": [
-        "ロックマンのロールが、全高約30cmのビッグサイズで立体化。",
-        "2016年発売の人気フィギュアが、2026年8月に再販決定。",
-        "ドット絵時代のロールを大きく手元に置ける、ファン心をくすぐる一品。"
-      ],
-      "related_item_ids": [
-        3
-      ]
-    },
-    {
-      "tweet_id": "1751605753763528917",
-      "url": "https://x.com/i/status/1751605753763528917",
-      "posted_on": "2024-01-28",
-      "category": "レトロゲーム",
-      "title": "『ラブプラス』（ニンテンドーDS）のパッケージデザイン",
-      "summary": "今見るとラブプラスのパッケージはメタリックで攻めたデザインで、美少女ゲームなのに美少女が描かれていないと感心する投稿。",
-      "about": "『ラブプラス』はKONAMIが開発・発売したニンテンドーDS用のコミュニケーションゲームで、2009年9月3日に発売されました。希望小売価格は5,800円（税込）、CEROはCです。ヒロインと恋人同士になってからの日々を過ごす内容で、後に『ラブプラス+』などシリーズ化されました。公式サイトにはパッケージ画像が掲載されており、キャラクターを前面に出さないデザインが確認できます。パッケージデザインの意図について公式の説明は見つかりませんでした。",
-      "image_url": "https://www.konami.com/games/s/products/loveplus/images/pkg.jpg",
-      "image_source": "https://www.konami.com/games/jp/ja/products/site/loveplus/basic.html",
-      "where_to_buy": [
-        {
-          "name": "ブックオフ公式オンラインストア",
-          "url": "https://shopping.bookoff.co.jp/used/0016209666",
-          "price": 528,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "中古。在庫表示は不明確で要確認"
-        }
-      ],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "KONAMI公式 ラブプラス 商品情報",
-          "url": "https://www.konami.com/games/jp/ja/products/site/loveplus/basic.html",
-          "note": "公式サイト（パッケージ画像あり）"
-        },
-        {
-          "name": "4Gamer.net ラブプラス",
-          "url": "https://www.4gamer.net/games/094/G009426/",
-          "note": "ゲームデータベース"
-        }
-      ],
-      "highlights": [
-        "恋人になってからの日々を過ごす、KONAMIのDS用コミュニケーションゲーム。",
-        "キャラクターを前面に出さない、メタリックで攻めたパッケージ。",
-        "のちに『ラブプラス+』などへ広がるシリーズの原点。"
-      ],
-      "related_item_ids": [
-        8
-      ]
-    },
-    {
-      "tweet_id": "1254968610725916672",
-      "url": "https://x.com/i/status/1254968610725916672",
-      "posted_on": "2020-04-28",
-      "category": "レトロゲーム",
-      "title": "カードキャプターさくら いつもさくらちゃんと一緒（ゲームボーイカラー）",
-      "summary": "ラブプラスのようにリアルタイムで進むゲームが好きで買った、さくらちゃんのゲームボーイカラーソフトの背景グラフィックに感動する投稿。",
-      "about": "『カードキャプターさくら いつもさくらちゃんと一緒』は、MTOが開発・発売したゲームボーイカラー用ソフトで、1999年5月に日本で発売された（資料により15日・19日と表記が分かれる）。LaunchBoxの解説によると、カートリッジ内蔵のリアルタイムクロックを使い、決まった時間に決まった場所にいないと物語が進まない仕組みになっている。Giant Bombでも昼夜の移り変わりやポケットプリンタ対応が特徴として挙げられ、日本国内のみの発売だった。ラブプラスのように現実の時間と連動して進む遊び方と、ゲームボーイカラーとは思えない背景の美しさが投稿者の心をつかんだようだ。",
-      "image_url": "https://images.launchbox-app.com//8d9c513c-1bf6-4cd3-b831-fe1ea95b6fe3.jpg",
-      "image_source": "https://gamesdb.launchbox-app.com/games/details/71495",
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "LaunchBox Games Database",
-          "url": "https://gamesdb.launchbox-app.com/games/details/71495",
-          "note": "ゲームデータベース（パッケージ画像・リアルタイムクロックの解説）"
-        },
-        {
-          "name": "Giant Bomb",
-          "url": "https://www.giantbomb.com/wd/3030-36556",
-          "note": "ゲームデータベース（発売日・開発元）"
-        }
-      ],
-      "highlights": [
-        "カートリッジ内蔵の時計で、現実の時間と連動して物語が進む仕掛け。",
-        "決まった時間に決まった場所にいないと進まない、ラブプラス的な遊び心。",
-        "昼夜の移り変わりも描かれ、ゲームボーイカラー離れした背景が光る。"
-      ],
-      "related_item_ids": [
-        8
-      ]
-    },
-    {
-      "tweet_id": "2105726661337714896",
-      "url": "https://x.com/i/status/2105726661337714896",
-      "posted_on": "2026-10-01",
-      "category": "ポケカ",
-      "title": "Hikaru Koike（ポケモンカードのイラストレーター）",
-      "summary": "ルビサファ（ADV）時代のポケカを多く描いたイラストレーター Hikaru Koike の、黒の強い画風が好きだという投稿。",
-      "about": "Hikaru Koike はポケモンカードゲームとポケモントレーディングフィギュアゲームのイラストレーターとして Bulbapedia に記載されている。Serebii の作者ページによると、再録を含め46枚のカードを担当し、そのうち33枚がEX Ruby and Sapphire から EX Legend Maker までのEX期（日本のADV期にあたる）のカード。担当カードにはレックウザex、グラードンex、カイオーガex、バシャーモex、ジュカインex、ラグラージex、サーナイトex、ボーマンダexなど、当時の看板カードが多い。それ以前にもジムチャレンジ、アクアポリス、スカイリッジ、自動販売機カードなどを手がけている。投稿者の言うとおり、本人の経歴などの情報はデータベース以外ではほとんど見つからなかった。",
-      "image_url": "https://serebii.net/card/th/exdragon/97.jpg",
-      "image_source": "https://serebii.net/card/dex/artist/hikarukoike.shtml",
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "Bulbapedia: Hikaru Koike",
-          "url": "https://bulbapedia.bulbagarden.net/wiki/Hikaru_Koike",
-          "note": "英語wiki。担当セット一覧（保存コピーで確認）"
-        },
-        {
-          "name": "Serebii: Hikaru Koike 担当カード一覧",
-          "url": "https://serebii.net/card/dex/artist/hikarukoike.shtml",
-          "note": "全46枚の担当カードを画像付きで一覧"
-        },
-        {
-          "name": "ポケモンWiki: Hikaru Koike",
-          "url": "https://wiki.pokemonwiki.com/wiki/Hikaru_Koike",
-          "note": "日本語wiki（検索結果の掲載のみ、未読）"
-        },
-        {
-          "name": "PokéWiki (DE): Hikaru Koike",
-          "url": "https://www.pokewiki.de/Hikaru_Koike",
-          "note": "ドイツ語wiki（検索結果の掲載のみ、未読）"
-        }
-      ],
-      "highlights": [
-        "EX期のポケカで、レックウザexやグラードンexなど看板カードを多数担当。",
-        "全46枚のうち33枚がEX期に集中する、ADV期を象徴する描き手。",
-        "黒の強い画風に惹かれるファンがいる一方、経歴はほぼ謎のまま。"
-      ],
-      "related_item_ids": [
-        40,
-        44,
-        45,
-        75
-      ]
-    },
-    {
-      "tweet_id": "2126793787074847098",
-      "url": "https://x.com/i/status/2126793787074847098",
-      "posted_on": "2026-11-28",
-      "category": "ポケカ",
-      "title": "ADV〜DP期のポケモンex・ポケモンLV.Xのバインダー",
-      "summary": "ADV〜DP期のポケモンexとLV.Xを並べたポケカのバインダー写真。",
-      "about": "写真はADV期（海外ではEXシリーズ）のポケモンexと、DP期のポケモンLV.Xを集めたバインダー。Bulbapediaによると、LV.Xは鍛えられたポケモンを表す「レベルアップ」カードで、Diamond & Pearl（日本のDP期）で登場し、Arceus（プラチナ期）が通常セットでの最後の収録になった。バトル場にいる同名のポケモンに重ねて使い、元のポケモンのワザやポケパワーもそのまま使える。ポケモンexと同じく縁がホロ仕様になっているのも特徴。バインダーに入っている個々のカードは特定できなかった。",
-      "image_url": "https://archives.bulbagarden.net/media/upload/9/94/ElectivireLVXMysteriousTreasures121.jpg",
-      "image_source": "https://bulbapedia.bulbagarden.net/wiki/LV.X",
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "Bulbapedia: Pokémon LV.X (TCG)",
-          "url": "https://bulbapedia.bulbagarden.net/wiki/LV.X",
-          "note": "英語wiki。LV.Xの仕組みと全カード一覧"
-        },
-        {
-          "name": "Serebii: Pokémon Lv. X",
-          "url": "https://www.serebii.net:443/card/dex/extra/lvx.shtml",
-          "note": "LV.Xカードの一覧（検索結果の掲載のみ、未読）"
-        },
-        {
-          "name": "ポケモンWiki: ポケモンex（第三世代）",
-          "url": "https://wiki.pokemonwiki.com/wiki/%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3ex_(%E7%AC%AC%E4%B8%89%E4%B8%96%E4%BB%A3)",
-          "note": "日本語wiki（開けず未確認）"
-        }
-      ],
-      "highlights": [
-        "ADV期のポケモンexとDP期のLV.Xを、まとめて並べたバインダー。",
-        "LV.Xは同名ポケモンに重ねて使い、元のワザもそのまま使える「レベルアップ」カード。",
-        "exと同じく縁がホロ仕様で、並べるとキラキラが際立つ。"
-      ],
-      "related_item_ids": [
-        40,
-        41,
-        42,
-        43,
-        46
-      ]
-    },
-    {
-      "tweet_id": "2115451019404398928",
-      "url": "https://x.com/i/status/2115451019404398928",
-      "posted_on": "2026-10-28",
-      "category": "ポケカ",
-      "title": "プテラex（ADV ex1 マグマVSアクア ふたつの野望 055/080）",
-      "summary": "ADV期のポケモンカード「プテラex」の画像とイラストの拡大。",
-      "about": "「プテラex」は、ポケモンカードゲームADVの強化拡張パックex1「マグマVSアクア ふたつの野望」に収録された☆レアのカード（055/080）。HP100の無色タイプで、相手の「ポケモンのどうぐ」を封じてトラッシュさせるポケボディー「げんしのはどう」を持ち、技は「ちょうおんぱ」と「つばさでうつ」。イラストはHikaru Koikeが手がけている。海外では英語版「EX Sandstorm」に Aerodactyl ex（94番）として収録された。投稿の「prehistoric」は古代ポケモンらしい絵の雰囲気を指していると見られる。カードラッシュでは13,800円（税込）の価格表示で売り切れになっていた。",
-      "image_url": "https://www.cardrush-pokemon.jp/data/cardrushpokemon/product/putera055080.jpg",
-      "image_source": "https://www.cardrush-pokemon.jp/product/65653",
-      "where_to_buy": [
-        {
-          "name": "カードラッシュ ポケモン",
-          "url": "https://www.cardrush-pokemon.jp/product/65653",
-          "price": 13800,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "売り切れ（再入荷通知あり）"
-        }
-      ],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "ポケモンWiki「プテラex (ex1)」",
-          "url": "https://wiki.pokemonwiki.com/wiki/%E3%83%97%E3%83%86%E3%83%A9ex_(ex1)",
-          "note": "カードデータ（技・イラストレーター・海外版）"
-        },
-        {
-          "name": "ポケモンWiki「プテラ (カードゲーム)」",
-          "url": "https://wiki.pokemonwiki.com/wiki/%E3%83%97%E3%83%86%E3%83%A9_(%E3%82%AB%E3%83%BC%E3%83%89%E3%82%B2%E3%83%BC%E3%83%A0)",
-          "note": "プテラのカード一覧"
-        }
-      ],
-      "highlights": [
-        "ex1「マグマVSアクア ふたつの野望」収録の☆レア、プテラex。",
-        "相手のポケモンのどうぐを封じるポケボディー「げんしのはどう」が特徴。",
-        "イラストはHikaru Koike、古代ポケモンらしい雰囲気が漂う一枚。"
-      ],
-      "related_item_ids": [
-        40
-      ]
-    },
-    {
-      "tweet_id": "2076856710141005825",
-      "url": "https://x.com/i/status/2076856710141005825",
-      "posted_on": "2026-07-14",
-      "category": "レトロゲーム",
-      "title": "ポケモンコロシアム（ゲームキューブ・2003年）",
-      "summary": "ゲームキューブ用ソフト『ポケモンコロシアム』（2003年）を紹介する投稿。",
-      "about": "『ポケモンコロシアム』はジニアス・ソノリティが開発し、任天堂が2003年11月21日に発売したゲームキューブ用ソフト（北米版は2004年3月22日）。舞台は荒れた土地のオーレ地方で、元スナッチ団の主人公が、組織シャドーによって心を閉ざされたダークポケモンを「スナッチ」して元に戻していく。ポケモンスタジアム系の対戦にRPGのストーリーモードを組み合わせ、バトルは主にダブルバトル。リライブしたポケモンは『ルビー・サファイア』に送ることができた。同年12月にはカードeリーダー＋用の「ダブルバトルカードe＋」も発売されている。Bulbapediaによると、Nintendo Switch 2 の「ニンテンドー ゲームキューブ Nintendo Classics」でも遊べるようになった。",
-      "image_url": "https://archives.bulbagarden.net/media/upload/thumb/2/25/Colosseum_EN_boxart.png/640px-Colosseum_EN_boxart.png",
-      "image_source": "https://bulbapedia.bulbagarden.net/wiki/Pokemon_Colosseum",
-      "where_to_buy": [],
-      "where_to_see": [
-        {
-          "name": "ニンテンドー ゲームキューブ Nintendo Classics（Nintendo Switch 2）",
-          "url": "https://bulbapedia.bulbagarden.net/wiki/Pokemon_Colosseum",
-          "note": "Bulbapediaの記載による。加入者向けのクラシックス配信"
-        }
-      ],
-      "where_collected": [
-        {
-          "name": "Bulbapedia: Pokémon Colosseum",
-          "url": "https://bulbapedia.bulbagarden.net/wiki/Pokemon_Colosseum",
-          "note": "英語wiki"
-        },
-        {
-          "name": "任天堂公式: ポケモンコロシアム ダブルバトルカードe＋",
-          "url": "https://www.nintendo.co.jp/ngc/qc6a/carde/index.html",
-          "note": "公式の関連商品ページ（保存コピーで確認）"
-        },
-        {
-          "name": "電撃オンライン: ポケモン30周年コラム（2003年）",
-          "url": "https://dengekionline.com/article/202604/72639",
-          "note": "2026年4月の振り返り記事"
-        },
-        {
-          "name": "StrategyWiki: Pokémon Colosseum",
-          "url": "https://StrategyWiki.org/wiki/Pok%C3%A9mon_Colosseum",
-          "note": "攻略wiki（検索結果の掲載のみ、未読）"
-        }
-      ],
-      "highlights": [
-        "荒れたオーレ地方を舞台に、ダークポケモンを「スナッチ」して救う異色作。",
-        "スタジアム系の対戦にRPGのストーリーを組み合わせ、バトルはダブルが中心。",
-        "リライブしたポケモンを『ルビー・サファイア』に送れたのもうれしい仕掛け。"
-      ],
-      "related_item_ids": [
-        76
-      ]
-    },
-    {
-      "tweet_id": "1415577163701489669",
-      "url": "https://x.com/i/status/1415577163701489669",
-      "posted_on": "2021-07-15",
-      "category": "ガジェット・制作",
-      "title": "Pioneer DJ c/o Virgil Abloh「TRANSPARENT」CDJ-2000NXS2・DJM-900NXS2",
-      "summary": "ヴァージル・アブローとPioneer DJのコラボによるクリアケースのCDJとミキサーが、ゲームボーイや昔のMacを思わせて好きだったという投稿。",
-      "about": "2019年にPioneer DJとヴァージル・アブローが共同制作した、フラッグシップ機CDJ-2000NXS2とDJM-900NXS2の透明モデルです。ロゴ表記をなくしたスケルトン筐体で、内部構造がそのまま見えるのが特徴です。アブローのInstagramで公開され、コーチェラでのDJセットでお披露目されました。シカゴ現代美術館（MCA Chicago）で2019年6月10日から9月22日まで開かれたアブロー初の美術館個展「FIGURES OF SPEECH」で展示されました。Pioneer DJによると一点物の特注品で、販売はされていません。",
-      "image_url": "https://images.microcms-assets.io/assets/3b9e29ce734e49babfedb3f8d1e728e3/e971cdf6a3e74c2caea2657187d5d02f/405F735E-3515-4821-9B3C-7B7D8E49D825.jpg",
-      "image_source": "https://www.pioneerdj.com/en/news/2019/new-collaboration-with-virgil-abloh/",
-      "where_to_buy": [],
-      "where_to_see": [
-        {
-          "name": "MCA Chicago「FIGURES OF SPEECH」展（2019年6月10日〜9月22日、終了）",
-          "url": "https://www.pioneerdj.com/en/news/2019/new-collaboration-with-virgil-abloh/",
-          "note": "展示（過去の展覧会）。非売品"
-        }
-      ],
-      "where_collected": [
-        {
-          "name": "Pioneer DJ ニュース（2019年5月23日）",
-          "url": "https://www.pioneerdj.com/en/news/2019/new-collaboration-with-virgil-abloh/",
-          "note": "公式発表"
-        },
-        {
-          "name": "Mixmag",
-          "url": "https://mixmag.net/read/virgil-abloh-pioneer-dj-news",
-          "note": "展示を伝える記事"
-        },
-        {
-          "name": "Hypebeast",
-          "url": "https://hypebeast.com/2019/5/pioneer-dj-virgil-abloh-transparent-dj-equipment-mca-chicago-exhibition",
-          "note": "写真付き記事（保存版コピー）"
-        }
-      ],
-      "highlights": [
-        "Pioneer DJとヴァージル・アブローによる、CDJとミキサーの透明モデル。",
-        "ロゴを消したスケルトン筐体で、内部構造が丸見え。",
-        "MCA Chicagoの個展でも展示された、非売品の一点物。"
-      ],
-      "related_item_ids": [
-        74
-      ]
-    },
-    {
-      "tweet_id": "1169922350306869249",
-      "url": "https://x.com/i/status/1169922350306869249",
-      "posted_on": "2019-09-06",
-      "category": "初音ミク・ボカロ",
-      "title": "Drain【初音ミクオリジナル】（ELECTROCUTICA）",
-      "summary": "2009年9月4日投稿のMV「Drain」で初めてELECTROCUTICAを名乗ってから結成10周年を迎えたという投稿。",
-      "about": "「Drain」は2009年9月4日にニコニコ動画へ投稿された初音ミクのオリジナル曲で、ピクシブ百科事典では作曲Treow、作詞ARUKOの曲として紹介されています。動画ページのキーワードにはmeola、喜多嶋時透、ARUKO、Treow、ELECTROCUTICAの名前が並び、このMVでユニット名「ELECTROCUTICA」が初めて名乗られたと本人たちが振り返っています。現在、楽曲はBOOTHのショップ「ex.ELECTROCUTICA」で単曲ダウンロード販売されており、ページ本文ではELECTROCUTICAが改名前の名義として触れられています。同ショップの『VOCALOID SONGS』には30曲が並び、「Drain ft.初音ミク」も含まれています。",
-      "image_url": "https://booth.pximg.net/c/620x620/2297deea-8c0c-4ad7-b681-1beb2c84fc1e/i/6872281/2a7886a5-b3d2-4a4c-8a10-f268897757ed_base_resized.jpg",
-      "image_source": "https://booth.pm/ja/items/6872281",
-      "where_to_buy": [
-        {
-          "name": "BOOTH ex.ELECTROCUTICA『VOCALOID SONGS』Single DL",
-          "url": "https://booth.pm/ja/items/6872281",
-          "price": 500,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "ダウンロード販売（1曲500円、Drain ft.初音ミクを含む）"
-        }
-      ],
-      "where_to_see": [
-        {
-          "name": "ニコニコ動画「Drain【初音ミクオリジナル】」",
-          "url": "https://www.nicovideo.jp/watch/sm8132511",
-          "note": "公式投稿MV（2009-09-04投稿）"
-        }
-      ],
-      "where_collected": [
-        {
-          "name": "ピクシブ百科事典「Drain」",
-          "url": "https://dic.pixiv.net/a/Drain",
-          "note": "wiki（作曲Treow・作詞ARUKO）"
-        }
-      ],
-      "highlights": [
-        "ユニット名「ELECTROCUTICA」が初めて名乗られた、記念すべき一曲。",
-        "2009年9月4日にニコニコ動画で公開された初音ミクのオリジナル曲。",
-        "今もBOOTHで単曲購入でき、『VOCALOID SONGS』にも収録。"
-      ],
-      "related_item_ids": [
-        17
-      ]
-    },
-    {
-      "tweet_id": "1611652702769147906",
-      "url": "https://x.com/i/status/1611652702769147906",
-      "posted_on": "2023-01-07",
-      "category": "初音ミク・ボカロ",
-      "title": "kikuo ワンマンライブ「kikuoland」（2023年・EX THEATER ROPPONGI）",
-      "summary": "ボカロPのkikuoが2023年3月21日にEX THEATER ROPPONGIでワンマンライブ「kikuoland」を開催し、CDやレコード、グッズも用意すると告知した投稿。",
-      "about": "きくお（kikuo）は1988年生まれの作曲家・ボカロPで、2003年ごろからDTMで曲作りを始め、2010年に初のボーカロイド曲を発表した。「愛して愛して愛して」は初音ミク曲として初めてSpotifyで1億再生を超えた曲とされ、『きくおミク』シリーズなど十数枚のアルバムを自主レーベル「Kikuo Sound Works」から出している。暗く不穏なテーマと遊び心のあるメロディを組み合わせた作風で、海外のボカロシーンでも人気が高い。公式ストアによれば、セルフタイトルの2LPアナログ盤『Kikuo』はこの2023年初めのワンマン「kikuoland」の会場で発売されたもの。その後「kikuoland」の名は2024〜2025年のワールドツアー「Kikuoland Go-Round」、2026年の「Kikuoland Above All Bounds」へと受け継がれている。",
-      "image_url": "https://assets.super.so/9c44aa8e-659f-4b73-a35e-3ee834831177/images/96095a1c-7435-4290-94d3-aefad63cc6ae/%E4%B8%8A%E4%BD%99%E7%99%BD%E3%81%A4%E3%81%91%E3%81%9F5%E3%81%AE%E3%82%AD%E3%83%A3%E3%83%A9%E3%81%A8%E3%81%A3%E3%81%9F.png",
-      "image_source": "https://kikuo.jp/",
-      "where_to_buy": [
-        {
-          "name": "Kikuo Online Store「Kikuo」2LPレコード",
-          "url": "https://kikuostore.com/en/products/kikuo001",
-          "price": 10000,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "売り切れ（kikuolandで発売されたアナログ盤）"
-        }
-      ],
-      "where_to_see": [
-        {
-          "name": "kikuo公式サイト",
-          "url": "https://kikuo.jp/",
-          "note": "公式（ツアー情報・YouTube／Spotify／Apple Music／Bandcampへのリンク）"
-        },
-        {
-          "name": "visitBerlin: Kikuoland Above All Bounds World Tour 2026",
-          "url": "https://www.visitberlin.de/en/event/kikuo",
-          "note": "2026年ツアーのベルリン公演紹介（保存コピーで確認）"
-        }
-      ],
-      "where_collected": [
-        {
-          "name": "Wikiwand: Kikuo (musician)",
-          "url": "https://www.wikiwand.com/en/articles/Kikuo_(musician)",
-          "note": "英語版ウィキペディア記事（保存コピーで確認）"
-        },
-        {
-          "name": "Kikuo Wiki (Fandom)",
-          "url": "https://kikuo.fandom.com/wiki/Kikuo_Wiki",
-          "note": "ファンwiki（検索結果のみ、未読）"
-        },
-        {
-          "name": "Concert Archives: kikuo",
-          "url": "https://www.concertarchives.org/bands/kikuo?page=3",
-          "note": "公演履歴データベース（2024年ツアー分を確認）"
-        }
-      ],
-      "highlights": [
-        "ボカロPきくおが、EX THEATER ROPPONGIで開いたワンマン「kikuoland」。",
-        "2LPアナログ盤『Kikuo』は、このワンマンの会場で発売されたもの。",
-        "「kikuoland」の名は、のちのワールドツアーへと受け継がれていく。"
-      ],
-      "related_item_ids": [
-        16
-      ]
-    },
-    {
-      "tweet_id": "1531647072423796736",
-      "url": "https://x.com/i/status/1531647072423796736",
-      "posted_on": "2022-05-31",
-      "category": "服",
-      "title": "Hu（ISSEY MIYAKE WATCH × Ross Lovegrove）",
-      "summary": "Ross LovegroveがISSEY MIYAKEのためにデザインした2009年の腕時計「Hu」を紹介する投稿。",
-      "about": "「Hu」は英国のインダストリアルデザイナー、ロス・ラブグローブがISSEY MIYAKE WATCHプロジェクト（2001年開始）のためにデザインした腕時計です。2009年7月のDezeenの記事によると、ケースが手首を包み込むように伸び、凸面の文字盤は12時-6時方向から右へ25度傾けられていて、時刻を読みやすくしているといいます。ケースは肌にやさしいチタン、ストラップはシリコーンで、グレー、ホワイト、ブラックが用意され、9月15日に日本、米国、欧州で発売されると紹介されました。OPENERSの記事では価格は各68,250円、問い合わせ先はセイコーインスツルとされています。ラブグローブ自身のサイトでは、時計を「人の身体の延長」として捉え、硬い素材と柔らかい素材を組み合わせた彫刻的な作品と説明しています。",
-      "image_url": "https://static-2026.dezeen.com/uploads/2009/07/hu-by-ross-lovegrove-for-issey-miyake-2.jpg",
-      "image_source": "https://www.dezeen.com/2009/07/23/hu-by-ross-lovegrove-for-issey-miyake/",
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "Dezeen「HU by Ross Lovegrove for Issey Miyake」",
-          "url": "https://www.dezeen.com/2009/07/23/hu-by-ross-lovegrove-for-issey-miyake/",
-          "note": "デザイン誌の記事（2009年）"
-        },
-        {
-          "name": "OPENERS「ISSEY MIYAKE WATCH x Ross Lovegrove: The \"Hu\" Collection」",
-          "url": "https://openers.jp/en/watch-and-jewelry/watch-and-jewelry_watch-news/6383",
-          "note": "発売時の記事（価格68,250円、保存コピー）"
-        },
-        {
-          "name": "Ross Lovegrove 公式サイト「issey miyake hu watch」",
-          "url": "https://www.rosslovegrove.com/commercial/issey-miyake-hu-watch",
-          "note": "デザイナー本人の作品ページ"
-        }
-      ],
-      "highlights": [
-        "ロス・ラブグローブがISSEY MIYAKE WATCHのためにデザインした腕時計。",
-        "手首を包むように伸びるケースと、右へ25度傾けた凸面の文字盤。",
-        "チタンとシリコーンを組み合わせた、彫刻のようなたたずまい。"
-      ],
-      "related_item_ids": [
-        66,
-        73
-      ]
-    },
-    {
-      "tweet_id": "1131222031976976387",
-      "url": "https://x.com/i/status/1131222031976976387",
-      "posted_on": "2019-05-22",
-      "category": "服",
-      "title": "NIKE ACG AIR TERRA SERTIG（90年代オリジナル）",
-      "summary": "90年代のNIKE ACG AIR TERRA SERTIGが欲しい、2016年の復刻よりオリジナルのシュータンの方が格好いいという投稿。",
-      "about": "テラ・サーティグはナイキのアウトドアライン「ACG（All Conditions Gear）」が90年代に出した、トレイルランナーとハイキングブーツを掛け合わせたような大ぶりのシューズで、後に街履きとしてカルト的な人気を得た。Sole Collector（Complex）の記事ではズーム・テラ・サーティグの登場を1997年、オリジナル配色はホワイト／ユニバーシティレッド／キャニオンゴールドとしている。GOATやGrailedには「Air Terra Sertig」として1998年表記のモデル（品番604108-061のブラックなど）も載っており、年代や名称にはモデルごとの違いがある。復刻は2017年1月にNikeLabから「Zoom Terra Sertig '16」として、オリジナルに近いイエロー／レッド系とブラック／グレーの2色が出て、レザーアッパーやネオプレンの履き口などに作り替えられた。ツイートの通り、90年代のオリジナル個体はソールの加水分解や接着の劣化に注意が要る。",
-      "image_url": "https://media-assets.grailed.com/prd/listing/9889898/4cbffbdca2b747158a87e303f6e08fd4?auto=format",
-      "image_source": "https://www.grailed.com/listings/9889898-nike-acg-original-rare-1998-nike-air-terra-sertig-royal-maize",
-      "where_to_buy": [
-        {
-          "name": "Grailed（1998年 Air Terra Sertig Royal/Maize, US7.5）",
-          "url": "https://www.grailed.com/listings/9889898-nike-acg-original-rare-1998-nike-air-terra-sertig-royal-maize",
-          "price": 195,
-          "currency": "USD",
-          "checked_on": "2026-12-15",
-          "note": "売り切れ（Sold価格・新品表記の中古市場）"
-        },
-        {
-          "name": "GOAT: Nike Air Terra Sertig OG 'Black' 604108-061",
-          "url": "https://goat.com/en-au/sneakers/air-terra-sertig-og-black-604108-061",
-          "price": null,
-          "currency": "USD",
-          "checked_on": "2026-12-15",
-          "note": "中古・デッドストック市場の商品ページ（価格・在庫の表示なし）"
-        }
-      ],
-      "where_to_see": [
-        {
-          "name": "Sole Collector: Vintage Ad Nike Zoom Terra Sertig",
-          "url": "https://www.complex.com/sneakers/a/sole-collector/vintage-ad-nike-zoom-terra-sertig",
-          "note": "当時の広告を紹介する記事"
-        },
-        {
-          "name": "The Drop Date: NikeLab Zoom Terra Sertig '16",
-          "url": "https://thedropdate.com/news/nike-zoom-terra-sertig-16",
-          "note": "2017年復刻の記事（保存コピーで確認）"
-        }
-      ],
-      "where_collected": [],
-      "highlights": [
-        "トレイルランナーとハイキングブーツを掛け合わせたような、ACGの大ぶりシューズ。",
-        "街履きとしてカルト的な人気を集めた90年代の一足。",
-        "2017年の復刻と比べて、オリジナルならではのシュータンが光る。"
-      ],
-      "related_item_ids": [
-        67
-      ]
-    },
-    {
-      "tweet_id": "1867419186580140058",
-      "url": "https://x.com/i/status/1867419186580140058",
-      "posted_on": "2024-12-13",
-      "category": "本・漫画",
-      "title": "『よつばと！』16巻（あずまきよひこ）",
-      "summary": "『よつばと！』の4年ぶりの新刊（16巻）が2025年2月26日に発売されると告知したツイート。",
-      "about": "『よつばと！』はあずまきよひこによる漫画で、16巻はKADOKAWAの電撃コミックスから2025年2月26日に発売されました。前巻から約4年ぶりの新刊で、46ページの描き下ろしを収録しています。夏休みの続きからクリスマス前までが描かれ、よつばがツリーの準備をしたり、補助輪なしの自転車に挑戦したり、ハイキングや小学校での懸垂に挑んだりします。価格は847円（税込）、B6判256ページです。毎日少しずつ成長する子どもと、周りの大人たちの姿を丁寧に追う作品です。",
-      "image_url": "https://cdn.kdkw.jp/cover_1000/322410/322410000005.webp",
-      "image_source": "https://www.kadokawa.co.jp/product/322410000005/",
-      "where_to_buy": [
-        {
-          "name": "KADOKAWAストア",
-          "url": "https://store.kadokawa.co.jp/shop/g/g322410000005?ref=official",
-          "price": 847,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "在庫あり"
-        },
-        {
-          "name": "紀伊國屋書店ウェブストア",
-          "url": "https://www.kinokuniya.co.jp/f/dsg-01-9784049161946",
-          "price": 847,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "在庫あり（664冊）"
-        }
-      ],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "KADOKAWA 公式商品ページ",
-          "url": "https://www.kadokawa.co.jp/product/322410000005/",
-          "note": "書誌情報（保存版コピー）"
-        }
-      ],
-      "highlights": [
-        "前巻から約4年ぶりとなる、待望の『よつばと！』最新刊。",
-        "補助輪なしの自転車やハイキングなど、よつばの挑戦がたっぷり。",
-        "46ページの描き下ろしも収録した、ファン必携の一冊。"
-      ],
-      "related_item_ids": [
-        38
-      ]
-    },
-    {
-      "tweet_id": "2123386305077780792",
-      "url": "https://x.com/i/status/2123386305077780792",
-      "posted_on": "2026-11-19",
-      "category": "本・漫画",
-      "title": "『アビスマル』×秋葉原 COMIC ZIN 店頭ジャック",
-      "summary": "こかむもの漫画『アビスマル』単行本2巻の発売を記念して、秋葉原の書店COMIC ZINの店頭が約2か月アビスマル仕様になるという告知。",
-      "about": "『アビスマル』はこかむもの漫画で、KADOKAWAの青騎士コミックスから出ている。舞台は吸血鬼の七姉妹が覇権を争う悪夢の世界「ルシルスタ」。持ち主の歪んだ認識を現実に変える概念兵器「魔獣の数式」をめぐって、末妹シオンが人狼の伯爵から数式を奪う任務の途中、ゾンビやフランケンシュタインの特徴を持つキメラの少女・まろまと出会う、というダークファンタジー。電子の分冊版も配信されている（分冊版2は2026年1月20日配信）。COMIC ZINでの店頭掲出は投稿によれば約2か月で、年末年始に見に行ける。単行本2巻の商品ページは今回確認できなかった。",
-      "image_url": "https://cdn.kdkw.jp/cover_1000/302601/302601000394.webp",
-      "image_source": "https://www.kadokawa.co.jp/product/302601000394/",
-      "where_to_buy": [
-        {
-          "name": "KADOKAWA公式「アビスマル【分冊版】2」",
-          "url": "https://www.kadokawa.co.jp/product/302601000394/",
-          "price": null,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "電子分冊版（単行本の分割、価格の表示なし）"
-        },
-        {
-          "name": "めちゃコミック「アビスマル【分冊版】」",
-          "url": "https://comic.k-manga.jp/title/237050/pv",
-          "price": 0,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "電子分冊版。1〜3話は0pt、4話以降100pt"
-        }
-      ],
-      "where_to_see": [],
-      "where_collected": [],
-      "highlights": [
-        "秋葉原のCOMIC ZINの店頭が、約2か月『アビスマル』一色に。",
-        "吸血鬼の七姉妹が覇権を争う悪夢の世界「ルシルスタ」が舞台のダークファンタジー。",
-        "末妹シオンとキメラの少女・まろまの出会いが物語を動かす。"
-      ],
-      "related_item_ids": [
-        34
-      ]
-    },
-    {
-      "tweet_id": "2123069888977604781",
-      "url": "https://x.com/i/status/2123069888977604781",
-      "posted_on": "2026-11-18",
-      "category": "笑い・ネット文化",
-      "title": "匿名ラジオ #542「外部ゲストを呼んでみよう！VTuber『ぽこピー』！」",
-      "summary": "ARuFaとダ・ヴィンチ・恐山の匿名ラジオ第542回に、VTuberぽこピーがゲスト出演した回の告知ツイート。",
-      "about": "オモコロのARuFaとダ・ヴィンチ・恐山によるネットラジオ「匿名ラジオ」の第542回で、2026年11月19日に公開されました。ゲストは滋賀県甲賀市出身のVTuberコンビ「ぽこピー」（甲賀流忍者！ぽんぽこ、おしゃれになりたい！ピーナッツくん）です。KAI-YOUの記事によると、書籍での対談をきっかけに意気投合したことが出演につながったとされています。番組はYouTubeの匿名ラジオ公式チャンネルとオモコロで公開されています。",
-      "image_url": "https://img.kai-you.net/storage/2026/11/4501d3dd-8276-46fd-b9fc-6dce9401db74/jpg/tokumei_pokopea.jpg",
-      "image_source": "https://kai-you.net/article/97196",
-      "where_to_buy": [],
-      "where_to_see": [
-        {
-          "name": "YouTube（匿名ラジオ #542）",
-          "url": "https://www.youtube.com/watch?v=i2b3Wr9bBic",
-          "note": "YouTube公式配信"
-        },
-        {
-          "name": "匿名ラジオ YouTubeチャンネル",
-          "url": "https://www.youtube.com/@tokumei_radio",
-          "note": "公式チャンネル"
-        }
-      ],
-      "where_collected": [
-        {
-          "name": "KAI-YOU 記事",
-          "url": "https://kai-you.net/article/97196",
-          "note": "出演経緯を伝えるニュース記事"
-        }
-      ],
-      "highlights": [
-        "匿名ラジオに、VTuberコンビ「ぽこピー」がゲストで登場。",
-        "書籍での対談をきっかけに意気投合したのが出演のきっかけ。",
-        "ARuFaとダ・ヴィンチ・恐山との異色の顔合わせ。"
-      ],
-      "related_item_ids": [
-        88
-      ]
-    },
-    {
-      "tweet_id": "2024685736671510757",
-      "url": "https://x.com/i/status/2024685736671510757",
-      "posted_on": "2026-02-20",
-      "category": "笑い・ネット文化",
-      "title": "みくのしんのオモコロ編集長就任（新編集部）",
-      "summary": "みくのしんが2026年2月20日にオモコロ3代目編集長に就任し、かまど・ダ・ヴィンチ・恐山・雨穴と新編集部を組むと発表したツイート。",
-      "about": "Webメディア「オモコロ」では2026年2月20日、原宿が編集長を退き、ライターで編集部員だったみくのしんが3代目編集長に就任しました。新編集部はみくのしん、かまど、ダ・ヴィンチ・恐山、雨穴の4人です。ダ・ヴィンチWebのインタビューでは、更新スケジュールの管理やライターとの関係づくりを大切にしたいと語っています。みくのしんは著書『本を読んだことがない32歳がはじめて本を読む』でも知られます。2026年8月26日発売の『anan』2509号では、新編集部の4人が表紙を飾るオモコロ特集が組まれました。",
-      "image_url": "https://ddnavi.com/i/nw/1342679/ogp_JJmHAdfH.jpg",
-      "image_source": "https://ddnavi.com/article/1342679/a/",
-      "where_to_buy": [],
-      "where_to_see": [
-        {
-          "name": "オモコロ 公式サイト",
-          "url": "https://omocoro.jp/",
-          "note": "公式サイト"
-        }
-      ],
-      "where_collected": [
-        {
-          "name": "ダ・ヴィンチWeb インタビュー",
-          "url": "https://ddnavi.com/article/1342679/a/",
-          "note": "新編集長インタビュー（保存版コピー）"
-        },
-        {
-          "name": "KAI-YOU『anan』オモコロ特集記事",
-          "url": "https://kai-you.net/article/96306",
-          "note": "新編集部が表紙の特集を伝える記事（保存版コピー）"
-        }
-      ],
-      "highlights": [
-        "みくのしんが、オモコロ3代目編集長に就任。",
-        "かまど、ダ・ヴィンチ・恐山、雨穴と組む新編集部の4人体制。",
-        "新編集部の4人が『anan』の表紙を飾る特集まで組まれた。"
-      ],
-      "related_item_ids": [
-        89
-      ]
-    },
-    {
-      "tweet_id": "1487351057051234304",
-      "url": "https://x.com/i/status/1487351057051234304",
-      "posted_on": "2022-01-29",
-      "category": "笑い・ネット文化",
-      "title": "ウボンゴ3D（オモコロチャンネル動画）",
-      "summary": "ARuFaが5年間欲しがっていた立体パズルボードゲーム『ウボンゴ3D』でオモコロメンバーが遊ぶ動画の告知。",
-      "about": "『ウボンゴ3D』は、制限時間内にブロックを組み合わせてパズルボードの枠を埋める人気ゲーム『ウボンゴ』の立体版。立体ブロックを指定の範囲にぴったり、かつ指定の高さで収める必要があり、4段階の難易度で72枚・671問のパズルが入り、1〜4人で遊べる（海外版はThames & Kosmos発売）。全員が同時に解き、早く解いた順に宝石を獲得して合計点を競う。オモコロチャンネルでは2022年1月29日に「激ムズ立体パズルで脳沸騰発狂必至仲間割叫大人達！『ウボンゴ3D』！」として公開され、永田、原宿、ダ・ヴィンチ・恐山、ARuFa、加藤の5人が出演している。",
-      "image_url": "https://shop.asmodee.ca//img/product/THA694258_1-B.jpg?fv=2B98B69F550FD42B64A55EF0F02D085F",
-      "image_source": "https://shop.asmodee.ca/en/thames-kosmos/base-game/tha694258",
-      "where_to_buy": [
-        {
-          "name": "Target（英語版）",
-          "url": "https://www.target.com/p/ubongo-3d/-/A-1009787232",
-          "price": 39.95,
-          "currency": "USD",
-          "checked_on": "2026-12-15",
-          "note": "在庫あり（保存されたコピーの情報、取得日時不明）"
-        },
-        {
-          "name": "Asmodee Canada（英語版）",
-          "url": "https://shop.asmodee.ca/en/thames-kosmos/base-game/tha694258",
-          "price": null,
-          "currency": "CAD",
-          "checked_on": "2026-12-15",
-          "note": "価格はログインが必要で未確認"
-        }
-      ],
-      "where_to_see": [
-        {
-          "name": "オモコロチャンネル（YouTube）",
-          "url": "https://m.youtube.com/live/c3eMnRFlJ8o",
-          "note": "YouTube公式・2022年1月29日公開"
-        }
-      ],
-      "where_collected": [
-        {
-          "name": "Casual Game Revolution レビュー",
-          "url": "https://casualgamerevolution.com/node/2941",
-          "note": "ルール解説付きレビュー"
-        }
-      ],
-      "highlights": [
-        "ARuFaが5年間欲しがっていた立体パズル『ウボンゴ3D』が、ついに登場。",
-        "立体ブロックを決められた範囲と高さにぴったり収める、激ムズのパズル。",
-        "永田、原宿、恐山、ARuFa、加藤の5人が脳を沸騰させながら挑む。"
-      ],
-      "related_item_ids": [
-        90
-      ]
-    },
-    {
-      "tweet_id": "1491277414097629189",
-      "url": "https://x.com/i/status/1491277414097629189",
-      "posted_on": "2022-02-09",
-      "category": "街・建築",
-      "title": "都築響一『TOKYO STYLE』",
-      "summary": "SNSで見る物の少ない部屋より、都築響一『TOKYO STYLE』のような部屋が見たいという投稿。",
-      "about": "『TOKYO STYLE』は編集者・写真家の都築響一による初の写真集で、1993年に京都書院から刊行された。東京に暮らすふつうの人々の、物があふれ雑然とした狭い部屋を約100軒、4×5のフィルムで撮影しており、メディアが描く洗練された日本の住まいとは対極の「実際の暮らし」を記録している。住人の姿は写らないのに人柄がにじむ写真として評価され、都築が写真家として注目されるきっかけになった。2003年にちくま文庫版が出て、2017年にはリマスターした電子版も作られた。2024年にはApartamentoから、元のページ構成を残した新装ハードカバー版が刊行されている。",
-      "image_url": "https://chikumashobo.co.jp/docs/images/book/big/9784480038098.jpg",
-      "image_source": "https://chikumashobo.co.jp/product/9784480038098/",
-      "where_to_buy": [
-        {
-          "name": "筑摩書房（ちくま文庫版）",
-          "url": "https://chikumashobo.co.jp/product/9784480038098/",
-          "price": 1760,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "文庫版・税込価格。在庫表示は未確認"
-        },
-        {
-          "name": "twelve books（Apartamento新装版・サイン入り）",
-          "url": "https://twelve-books.com/products/tokyo-style-by-kyoichi-tsuzuki",
-          "price": 16500,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "売り切れ。2024年新装ハードカバー版"
-        }
-      ],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "artscape 現代美術用語辞典「TOKYO STYLE」",
-          "url": "https://artscape.jp/artword/7070/",
-          "note": "用語解説"
-        },
-        {
-          "name": "Photo & Culture, Tokyo",
-          "url": "https://photoandculture-tokyo.com/contents.php?i=196",
-          "note": "各版（初版・文庫・電子版）の紹介"
-        }
-      ],
-      "highlights": [
-        "東京のふつうの人々の、物があふれる部屋を約100軒撮った写真集。",
-        "住人は写らないのに人柄がにじみ出る写真が見どころ。",
-        "洗練された住まいとは対極の「実際の暮らし」を記録した一冊。"
-      ],
-      "related_item_ids": [
-        84
-      ]
-    },
-    {
-      "tweet_id": "1577902094497230849",
-      "url": "https://x.com/i/status/1577902094497230849",
-      "posted_on": "2022-10-06",
-      "category": "街・建築",
-      "title": "中銀カプセルタワービルのカプセル再生",
-      "summary": "解体された中銀カプセルタワービルのカプセルを再生する工場で、棚とオーディオの取り付けが完了したという報告。",
-      "about": "中銀カプセルタワービルは黒川紀章が設計した銀座のメタボリズム建築で、2022年4月から解体が始まった。「中銀カプセルタワービル保存・再生プロジェクト」（代表・前田達之）は解体前にオーナーと交渉し、23基のカプセルを救出した。解体前に棚・照明・オーディオ・ユニットバスなどの内装を取り外して保管し、千葉県の再生工場でアスベスト除去と外殻修復を行ってから内装を戻す工程で、修復は黒川紀章建築都市設計事務所の監修のもと三越伊勢丹プロパティ・デザインが担当した。展示用のカプセルは約50年前の竣工時の姿（丸窓のブラインドなど）に再現され、海外の美術館からも関心が寄せられたという。再生カプセルの一つの活用例として、松竹が東劇ビル隣接地で2基のカプセルを使った展示・イベント施設「SHUTL」を開くと2023年に発表している。",
-      "image_url": "https://s.eximg.jp/exnews/feed/Prtimes/6d/Prtimes_2022-09-16-20714-14/Prtimes_2022-09-16-20714-14_1.jpg",
-      "image_source": "https://www.excite.co.jp/news/article/Prtimes_2022-09-16-20714-14/",
-      "where_to_buy": [],
-      "where_to_see": [
-        {
-          "name": "中銀カプセルタワービル保存・再生プロジェクト 公式サイト",
-          "url": "https://www.nakagincapsuletower.com/",
-          "note": "見学会・展示会・カプセルギャラリーなどの案内"
-        },
-        {
-          "name": "美術手帖：松竹「SHUTL」オープン",
-          "url": "https://bijutsutecho.com/magazine/news/headline/27131",
-          "note": "再生カプセル2基を使った展示・イベント施設（東劇ビル隣接地）の記事"
-        }
-      ],
-      "where_collected": [
-        {
-          "name": "プレスリリース：23カプセル救出と再生（エキサイトニュース／PR TIMES）",
-          "url": "https://www.excite.co.jp/news/article/Prtimes_2022-09-16-20714-14/",
-          "note": "再生工程と体制の記録"
-        }
-      ],
-      "highlights": [
-        "黒川紀章の中銀カプセルタワービルから救出された、23基のカプセルの再生。",
-        "棚・照明・オーディオなどの内装を外して保管し、修復後に戻す丁寧な工程。",
-        "丸窓のブラインドまで、約50年前の竣工時の姿を再現。"
-      ],
-      "related_item_ids": [
-        86
-      ]
-    },
-    {
-      "tweet_id": "1458439767528460288",
-      "url": "https://x.com/i/status/1458439767528460288",
-      "posted_on": "2021-11-10",
-      "category": "音楽（レコード・CD）",
-      "title": "竹村延和『Finale』（Issey Miyake Men by Naoki Takizawa のための音楽、1999年）",
-      "summary": "竹村延和がIssey Miyake Menのショーのために作ったアルバム『Finale』（1999年）と、村上隆のアートワークを紹介するツイート。",
-      "about": "『Finale』は竹村延和が滝沢直己によるIssey Miyake Menのファッションショーのために録音した音楽の2作目にして最終作で、1999年にワーナーミュージック・ジャパンから出ています。全8曲・約63分で、17分を超える表題曲「Finale」などを収録しています。AllMusicのレビューは、前作『Milano』の温かいクラシカルな変奏に比べ、インダストリアルなノイズやデジタルな質感が混ざった、より抽象的で心に残る作品と評しています。滝沢直己は1999年にイッセイ ミヤケのメンズを任され、2000年には村上隆と初の大手メゾンとのコラボコレクションを発表しました。ツイートが言う村上隆のアートワークについては、開いたページでは確認できませんでした。",
-      "image_url": "https://static.qobuz.com/images/covers/2b/8j/ditdlbyzm8j2b_600.jpg",
-      "image_source": "https://www.qobuz.com/ch-fr/album/finale-nobukazu-takemura/ditdlbyzm8j2b",
-      "where_to_buy": [
-        {
-          "name": "Qobuz（スイス版、ハイレゾ配信）",
-          "url": "https://www.qobuz.com/ch-fr/album/finale-nobukazu-takemura/ditdlbyzm8j2b",
-          "price": 30.79,
-          "currency": "CHF",
-          "checked_on": "2026-12-15",
-          "note": "デジタルダウンロード（16bit/44.1kHz）、価格は「から」表示"
-        }
-      ],
-      "where_to_see": [
-        {
-          "name": "Qobuz",
-          "url": "https://www.qobuz.com/ch-fr/album/finale-nobukazu-takemura/ditdlbyzm8j2b",
-          "note": "配信サービス（サブスク）"
-        }
-      ],
-      "where_collected": [
-        {
-          "name": "AllMusic",
-          "url": "https://www.allmusic.com/album/finale-for-issey-miyake-men-by-naori-takizawa-mw0000964576",
-          "note": "作品データとレビュー（保存版コピー）"
-        },
-        {
-          "name": "Le Petit Archive: Issey Miyake x Takashi Murakami 2000",
-          "url": "https://www.lepetitarchive.com/collections-issey-miyake-takashi-murakami-2000/",
-          "note": "滝沢直己×村上隆コレクションのアーカイブ記事"
-        }
-      ],
-      "highlights": [
-        "竹村延和がIssey Miyake Menのショーのために録音した音楽の最終作。",
-        "17分を超える表題曲「Finale」など、全8曲・約63分。",
-        "インダストリアルなノイズとデジタルな質感が混ざる、抽象的な一枚。"
-      ],
-      "related_item_ids": [
-        59
-      ]
-    },
-    {
-      "tweet_id": "1392381386628112384",
-      "url": "https://x.com/i/status/1392381386628112384",
-      "posted_on": "2021-05-12",
-      "category": "音楽（レコード・CD）",
-      "title": "Cornelius『GHOST IN THE SHELL ARISE O.S.T.』LP+7\"",
-      "summary": "Corneliusが手がけた『攻殻機動隊ARISE』サウンドトラックのアナログ盤（LP+7インチ）の発売告知。",
-      "about": "Cornelius（小山田圭吾）が音楽を担当したアニメ『攻殻機動隊ARISE』のサウンドトラックを、LPと7インチのセットでアナログ化したもの。PHILE WEBによれば、オリジナルアルバムから選んだ14曲をLPに収め、OP「Ghost In The Shell Arise」や border:1・border:2 のEDを含み、7インチには各EDのスタジオライブ版を収録。型押し加工の特殊ジャケット仕様で、価格は税込4,840円。品番はJSLP133で、同時に『攻殻機動隊 新劇場版』とARISE ALTERNATIVE ARCHITECTUREのサントラ（JSLP134）も同仕様で出た。原盤は2013年にCDで発表されたもので、坂本真綾、高橋幸宏 & METAFIVE、salyu × salyu、青葉市子、Sean Lennonらが参加している。発売日は当初の4月21日から延期され、ツイートでは2021年5月12日とされている。",
-      "image_url": "https://www.phileweb.com/news/photo/hobby/40/4090/arise_thumb.jpg",
-      "image_source": "https://www.phileweb.com/sp/news/hobby/202101/22/4090.html",
-      "where_to_buy": [
-        {
-          "name": "MION（2013年の10インチ盤）",
-          "url": "https://mion.music/en/records/artists/cornelius/albums/cornelius-ghost-in-the-shell-arise-o-s-t",
-          "price": 106.0,
-          "currency": "USD",
-          "checked_on": "2026-12-15",
-          "note": "在庫あり1点・未開封。ただし2013年の10インチ限定盤（JS10S005）でLP+7\"とは別仕様"
-        }
-      ],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "PHILE WEB：Cornelius 攻殻機動隊サントラ アナログ盤ニュース",
-          "url": "https://www.phileweb.com/sp/news/hobby/202101/22/4090.html",
-          "note": "仕様・収録内容の記事"
-        },
-        {
-          "name": "Sound Shelter",
-          "url": "https://soundshelter.net/vinyl/cornelius-ghost-in-the-shell-arise-soundtrack",
-          "note": "レコードデータベース（JSLP133、取扱店情報なし）"
-        },
-        {
-          "name": "coolestsound.jp",
-          "url": "https://coolestsound.jp/Cornelius_Ghost_In_The_Shell_Arise_O.S.T._127_Ghos/2021.04.17/013551",
-          "note": "新譜紹介ブログ（品番・取扱店の案内）"
-        }
-      ],
-      "highlights": [
-        "Cornelius手がける『攻殻機動隊ARISE』のサントラが、LP＋7インチでアナログ化。",
-        "7インチには各EDのスタジオライブ版を収録。",
-        "型押し加工の特殊ジャケットで、所有欲をくすぐる仕様。"
-      ],
-      "related_item_ids": [
-        47
-      ]
-    },
-    {
-      "tweet_id": "2070418583583441194",
-      "url": "https://x.com/i/status/2070418583583441194",
-      "posted_on": "2026-06-26",
-      "category": "Y2K・平成レトロ",
-      "title": "5600 Fog Silver / 5600 Vintage / SH-01 Fog Silver（入荷告知）",
-      "summary": "5600 Fog Silver、5600 Vintage、新作 SH-01 Fog Silver が18時から入荷するという告知。",
-      "about": "ショップによる入荷告知で、「5600-Fog Silver」「5600-Vintage」と新作「SH-01 Fog Silver」が並んでいる。品名の「5600」から腕時計（G-SHOCKの5600系）を元にした商品の可能性があるが、どのブランド・ショップの商品かは確認できなかった。G-SHOCK公式の5600シリーズのページには「Fog Silver」という名前は見当たらなかった。",
+      "title": "昭和53年の銀行員の働き方（昔の映像）",
+      "summary": "昭和53年ごろの銀行員の働きぶりを映した昔の映像を「コントみたい」と紹介する投稿です。",
+      "highlights": [],
+      "about": "昭和53年（1978年）ごろの銀行の職場を記録した映像とみられますが、検索では映像の出典や公開元を確認できませんでした。",
       "image_url": null,
       "image_source": null,
       "where_to_buy": [],
       "where_to_see": [],
       "where_collected": [],
-      "highlights": [],
-      "related_item_ids": [
-        72
-      ]
+      "issue_title": "2026年12月号",
+      "issue_month": "2026-12",
+      "seen_in_post": "「昭和の猛烈サラリーマン 昭和53年 銀行のボーナス獲得作戦」というテロップ付きの古い映像で、行員が札束を数えている。",
+      "checked_against_post": "ok",
+      "tweet_images": [
+        "/x-likes/tweet_images/2128429052180525433_video.png"
+      ],
+      "tweet_media": "video",
+      "media_matches_entry": "yes"
     },
     {
-      "tweet_id": "2126137432240214044",
-      "url": "https://x.com/i/status/2126137432240214044",
-      "posted_on": "2026-11-27",
-      "category": "Y2K・平成レトロ",
-      "title": "SEIKOのレトロな掛け時計",
-      "summary": "青い角丸の枠とクリーム色の文字盤を持つ、SEIKOのレトロな掛け時計の写真。",
-      "about": "投稿本文は「NEEEED」と画像リンクのみで、時計の型番や発売年は特定できなかった。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [],
-      "highlights": [],
+      "tweet_id": "2127903510167720366",
+      "url": "https://x.com/i/status/2127903510167720366",
+      "posted_on": "2026-12-01",
+      "category": "音楽（レコード・CD）",
       "related_item_ids": [
+        52,
         71
-      ]
-    },
-    {
-      "tweet_id": "2130854230827376994",
-      "url": "https://x.com/i/status/2130854230827376994",
-      "posted_on": "2026-12-10",
-      "category": "Y2K・平成レトロ",
-      "title": "透明なロードバイクのハンドルとサイコン（詳細不明）",
-      "summary": "クリア素材でできたロードバイクのハンドルとサイクルコンピューターの画像（本文はリンクのみ）。",
-      "about": "投稿本文は画像リンクだけで、写っている製品やコンセプトの名前は確認できなかった。要約によれば、透明素材でできたロードバイクのハンドルとサイクルコンピューターの画像。検索でも該当する製品は特定できなかったため、出典や販売先は不明のまま。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [],
+      ],
+      "title": "Aphex Twinロゴ形のテールランプ",
+      "summary": "銀色の車に付けられた、Aphex Twinのロゴ形をした緑色のテールランプの画像。",
       "highlights": [],
-      "related_item_ids": []
-    },
-    {
-      "tweet_id": "2115046573445144618",
-      "url": "https://x.com/i/status/2115046573445144618",
-      "posted_on": "2026-10-27",
-      "category": "フィギュア",
-      "title": "『NHKにようこそ！』中原岬のアクスタ（幻想美術書の棚に飾った写真）",
-      "summary": "『NHKにようこそ！』のヒロイン岬のアクリルスタンドを、ミュシャやlainの本など幻想美術書の棚に飾った写真のツイート。",
-      "about": "『NHKにようこそ！』は滝本竜彦の小説で、2002年1月に角川書店から刊行され、表紙イラストは安倍吉俊が手がけました。大岩ケンヂ作画で漫画化（月刊少年エース、全8巻）され、2006年7月から12月にはGONZO制作で全24話のTVアニメも放送されています。中原岬は、ひきこもりの主人公・佐藤達広の前に現れ、毎日のカウンセリングの“契約”を持ちかける謎めいた少女です。写真のアクリルスタンドの商品名や発売元は確認できませんでした。安倍吉俊の絵がつなぐ形で、lain関連書と並べた棚づくりが見どころです。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [
-        {
-          "name": "ネットオフ（原作小説 単行本・中古）",
-          "url": "https://www.netoff.co.jp/detail/0001184156/",
-          "price": 1150,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "中古。入荷メール・予約の受付表示で、在庫なしの可能性あり。アクスタ自体の販売ページは未発見"
-        }
-      ],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "Wikipedia: NHK ni Youkoso!",
-          "url": "https://en.wikipedia.org/wiki/NHK_ni_Youkoso!",
-          "note": "作品解説（保存版コピー）"
-        }
-      ],
-      "highlights": [
-        "『NHKにようこそ！』のヒロイン・中原岬のアクスタを、幻想美術書の棚に。",
-        "ミュシャやlainの本と並ぶ、安倍吉俊の絵がつなぐ棚づくり。",
-        "岬は、ひきこもりの主人公にカウンセリングの“契約”を持ちかける謎めいた少女。"
-      ],
-      "related_item_ids": [
-        29
-      ]
-    },
-    {
-      "tweet_id": "1750444617655534013",
-      "url": "https://x.com/i/status/1750444617655534013",
-      "posted_on": "2024-01-25",
-      "category": "ちいかわ・マスコット",
-      "title": "みんくるイヤーマフ（都営交通グッズ）",
-      "summary": "書泉グランデ5階バスコーナーで、都営交通のみんくるイヤーマフ（1,500円）やアイマスク、バスコレなどが再入荷したという告知。",
-      "about": "「みんくる」は都営交通のグッズに登場するキャラクターで、ツイートでは書泉グランデ（神保町）5階バスコーナーにみんくるイヤーマフ（1,500円）、みんくるアイマスク（1,200円）、バスコレ（2,000円）などが再入荷したと告知されています。イヤーマフ自体の公式ページは今回確認できませんでしたが、東京都交通局の都営バスグッズのページでは、パスケースやヘアクリップ、パッチンバンド、ぬいぐるみマスコットなど、多くのみんくるグッズが紹介されています。これらの一般発売場所として、都営バス営業所・支所、都営バス定期券発売所、とえいろ 市ヶ谷店、神保町 書泉グランデ、通販のはとマルシェOnlineが挙げられています。コミックマーケットや舎人公園千本桜まつりで先行発売されるグッズもあります。",
+      "about": "本文は画像のみで、どの車か、誰が作ったカスタムかは特定できませんでした。モチーフのAphex Twinのロゴは、グラフィックデザイナーのPaul Nicholsonが手がけた「エイリアン風のA」で、1992年2月の『Selected Ambient Works 85-92』で初めて使われました。不正確な模写が多く出回ったため、Nicholson本人が2017年に正確な作図仕様をInstagramで公開したことでも知られています。",
       "image_url": null,
       "image_source": null,
       "where_to_buy": [],
       "where_to_see": [],
       "where_collected": [
         {
-          "name": "東京都交通局 都営バスグッズ「みんくる二つ折りパスケース」",
-          "url": "https://www.kotsu.metro.tokyo.jp/pickup_information/cardgoods/bus/bus_detail_129.html",
-          "note": "公式のグッズ紹介ページ（イヤーマフではなく別商品。販売場所に書泉グランデあり）"
-        },
-        {
-          "name": "東京都交通局 都営バスグッズ「みんくるパッチンバンド」",
-          "url": "https://www.kotsu.metro.tokyo.jp/pickup_information/cardgoods/bus/bus_detail_99.html",
-          "note": "公式のグッズ紹介ページ（別商品）"
-        },
-        {
-          "name": "東京都交通局 都営バスグッズ「みんくるぬいぐるみマスコット第4弾」",
-          "url": "https://www.kotsu.metro.tokyo.jp/pickup_information/cardgoods/bus/bus_detail_115.html",
-          "note": "公式のグッズ紹介ページ（別商品）"
+          "name": "Mixmag: Check out specifications for the Aphex Twin logo",
+          "url": "https://mixmag.net/read/check-out-specifications-for-aphex-twins-logo-news",
+          "note": "ロゴの作者と作図仕様についての記事（テールランプ自体の記事ではない）"
         }
       ],
-      "highlights": [
-        "都営交通のキャラクター「みんくる」のイヤーマフが再入荷。",
-        "書泉グランデ5階のバスコーナーには、アイマスクやバスコレも並ぶ。",
-        "パスケースやぬいぐるみマスコットなど、みんくるグッズは種類も豊富。"
+      "issue_title": "2026年12月号",
+      "issue_month": "2026-12",
+      "seen_in_post": "銀色の車体に付いた、Aphex Twinロゴ形の緑色に光るテールランプの写真。",
+      "checked_against_post": "ok",
+      "tweet_images": [
+        "/x-likes/tweet_images/2127903510167720366_1.png"
       ],
-      "related_item_ids": [
-        95
-      ]
-    },
-    {
-      "tweet_id": "1714131997742993561",
-      "url": "https://x.com/i/status/1714131997742993561",
-      "posted_on": "2023-10-17",
-      "category": "ちいかわ・マスコット",
-      "title": "ハロー！！ドムドムハンバーガー（東京キャラクターストリート）",
-      "summary": "東京駅一番街の東京キャラクターストリートで、10月19日まで開催中のイベント「ハロー！！ドムドムハンバーガー」の告知。",
-      "about": "ツイートは、東京駅一番街の東京キャラクターストリートで2023年10月19日まで開かれた「ハロー！！ドムドムハンバーガー」の告知で、象のキャラクター、どむぞうくんの絵文字が添えられています。イベント自体の詳細ページは今回確認できませんでした。会場の東京駅一番街は、八重洲地下中央口改札と直結する地下商店街で、キャラクターグッズの店が集まる東京キャラクターストリートや東京ラーメンストリートがあります。ドムドムハンバーガーはこの年、池袋PARCOでポップアップストア（2023年6月2日〜7月3日）を開いたほか、WEWILLとのコラボでどむぞうくんのチェーンぬいぐるみを出すなど、どむぞうくんを中心にしたグッズ展開を広げていました。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [
-        {
-          "name": "東京駅一番街（東京キャラクターストリート）",
-          "url": "https://www.gotokyo.org/jp/spot/660/index.html",
-          "note": "会場（イベントは2023年10月19日で終了）"
-        }
-      ],
-      "where_collected": [
-        {
-          "name": "グルメ Watch「池袋PARCOにドムドムハンバーガーのポップアップストアがオープン」",
-          "url": "https://gourmet.watch.impress.co.jp/docs/news/1505587.html",
-          "note": "関連ニュース（別のポップアップ、保存コピー）"
-        },
-        {
-          "name": "グルメ Watch「ドムドムハンバーガー×WEWILL、コラボTシャツ/どむぞうくんチェーンぬいぐるみを発売」",
-          "url": "https://gourmet.watch.impress.co.jp/docs/news/1501614.html",
-          "note": "関連ニュース（保存コピー）"
-        }
-      ],
-      "highlights": [
-        "東京駅一番街の東京キャラクターストリートに、ドムドムハンバーガーが登場。",
-        "象のキャラクター、どむぞうくんが主役。",
-        "この年はポップアップやコラボぬいぐるみなど、どむぞうくんのグッズ展開が活発だった。"
-      ],
-      "related_item_ids": [
-        96
-      ]
-    },
-    {
-      "tweet_id": "1721433082207916469",
-      "url": "https://x.com/i/status/1721433082207916469",
-      "posted_on": "2023-11-06",
-      "category": "ちいかわ・マスコット",
-      "title": "ドムドム ボールチェーンぬいぐるみ 赤羽一号（いっくん）・赤羽二号（にっくん）",
-      "summary": "ドムドムハンバーガーが、赤羽のぞう「いっくん」「にっくん」のボールチェーンぬいぐるみを増産し2023年11月7日にオンラインショップで販売すると告知した投稿。",
-      "about": "いっくん（赤羽一号）とにっくん（赤羽二号）は、ドムドムハンバーガーのイオンスタイル赤羽店にちなんだ、ぞうモチーフのキャラクター。ドムドムの公式ニュースやImpress Watchの記事では、2024年3〜4月に赤羽店前で開かれた「DOMDOM POP UP SPACE AKABANE」でいっくん・にっくんのステッカーやキーホルダー、赤羽限定カプセルトイ（各500円）が売られたと紹介されている。このボールチェーンぬいぐるみ自体の価格や仕様は、確認したページには載っていなかった。公式オンラインショップでは現在、どむぞうくんと仲間たちのボールチェーンぬいぐるみが並んでいるが、いっくん・にっくんの商品は見当たらなかった。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [
-        {
-          "name": "ドムドムオンラインショップ",
-          "url": "https://www.domdom1970.com/",
-          "price": null,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "公式通販。いっくん・にっくんの掲載は確認できず（同シリーズの他キャラは売り切れ）"
-        }
-      ],
-      "where_to_see": [
-        {
-          "name": "ドムドムハンバーガー公式ニュース（赤羽ポップアップ）",
-          "url": "https://domdomhamburger.com/topics/6103.html",
-          "note": "公式。いっくん・にっくんグッズの販売告知（2024年）"
-        },
-        {
-          "name": "グルメ Watch：DOMDOM POP UP SPACE AKABANE",
-          "url": "https://gourmet.watch.impress.co.jp/docs/news/1574992.html",
-          "note": "ニュース記事"
-        }
-      ],
-      "where_collected": [],
-      "highlights": [
-        "ドムドムのイオンスタイル赤羽店にちなんだ、ぞうのいっくんとにっくん。",
-        "増産したボールチェーンぬいぐるみが、公式オンラインショップに登場。",
-        "赤羽限定カプセルトイなど、ご当地キャラとしての展開も見逃せない。"
-      ],
-      "related_item_ids": [
-        96
-      ]
-    },
-    {
-      "tweet_id": "1202143656687235072",
-      "url": "https://x.com/i/status/1202143656687235072",
-      "posted_on": "2019-12-04",
-      "category": "ガジェット・制作",
-      "title": "iPhoneの音を無線でSP-404やMPCにサンプリングする方法（使用機材は特定できず）",
-      "summary": "ある機器をサンプラーの入力につなぎ、iPhoneのYouTubeやSpotifyの音を無線で送ってSP-404やMPCにコードレスでサンプリングできると紹介する投稿。",
-      "about": "ツイートの文面からは、Bluetoothなどでスマホの音を受け取ってライン出力する受信機をサンプラーの入力につなぐ使い方と読めますが、具体的な機種は特定できませんでした。そのため、購入先や資料は記載していません。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [],
-      "highlights": [],
-      "related_item_ids": [
-        81
-      ]
-    },
-    {
-      "tweet_id": "2048710264074490272",
-      "url": "https://x.com/i/status/2048710264074490272",
-      "posted_on": "2026-04-27",
-      "category": "フィギュア",
-      "title": "らき☆すた サキュバスチアコスVer.（柊かがみ・泉こなた）",
-      "summary": "2026年9月登場予定のプライズフィギュア『らき☆すた』サキュバスチアコスVer.（柊かがみ・泉こなた）の告知。",
-      "about": "TVアニメ『らき☆すた』の柊かがみと泉こなたを、サキュバス風のチアコスチュームで立体化したプライズフィギュアの告知で、ツイートによれば2026年9月登場予定。今回開いたページでは、このサキュバスチアコスVer.の商品ページやメーカー情報は確認できなかった。なお2026年にはフリューの「Trio-Try-iT Figure」シリーズ（約19cm）で泉こなた・柊かがみ・柊つかさのプライズも登場しており、ゲームセンターやオンラインクレーンで展開されている。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "キャラホビ（ゲームペディア）らき☆すた プライズ一覧 2026",
-          "url": "https://premium.gamepedia.jp/hobby/prize/s-01J7JQ88CH2BX6EB0PJKKH1WM7/2026",
-          "note": "プライズデータベース。閲覧時点でサキュバスチアコスVer.は未掲載"
-        }
-      ],
-      "highlights": [
-        "『らき☆すた』のかがみとこなたが、サキュバス風のチアコスで立体化。",
-        "2026年9月登場予定のプライズフィギュア。"
-      ],
-      "related_item_ids": [
-        28
-      ]
-    },
-    {
-      "tweet_id": "2131619406530895974",
-      "url": "https://x.com/i/status/2131619406530895974",
-      "posted_on": "2026-12-12",
-      "category": "フィギュア",
-      "title": "村田蓮爾デザインの1/12可動フィギュア",
-      "summary": "村田蓮爾の1/12可動フィギュアが送料込み65ドルと70ドルで出るという投稿。",
-      "about": "イラストレーター村田蓮爾のデザインによる1/12スケールの可動フィギュアについて、送料込みで65ドルと70ドルの2種が出ると伝えた投稿。今回の検索では、該当商品の販売ページやメーカーの告知を見つけられなかったため、商品名・メーカー・発売時期は確認できていない。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [],
-      "highlights": [],
-      "related_item_ids": [
-        2
-      ]
-    },
-    {
-      "tweet_id": "2054040348444577977",
-      "url": "https://x.com/i/status/2054040348444577977",
-      "posted_on": "2026-05-12",
-      "category": "アニメ",
-      "title": "ハルヒにカメラのピントが追いつかない演出（詳細不明）",
-      "summary": "カメラのフォーカスが涼宮ハルヒの動きに追いついていない演出が好きだという投稿。",
-      "about": "本文から、涼宮ハルヒを撮った映像で、カメラのピントがハルヒの動きに追いつかない演出に触れた投稿だとわかる。ただ、どの作品・どの場面か（アニメのカットなのか、フィギュアの撮影なのか）は本文と要約からは特定できず、今回は調べていない。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [],
-      "highlights": [],
-      "related_item_ids": [
-        6
-      ]
-    },
-    {
-      "tweet_id": "2094281072091725907",
-      "url": "https://x.com/i/status/2094281072091725907",
-      "posted_on": "2026-08-31",
-      "category": "ポケカ",
-      "title": "ポケモンカードゲーム 新シリーズ「ex★（イーエックススター）」",
-      "summary": "ポケモンカードゲームで「☆」の付くシリーズが復活すると喜ぶ投稿（2026年8月31日発表の新シリーズ「ex★」）。",
-      "about": "「ex★（イーエックススター）」は、2026年8月31日にポケモンカードゲームの新シリーズ名として発表されました。発表の場は、米サンフランシスコで開かれたポケモンワールドチャンピオンシップス2026の閉会式で流れた映像です。紹介記事によると、映像にはライコウ、エンテイ、スイクンといった金・銀の伝説のポケモンや「メガルカリオZ ex」のカードが映っていました。発売日、製品名、価格はまだ発表されていません。攻略サイトは、2022年のVSTARのように対戦中1回だけ使える強力なワザや特性になる可能性を予想していますが、これは推測です。ツイートの「またこの☆シリーズが復活する」は、過去に☆の付くカードがあったことを指すとみられます。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "ゲームペディア「【ポケカ】新シリーズ「ex★(イーエックススター)」の情報が公開!」",
-          "url": "https://premium.gamepedia.jp/pokeca/archives/24959",
-          "note": "攻略サイトの記事（2026年8月31日、保存コピー）"
-        },
-        {
-          "name": "tinpanblog「ポケカ新シリーズ「ex★」公開|Worlds2026で何が発表?」",
-          "url": "https://tinpanblog.com/pokemon-card-ex-star-new-series-2026/",
-          "note": "ファンブログ記事"
-        }
-      ],
-      "highlights": [
-        "ポケカに☆の付くシリーズが帰ってくる、新シリーズ「ex★」。",
-        "ワールドチャンピオンシップス2026の閉会式映像で発表。",
-        "ライコウ、エンテイ、スイクンや「メガルカリオZ ex」のカードが映像に登場。"
-      ],
-      "related_item_ids": [
-        41,
-        46
-      ]
-    },
-    {
-      "tweet_id": "2121474506149748751",
-      "url": "https://x.com/i/status/2121474506149748751",
-      "posted_on": "2026-11-14",
-      "category": "レトロゲーム",
-      "title": "2000年代ゲームのパッケージ背表紙（初代Xbox・ゲームキューブなど）",
-      "summary": "初代Xboxやゲームキューブなど、2000年代のゲームのパッケージ背表紙がずらりと並ぶ写真。",
-      "about": "ツイートの本文はリンクだけで、写真に写っている個々のタイトルや、誰のコレクションかは特定できなかった。分かっているのは、初代Xboxやニンテンドーゲームキューブなど2000年代のソフトのパッケージ背表紙が並ぶ写真だという点までである。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [],
-      "highlights": [],
-      "related_item_ids": [
-        76
-      ]
-    },
-    {
-      "tweet_id": "1373412651552808961",
-      "url": "https://x.com/i/status/1373412651552808961",
-      "posted_on": "2021-03-20",
-      "category": "Y2K・平成レトロ",
-      "title": "スケルトン家電・ガジェット",
-      "summary": "家の家電をすべてスケルトンにしたいので、スケルトンの時代がまた来てほしいという投稿。",
-      "about": "スケルトンデザインは、透明や半透明のケースで中の構造を見せるデザインで、1990年代後半から2000年代初めにかけて流行した。代表例は1998年に発表されたAppleのiMac G3の半透明ボディで、NINTENDO64やゲームボーイアドバンス、ソニーのウォークマン、ドコモのmova携帯にもスケルトンモデルがあった。Gizmodo Japanは2018年にブームの復活を望む記事を載せ、PS4 Proのブルーのスケルトン限定版などを紹介している。現代ビジネスの2025年の記事では、NothingやRazerの透明デザインを挙げて、スケルトンが再び流行していると伝えている。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "現代ビジネス「スケルトンデザインが今また流行している理由」",
-          "url": "https://gendai.media/articles/-/156430",
-          "note": "スケルトンデザインの歴史と再流行の解説（2025年8月）"
-        },
-        {
-          "name": "Gizmodo Japan「スケルトンガジェット、そろそろブーム復活してもいいはず」",
-          "url": "https://www.gizmodo.jp/2018/08/its-time-to-bring-back-translucent-gadgets.html",
-          "note": "2018年の記事。過去のスケルトン製品の紹介"
-        }
-      ],
-      "highlights": [
-        "透明なケースで中の構造を見せる、90年代後半〜2000年代初めのスケルトンデザイン。",
-        "iMac G3からゲームボーイアドバンス、ウォークマンまで、名品がずらり。",
-        "NothingやRazerの透明デザインで、再びブームの兆し。"
-      ],
-      "related_item_ids": [
-        74
-      ]
-    },
-    {
-      "tweet_id": "1620342372663169024",
-      "url": "https://x.com/i/status/1620342372663169024",
-      "posted_on": "2023-01-31",
-      "category": "初音ミク・ボカロ",
-      "title": "AINOUTA / sasakure.UK feat. AI-code\"M\"（アニメ「犬と少年」テーマ曲）",
-      "summary": "sasakure.UKがNetflixの短編アニメ「犬と少年」のテーマ曲「AINOUTA」を作曲したという告知。",
-      "about": "「犬と少年」（The Dog & the Boy）は2023年1月31日にYouTubeで公開された約3分の短編アニメで、Netflixが配信を担当しました。監督は牧原亮太郎、制作はNetflix Anime Creators Base、WIT STUDIO、AIアートスタジオのrinnaです。背景美術に画像生成AIを使ったことをNetflix日本が発表すると、主に海外から大きな反発を受け、アーティストへの支払いを避けるためにAIを使っていると批判されました。テーマ曲「AINOUTA」はボカロPとしても知られるsasakure.UKの作曲で、クレジットは「feat. AI-code\"M\"」となっています。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "Wikiwand「The Dog & the Boy」",
-          "url": "https://www.wikiwand.com/en/articles/The_Dog_&_the_Boy",
-          "note": "wiki（英語版Wikipedia、保存コピー）"
-        },
-        {
-          "name": "Anime News Network Encyclopedia「The Dog & The Boy」",
-          "url": "https://animenewsnetwork.com/encyclopedia/anime.php?id=27073",
-          "note": "アニメデータベース（保存コピー）"
-        }
-      ],
-      "highlights": [
-        "sasakure.UKが手がけた、短編アニメ「犬と少年」のテーマ曲。",
-        "クレジットは「feat. AI-code\"M\"」という一風変わった表記。",
-        "背景美術に画像生成AIを使い、海外から大きな反発を受けた作品の主題歌。"
-      ],
-      "related_item_ids": [
-        19
-      ]
-    },
-    {
-      "tweet_id": "1199535426677002240",
-      "url": "https://x.com/i/status/1199535426677002240",
-      "posted_on": "2019-11-27",
-      "category": "初音ミク・ボカロ",
-      "title": "亡くなったボカロP（wowaka・samfree）のアカウント",
-      "summary": "亡くなったwowakaさんやsamfreeさんのアカウントを消すより、迷惑なbotを消すべきだとTwitterに訴える投稿。",
-      "about": "亡くなったクリエイターのアカウントを残してほしい、という気持ちを書いた投稿。wowaka（1987年生まれ）は「ローリンガール」「アンノウン・マザーグース」「ワールズエンド・ダンスホール」などで知られるボカロPで、バンド・ヒトリエのボーカル兼ギターでもあった。2019年4月5日、心不全のため31歳で亡くなった。samfree（佐野貴幸、1984年生まれ）は「ルカルカ★ナイトフィーバー」で知られるボカロPで、アニメ主題歌も手がけた。2015年9月24日、31歳で亡くなっている。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "Wikipedia「Wowaka」（英語）",
-          "url": "https://en.wikipedia.org/wiki/Wowaka",
-          "note": "経歴・代表曲（取得したのは保存版）"
-        },
-        {
-          "name": "Wikipedia「Samfree」（英語）",
-          "url": "https://en.wikipedia.org/wiki/Samfree",
-          "note": "経歴・代表曲（取得したのは保存版）"
-        }
-      ],
-      "highlights": [
-        "亡くなったボカロP、wowakaとsamfreeのアカウントを残してほしいという声。",
-        "wowakaは「ローリンガール」などで知られ、ヒトリエのボーカル兼ギターでもあった。",
-        "samfreeは「ルカルカ★ナイトフィーバー」の作者で、アニメ主題歌も手がけた。"
-      ],
-      "related_item_ids": [
-        20
-      ]
-    },
-    {
-      "tweet_id": "1495400102558670850",
-      "url": "https://x.com/i/status/1495400102558670850",
-      "posted_on": "2022-02-20",
-      "category": "服",
-      "title": "Karim Rashid × Issey Miyake Pour Homme（1997年）",
-      "summary": "カリム・ラシッドがIssey Miyake Pour Hommeのために手がけた1997年のデザインを紹介する投稿。",
-      "about": "カリム・ラシッドはエジプト生まれのカナダ人デザイナーで、1990年代後半にイッセイ ミヤケのためのデザインを手がけています。ブルックリン美術館のコレクションには、作者をKarim Rashid、Issey Miyake Inc., Japanとする1997年の作品（ポリプロピレンシート、射出成形ポリオレフィン、40.6×28.6×14.0cm、収蔵番号1999.28.1）が登録されています。ただし、収蔵ページには題名も説明もないため、ツイートのPour Homme用デザインと同じものかどうかは確認できませんでした。クーパー・ヒューイット・スミソニアン・デザインミュージアムには、イッセイ ミヤケのために3本セットで売るボトルの形を描いた1998年のスケッチ（ラシッドの寄贈）が収蔵されており、「Garbo」「quiver」と記されたボトルの案が描かれています。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [
-        {
-          "name": "ブルックリン美術館 コレクション（Karim Rashid / Issey Miyake Inc., 1997）",
-          "url": "https://www.brooklynmuseum.org/opencollection/print/object/159744",
-          "note": "美術館収蔵品（展示状況は未確認、ツイートの品と同一かは未確認、保存コピー）"
-        }
-      ],
-      "where_collected": [
-        {
-          "name": "Cooper Hewitt「Drawing, Designs for Shaped Bottles for Packaging in Sets of Three, for Issey Miyake」",
-          "url": "https://www-6.collection.cooperhewitt.org/objects/18690141",
-          "note": "美術館コレクション（1998年のスケッチ、保存コピー）"
-        }
-      ],
-      "highlights": [
-        "カリム・ラシッドが1990年代後半にイッセイ ミヤケのために手がけたデザイン。",
-        "ブルックリン美術館には、ラシッドとイッセイ ミヤケ名義の1997年の作品が収蔵。",
-        "クーパー・ヒューイットには、3本セットのボトル案を描いた1998年のスケッチも。"
-      ],
-      "related_item_ids": [
-        66
-      ]
-    },
-    {
-      "tweet_id": "1286329840270860288",
-      "url": "https://x.com/i/status/1286329840270860288",
-      "posted_on": "2020-07-23",
-      "category": "服",
-      "title": "chloma × VIRTUAL SELF『Human-Error:LAMENT』",
-      "summary": "chlomaとVIRTUAL SELF（Porter Robinson）のコラボ服『Human-Error:LAMENT』のオリジナルタグを見せる投稿。",
-      "about": "『Human-Error:LAMENT』は、Porter Robinsonの別名義プロジェクトVIRTUAL SELFと、日本のテックウェアブランドchlomaが組んだ限定の服のシリーズで、2020年1月22日に発表された。ラインナップは、日本製でユニセックスのアノラック（ブラック70着、ホワイト50着の限定）、「Distant」スウェットパーカー、「UTOPIA」ハイネックジップTシャツ、「SySTEM」スカートなど。価格は約150〜550ドルで、記事が出た時点ですでに多くのサイズが売り切れか、残りわずかだった。収益はすべて、マラウイの小児・若年リンパ腫の患者を支える「Robinson Malawi Fund」に寄付された。当時の販売サイトは今はVIRTUAL SELFの公式サイトに転送され、商品は掲載されていない。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [
-        {
-          "name": "VIRTUAL SELF 公式サイト",
-          "url": "https://virtualself.co/",
-          "note": "公式。旧販売サイトの転送先だが、コラボ商品の掲載はなし（販売終了）"
-        }
-      ],
-      "where_collected": [
-        {
-          "name": "EDMTunes 記事",
-          "url": "https://www.edmtunes.com/2020/01/virtualself-partners-with-chloma-for-exclusive-charity-merchandise-drop/",
-          "note": "ラインナップ・限定数・チャリティ内容の記事（2020年1月）"
-        },
-        {
-          "name": "We Rave You 記事",
-          "url": "https://weraveyou.com/2020/01/porter-robinson-releases-virtual-self-clothing-line-in-collaboration-with-chloma/",
-          "note": "価格帯と売り切れ状況の記事（2020年1月）"
-        }
-      ],
-      "highlights": [
-        "VIRTUAL SELFとテックウェアブランドchlomaが組んだ限定コレクション。",
-        "アノラックはブラック70着、ホワイト50着という希少さ。",
-        "収益はすべて、マラウイの小児・若年リンパ腫患者を支える基金に寄付された。"
-      ],
-      "related_item_ids": [
-        62
-      ]
-    },
-    {
-      "tweet_id": "1352952643799248896",
-      "url": "https://x.com/i/status/1352952643799248896",
-      "posted_on": "2021-01-23",
-      "category": "本・漫画",
-      "title": "終わりつづけるぼくらのための（岩倉文也、装画つくみず）",
-      "summary": "星海社から2021年2月17日に発売される岩倉文也の小説集『終わりつづけるぼくらのための』の書影公開で、装画と挿絵はつくみず。",
-      "about": "『終わりつづけるぼくらのための』は、詩人・岩倉文也が「世界の終わり」を題材に書いた連作掌篇集で、著者初の小説集です。星海社FICTIONSから紙版が2021年2月17日（電子版は2月16日）に刊行され、価格は税込1,485円です。装画とイラストは『少女終末旅行』で知られるつくみずが担当しています。講談社の作品ページによると、世界の果ての砂浜で「わたし」が、モノの持つ物語を視ることができる少年と出会い、ガラクタの山で何かを探し続ける少年とともに記憶の旅を経て「世界の終わり」を見届ける物語です。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [
-        {
-          "name": "講談社 作品ページ（星海社FICTIONS）",
-          "url": "https://www.kodansha.co.jp/book/products/0000347203",
-          "price": 1485,
-          "currency": "JPY",
-          "checked_on": "2026-12-15",
-          "note": "出版社ページ（税込価格。電子版取扱書店一覧あり、在庫表示なし、保存コピー）"
-        }
-      ],
-      "where_to_see": [],
-      "where_collected": [],
-      "highlights": [
-        "詩人・岩倉文也が「世界の終わり」を描いた、初の小説集。",
-        "装画とイラストは『少女終末旅行』のつくみず。",
-        "モノの物語を視る少年と「わたし」がたどる、記憶の旅。"
-      ],
-      "related_item_ids": [
-        39
-      ]
-    },
-    {
-      "tweet_id": "1700061912468242659",
-      "url": "https://x.com/i/status/1700061912468242659",
-      "posted_on": "2023-09-08",
-      "category": "本・漫画",
-      "title": "『またぞろ。』第3巻＆描き下ろしグッズ",
-      "summary": "幌田『またぞろ。』コミックス第3巻の発売と、エターナルトイズでの描き下ろしTシャツ・ICカードステッカー受注販売を告知する投稿。",
-      "about": "『またぞろ。』は幌田による四コマ漫画で、芳文社「まんがタイムきららCarat」に2019年12月号のゲスト掲載を経て2020年8月号から連載され、2023年9月号で完結した。単行本はまんがタイムKRコミックスから全3巻で、第3巻は2023年8月25日発売。不登校で留年した主人公・帆波小都が1年生をやり直し、同じく留年した廣畑紫季、巣隅巴、そして留年しそうな級友・阿野楓と出会って、取り戻した学校生活を送る青春コメディで、四コマ形式ながらストーリー性の強い作りが特徴。投稿にある「留年生ズ＆予備軍4キャラ」はこの4人を指すとみられる。グッズ（Tシャツ・ICカードステッカー）はエターナルトイズでの受注販売と告知されているが、販売ページ自体は今回確認できなかった。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [
-        {
-          "name": "ピクシブ百科事典「またぞろ。」",
-          "url": "https://dic.pixiv.net/a/またぞろ。/",
-          "note": "作品解説wiki（作者・掲載誌・連載期間・全3巻）"
-        },
-        {
-          "name": "マンガペディア「またぞろ。」",
-          "url": "https://mangapedia.com/%E3%81%BE%E3%81%9F%E3%81%9E%E3%82%8D%E3%80%82-sf8eahpyq",
-          "note": "作品データベース（あらすじ・登場人物・各巻発売日）"
-        }
-      ],
-      "highlights": [
-        "不登校で留年した主人公が1年生をやり直す、きららの青春コメディ。",
-        "四コマなのにストーリー性が強いのが持ち味。",
-        "完結の第3巻に合わせ、描き下ろしTシャツとICカードステッカーも受注販売。"
-      ],
-      "related_item_ids": [
-        35
-      ]
-    },
-    {
-      "tweet_id": "1737108168810115149",
-      "url": "https://x.com/i/status/1737108168810115149",
-      "posted_on": "2023-12-19",
-      "category": "笑い・ネット文化",
-      "title": "カスオモコロチャンネル（祠を壊しに行くネタ）",
-      "summary": "オモコロのメンバーが「祠をブッ壊そう」と外ロケに出る、という架空の「カスオモコロチャンネル」のネタ投稿。",
-      "about": "Webメディア「オモコロ」のYouTube「オモコロチャンネル」をもじった、ファンによるネタ投稿。永田、原宿、恐山、ARuFa、加藤がホラーの定番である「壊してはいけない祠」を嬉々として壊しに行く、という台詞だけで笑わせる。オモコロは2005年10月に始まり、2010年設立の株式会社バーグハンバーグバーグが運営している。編集長はシモダテツヤ、原宿、みくのしんの順に代わってきた。オモコロチャンネルは編集部員たちによる企画や大喜利の動画が中心で、KAI-YOUによると2026年時点の登録者数は50万人を超えている。この台詞のやりとりは投稿者の創作で、実際の動画ではない。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [
-        {
-          "name": "オモコロチャンネル（YouTube）",
-          "url": "https://www.youtube.com/@omocorochannel",
-          "note": "YouTube公式"
-        }
-      ],
-      "where_collected": [
-        {
-          "name": "KAI-YOU「オモコロ」用語ページ",
-          "url": "https://kai-you.net/word/%E3%82%AA%E3%83%A2%E3%82%B3%E3%83%AD",
-          "note": "オモコロの沿革・メンバーの解説"
-        }
-      ],
-      "highlights": [
-        "オモコロチャンネルをもじった、ファンによる架空のネタ投稿。",
-        "メンバーが「壊してはいけない祠」を嬉々として壊しに行く、という設定の妙。",
-        "台詞のやりとりだけで笑わせる、投稿者の創作。"
-      ],
-      "related_item_ids": [
-        90
-      ]
-    },
-    {
-      "tweet_id": "1358369996980670469",
-      "url": "https://x.com/i/status/1358369996980670469",
-      "posted_on": "2021-02-07",
-      "category": "街・建築",
-      "title": "笠岡の給水塔",
-      "summary": "前から気になっていた岡山県笠岡市の給水塔を訪れ、「よすぎる」と書いた投稿。",
-      "about": "岡山県笠岡市にある給水塔を写した投稿。3回検索したが、この給水塔の名前や所在地、建てられた年は確認できなかった（笠岡市の景観資料や県の工業用水道のページにも記載はなかった）。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [],
-      "highlights": [],
-      "related_item_ids": [
-        87
-      ]
-    },
-    {
-      "tweet_id": "1203553698074562560",
-      "url": "https://x.com/i/status/1203553698074562560",
-      "posted_on": "2019-12-08",
-      "category": "街・建築",
-      "title": "日曜のよく晴れた午後（給水塔の孤独についての散文詩）",
-      "summary": "よく晴れた日曜の午後、やることがないまま枯れてゆく樹木や給水塔の孤独、ベランダのシーツについて考えるという散文詩的なつぶやき。",
-      "about": "ツイート本文は、よく晴れた日曜の午後にやることがなく、色づいて枯れてゆく樹木、給水塔の孤独、ベランダのシーツについて考える、という短い散文詩です。誰かが図書館へ向かい、誰かが青空を見上げる様子を「それもいいだろう」と受け流し、街路の隅々まで光が流れる日曜の午後で結ばれます。検索では、この文章の出典や収録作品は確認できませんでした。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [],
-      "highlights": [
-        "よく晴れた日曜の午後、枯れてゆく樹木や給水塔の孤独に思いを巡らす散文詩。",
-        "街路の隅々まで光が流れる結びが、静かな余韻を残す。"
-      ],
-      "related_item_ids": [
-        87
-      ]
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
     },
     {
       "tweet_id": "2126881137503158738",
       "url": "https://x.com/i/status/2126881137503158738",
       "posted_on": "2026-11-29",
       "category": "音楽（レコード・CD）",
+      "related_item_ids": [
+        51
+      ],
       "title": "『闘牌伝説アカギ』オリジナル・サウンドトラック（タニウチヒデキ）",
       "summary": "アニメ『アカギ』の劇伴がAphex Twin『Selected Ambient Works 85-92』のようだと感じ、作曲者タニウチヒデキを調べたツイート。",
       "about": "2005年10月から2006年3月に日本テレビで放送されたマッドハウス制作のTVアニメ『闘牌伝説アカギ 闇に舞い降りた天才』の音楽は、タニウチヒデキが担当しました。サウンドトラックはバップから発売されています。タニウチヒデキは1972年北海道生まれの作曲家・編曲家で、『DEATH NOTE』（平野義久と共作）や『逆境無頼カイジ』シリーズなどの劇伴でも知られます。ロックバンドSHOCKING LEMONのギタリストとして『はじめの一歩』の主題歌にも関わりました。英語版Wikipediaには、2012年5月に大麻所持の疑いで逮捕されたとの記載があります。アンビエント寄りの麻雀劇伴として聴き直すと新しい発見がある一枚です。",
@@ -2075,80 +361,162 @@
         "音楽は『DEATH NOTE』や『カイジ』でも知られるタニウチヒデキ。",
         "アンビエント寄りの麻雀劇伴として聴き直したい一枚。"
       ],
-      "related_item_ids": [
-        51
-      ]
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "tweet_images": [
+        "/x-likes/tweet_images/2126881137503158738_card.png"
+      ],
+      "tweet_media": "card",
+      "seen_in_post": "YouTube動画「アカギ サントラ 神技」のリンクカードで、牌を握るアカギの漫画絵のサムネイル。",
+      "media_matches_entry": "yes"
     },
     {
-      "tweet_id": "1206496271453736960",
-      "url": "https://x.com/i/status/1206496271453736960",
-      "posted_on": "2019-12-16",
-      "category": "音楽（レコード・CD）",
-      "title": "BASS IN TOKYO（VISION／TREKKIE TRAX×Masayoshi Iimori）",
-      "summary": "2020年1月4日にVISIONで開かれる「BASS IN TOKYO」に、TREKKIE TRAXとMasayoshi Iimoriが出演するという告知。",
-      "about": "クラブVISIONで2020年1月4日（土）に開かれたベースミュージックのイベント「BASS IN TOKYO」の告知で、ゲストはTREKKIE TRAXとMasayoshi Iimoriだった。TREKKIE TRAXは2012年から東京で活動しているダンスミュージックのネットレーベルで、Bandcampにはandrew、Seimei、Carpainter、Masayoshi Iimoriら30組が並ぶ。Masayoshi Iimori（1996年生まれ）はトラップやヘヴィなベースミュージックで知られるDJ／プロデューサーで、TREKKIE TRAXに所属している。2015年の『Break It』EPはSkrillexやDiploの目に留まり、同年にはULTRA JAPANに出演した。2020年にはデビューアルバム『DECADE4ALL』を出し、beatmania IIDXなどの音楽ゲームにも多くの曲を提供している。なお、イベントのページそのものは見つからなかった。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [
-        {
-          "name": "Masayoshi Iimori Bandcamp",
-          "url": "https://masayoshiiimori.bandcamp.com",
-          "price": null,
-          "currency": "USD",
-          "checked_on": "2026-12-15",
-          "note": "『DECADE4ALL』『Break It EP』など19作品を掲載。価格表示なし（取得したのは保存版）"
-        },
-        {
-          "name": "TREKKIE TRAX Bandcamp",
-          "url": "https://trekkietrax.bandcamp.com/artists",
-          "price": null,
-          "currency": "USD",
-          "checked_on": "2026-12-15",
-          "note": "レーベルの所属アーティスト一覧"
-        }
+      "tweet_id": "2127057495650603229",
+      "url": "https://x.com/i/status/2127057495650603229",
+      "posted_on": "2026-11-29",
+      "category": "ゼロ年代美少女ゲーム",
+      "related_item_ids": [
+        24
       ],
+      "title": "二重影（ケロQ）",
+      "summary": "ケロQの2作目『二重影』の発売記念日を振り返る投稿。",
+      "highlights": [
+        "ケロQの2作目、すかぢがキャラデザ・原画・シナリオ",
+        "二つの影を持つ剣士が呪われた島の儀式に挑む",
+        "ファンディスク『二重箱』も"
+      ],
+      "about": "『二重影』はケロQのテキストアドベンチャーゲームで、『終ノ空』（1999年）に続く同社の作品。萌娘百科のすかぢ（SCA-自）の項目では、発売日を2000年11月30日とし、すかぢがキャラクターデザイン・原画・シナリオを担当したと記している（ツイートは11月29日を発売日としている）。すかぢはケロQの設立メンバーで、のちに代表取締役になった人物。ツイートによれば、二つの影を持つ呪われた剣士が呪われた島の儀式の謎に迫る物語で、ファンディスク『二重箱』もある。萌娘百科はCGの描写がかなりショッキングだと注意書きしている。",
+      "image_url": "https://storage.moegirl.org.cn/moegirl/commons/3/36/%E4%BA%8C%E9%87%8D%E5%BD%B1PC.jpg",
+      "image_source": "https://zh.moegirl.org.cn/%E4%BA%8C%E9%87%8D%E5%BD%B1",
+      "where_to_buy": [],
       "where_to_see": [],
       "where_collected": [
         {
-          "name": "RemyWiki「Masayoshi Iimori」",
-          "url": "https://remywiki.com/Masayoshi_Iimori",
-          "note": "音楽ゲーム系のwiki。経歴・リリース・ゲーム収録曲（取得したのは保存版）"
+          "name": "萌娘百科「二重影」",
+          "url": "https://zh.moegirl.org.cn/%E4%BA%8C%E9%87%8D%E5%BD%B1",
+          "note": "wiki（中国語）"
+        },
+        {
+          "name": "萌娘百科「SCA-自」（日本語訳）",
+          "url": "https://mzh.moegirl.org.cn/ja/SCA-%E8%87%AA",
+          "note": "wiki、作品リストに二重影（2000年11月30日）"
+        }
+      ],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "tweet_images": [
+        "/x-likes/tweet_images/2127057495650603229_1.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "『二重影』のロゴと白髪の少女が描かれたパッケージイラスト。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2126896164637442485",
+      "url": "https://x.com/i/status/2126896164637442485",
+      "posted_on": "2026-11-29",
+      "category": "フィギュア",
+      "related_item_ids": [
+        7
+      ],
+      "title": "竜宮レナ 惨劇バニーVer.（1/4スケールフィギュア）",
+      "summary": "『ひぐらしのなく頃に 業』の竜宮レナが血塗れの鉈を手にしたバニー姿のフィギュア写真。",
+      "highlights": [
+        "全高約410mmの1/4スケール大型フィギュア",
+        "バニー姿に血塗れの「鉈」という惨劇仕様",
+        "原型制作FREEing、彩色は谷本裕人"
+      ],
+      "about": "『ひぐらしのなく頃に 業』の竜宮レナを、バニー衣装で立体化した1/4スケールの完成品フィギュア「竜宮レナ 惨劇バニーVer.」。製造・販売元はFREEing／グッドスマイルカンパニーで、原型制作はFREEing、彩色は谷本裕人が担当している。全高は約410mmで、専用台座が付く。手には血塗れの鉈を持ち、かわいらしい衣装と作品の惨劇を同時に見せる造形になっている。価格は税込33,000円。inside-gamesの記事では予約締切が2025年12月3日、発送は2026年2月予定とされていた。",
+      "image_url": "https://www.goodsmile.com/gsc-webrevo-sdk-storage-prd/product/image/1141022/aRpy5KdFgZ4Aiv1bjCuUBLNJxect3h78.jpg",
+      "image_source": "https://www.goodsmile.com/ja/product/1141022/%E7%AB%9C%E5%AE%AE%E3%83%AC%E3%83%8A+%E6%83%A8%E5%8A%87%E3%83%90%E3%83%8B%E3%83%BCVer.",
+      "where_to_buy": [
+        {
+          "name": "GOODSMILE ONLINE SHOP",
+          "url": "https://www.goodsmile.com/ja/product/1141022/%E7%AB%9C%E5%AE%AE%E3%83%AC%E3%83%8A+%E6%83%A8%E5%8A%87%E3%83%90%E3%83%8B%E3%83%BCVer.",
+          "price": 33000,
+          "currency": "JPY",
+          "checked_on": "2026-12-15",
+          "note": "公式商品ページ。在庫状況はログイン後のみ表示（1人3個まで）。予約は2025年12月3日締切と報道あり"
+        }
+      ],
+      "where_to_see": [
+        {
+          "name": "インサイド（予約開始記事）",
+          "url": "https://www.inside-games.jp/article/2025/12/01/174582.html",
+          "note": "ニュース記事・写真"
+        }
+      ],
+      "where_collected": [],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "seen_in_post": "血の付いたバニー姿の竜宮レナが巨大な鉈を持つフィギュアの写真。",
+      "checked_against_post": "ok",
+      "tweet_images": [
+        "/x-likes/tweet_images/2126896164637442485_1.png"
+      ],
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2126793787074847098",
+      "url": "https://x.com/i/status/2126793787074847098",
+      "posted_on": "2026-11-28",
+      "category": "ポケカ",
+      "related_item_ids": [
+        40,
+        41,
+        42,
+        43,
+        46
+      ],
+      "title": "ADV〜DP期のポケモンex・ポケモンLV.Xのバインダー",
+      "summary": "ADV〜DP期のポケモンexとLV.Xを並べたポケカのバインダー写真。",
+      "about": "写真はADV期（海外ではEXシリーズ）のポケモンexと、DP期のポケモンLV.Xを集めたバインダー。Bulbapediaによると、LV.Xは鍛えられたポケモンを表す「レベルアップ」カードで、Diamond & Pearl（日本のDP期）で登場し、Arceus（プラチナ期）が通常セットでの最後の収録になった。バトル場にいる同名のポケモンに重ねて使い、元のポケモンのワザやポケパワーもそのまま使える。ポケモンexと同じく縁がホロ仕様になっているのも特徴。バインダーに入っている個々のカードは特定できなかった。",
+      "image_url": "https://archives.bulbagarden.net/media/upload/9/94/ElectivireLVXMysteriousTreasures121.jpg",
+      "image_source": "https://bulbapedia.bulbagarden.net/wiki/LV.X",
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "Bulbapedia: Pokémon LV.X (TCG)",
+          "url": "https://bulbapedia.bulbagarden.net/wiki/LV.X",
+          "note": "英語wiki。LV.Xの仕組みと全カード一覧"
+        },
+        {
+          "name": "Serebii: Pokémon Lv. X",
+          "url": "https://www.serebii.net:443/card/dex/extra/lvx.shtml",
+          "note": "LV.Xカードの一覧（検索結果の掲載のみ、未読）"
+        },
+        {
+          "name": "ポケモンWiki: ポケモンex（第三世代）",
+          "url": "https://wiki.pokemonwiki.com/wiki/%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3ex_(%E7%AC%AC%E4%B8%89%E4%B8%96%E4%BB%A3)",
+          "note": "日本語wiki（開けず未確認）"
         }
       ],
       "highlights": [
-        "VISIONで開かれたベースミュージックのイベント「BASS IN TOKYO」。",
-        "ゲストは東京のネットレーベルTREKKIE TRAXと、所属のMasayoshi Iimori。",
-        "Iimoriは『Break It』EPがSkrillexやDiploの目に留まった実力派。"
+        "ADV期のポケモンexとDP期のLV.Xを、まとめて並べたバインダー。",
+        "LV.Xは同名ポケモンに重ねて使い、元のワザもそのまま使える「レベルアップ」カード。",
+        "exと同じく縁がホロ仕様で、並べるとキラキラが際立つ。"
       ],
-      "related_item_ids": [
-        48,
-        61
-      ]
-    },
-    {
-      "tweet_id": "2124512666748391861",
-      "url": "https://x.com/i/status/2124512666748391861",
-      "posted_on": "2026-11-22",
-      "category": "フィギュア",
-      "title": "初音ミクのフィギュア・ねんどろいど棚",
-      "summary": "棚一面に初音ミクのフィギュア、ねんどろいど、ぬいぐるみを並べた写真の投稿。",
-      "about": "投稿は初音ミクのフィギュアやねんどろいど、ぬいぐるみを棚いっぱいに並べたコレクション写真で、個々の商品名は確認できなかった。ねんどろいどはグッドスマイルカンパニーのデフォルメ可動フィギュアのシリーズ。",
-      "image_url": null,
-      "image_source": null,
-      "where_to_buy": [],
-      "where_to_see": [],
-      "where_collected": [],
-      "highlights": [
-        "初音ミクのフィギュア、ねんどろいど、ぬいぐるみが棚一面にずらり。",
-        "並ぶねんどろいどは、グッドスマイルカンパニーのデフォルメ可動フィギュア。"
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "seen_in_post": "ルギアex・ミュウexなどのポケモンexとガブリアスLV.Xなどを9枚並べたバインダーの写真。",
+      "checked_against_post": "ok",
+      "tweet_images": [
+        "/x-likes/tweet_images/2126793787074847098_1.png"
       ],
-      "related_item_ids": []
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
     },
     {
       "tweet_id": "2126699971080790114",
       "url": "https://x.com/i/status/2126699971080790114",
       "posted_on": "2026-11-28",
       "category": "フィギュア",
+      "related_item_ids": [
+        26,
+        27
+      ],
       "title": "クド（能美クドリャフカ）など銀髪キャラのフィギュア棚",
       "summary": "『リトルバスターズ!』のクドを含む銀髪キャラのフィギュアを並べた棚の写真。",
       "about": "能美クドリャフカ（クド）はKeyの『リトルバスターズ!』シリーズのキャラクターで、写真では銀髪キャラのフィギュアと一緒に並んでいる。写真に写っている個々のフィギュアは特定できなかった。クドの代表的な立体物としては、グッドスマイルカンパニー公式サイトに「ねんどろいど 能美クドリャフカ 冬制服Ver.」（Gift製、原型：阿部雅人、約100mm）が掲載されている。笑顔や「わふー！」顔の表情パーツ、犬耳と尻尾、フリスビー、愛犬ベルカが付属し、初出は2011年6月、再販は2013年7月。",
@@ -2167,29 +535,1948 @@
         "『リトルバスターズ!』のクドを中心に、銀髪キャラのフィギュアを集めた棚。",
         "クドの代表的な立体物には、犬耳と尻尾、愛犬ベルカが付く「ねんどろいど」もある。"
       ],
-      "related_item_ids": [
-        26,
-        27
-      ]
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "seen_in_post": "バニー姿のキャラやクドなど銀髪キャラのフィギュアを並べた棚の写真。",
+      "checked_against_post": "ok",
+      "tweet_images": [
+        "/x-likes/tweet_images/2126699971080790114_1.png"
+      ],
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
     },
     {
-      "tweet_id": "2128365172352065815",
-      "url": "https://x.com/i/status/2128365172352065815",
-      "posted_on": "2026-12-03",
-      "category": "フィギュア",
-      "title": "朝倉涼子フィギュアと星形液晶ゲームの飾り棚",
-      "summary": "『涼宮ハルヒの憂鬱』の朝倉涼子のフィギュアと、銀色の星形の液晶ゲームを並べた棚の写真。",
-      "about": "投稿本文は画像リンクのみで、写っているフィギュアの具体的な商品名や星形液晶ゲームの製品名は特定できなかった。",
+      "tweet_id": "2126137432240214044",
+      "url": "https://x.com/i/status/2126137432240214044",
+      "posted_on": "2026-11-27",
+      "category": "Y2K・平成レトロ",
+      "related_item_ids": [
+        71
+      ],
+      "title": "SEIKOのレトロな掛け時計",
+      "summary": "青い角丸の枠とクリーム色の文字盤を持つ、SEIKOのレトロな掛け時計の写真。",
+      "about": "投稿本文は「NEEEED」と画像リンクのみで、時計の型番や発売年は特定できなかった。",
       "image_url": null,
       "image_source": null,
       "where_to_buy": [],
       "where_to_see": [],
       "where_collected": [],
       "highlights": [],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "seen_in_post": "青い角丸の枠とクリーム色の文字盤のSEIKO掛け時計を、正面・アップ・斜めから撮った4枚の写真。",
+      "checked_against_post": "ok",
+      "tweet_images": [
+        "/x-likes/tweet_images/2126137432240214044_1.png",
+        "/x-likes/tweet_images/2126137432240214044_2.png",
+        "/x-likes/tweet_images/2126137432240214044_3.png",
+        "/x-likes/tweet_images/2126137432240214044_4.png"
+      ],
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2126246033546236302",
+      "url": "https://x.com/i/status/2126246033546236302",
+      "posted_on": "2026-11-27",
+      "category": "ガジェット・制作",
       "related_item_ids": [
-        5
-      ]
+        83
+      ],
+      "title": "篠澤広 × FPGA（ファンアート）",
+      "summary": "『学園アイドルマスター』の篠澤広がFPGAのLUTを手描きで解説するイラスト。",
+      "highlights": [
+        "飛び級で海外の大学を卒業した“神童”アイドル",
+        "特技は物理と数学、体力は極端に低い",
+        "理系キャラがFPGAを語るギャップ"
+      ],
+      "about": "篠澤広は『学園アイドルマスター』の登場人物で、初星学園高等部アイドル科の1年生。声優は川村玲奈。飛び級で海外の大学を卒業した神童という設定で、特技には物理や数学が挙げられている。一方で体力は極端に低く、句読点で区切るような独特の話し方をする。そんな理系キャラが、FPGAのLUT（ルックアップテーブル）を手描きで解説するという組み合わせのイラスト。作者や掲載元は今回確認できなかった。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "ピクシブ百科事典「篠澤広」",
+          "url": "https://dic.pixiv.net/a/篠澤広",
+          "note": "キャラクター事典"
+        }
+      ],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "seen_in_post": "篠澤広がLUTやSwitch matrixなどFPGAの仕組みを手描きで解説するイラスト。",
+      "checked_against_post": "ok",
+      "tweet_images": [
+        "/x-likes/tweet_images/2126246033546236302_1.png"
+      ],
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2126055730134634915",
+      "url": "https://x.com/i/status/2126055730134634915",
+      "posted_on": "2026-11-26",
+      "category": "音楽（レコード・CD）",
+      "related_item_ids": [
+        52
+      ],
+      "title": "Aphex Twinロゴ形のテールランプ",
+      "summary": "Aphex Twinのロゴの形をしたテールランプの画像を紹介する投稿。",
+      "highlights": [
+        "1991年にポール・ニコルソンが手描きしたロゴ",
+        "円定規と定規で描かれた形の仕様書も公開"
+      ],
+      "about": "投稿はAphex Twinのロゴの形をしたテールランプの画像です。元になったロゴはグラフィックデザイナーのポール・ニコルソンが1991年末に円定規と定規を使って手描きしたもので、のちに本人のスタジオNumber 3が、出回る不正確な版を正すため構造の仕様を公開しました。テールランプ自体の製作者や車種は今回確認できていません。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "Mixmag: Check out specifications for the Aphex Twin logo",
+          "url": "https://mixmag.net/read/check-out-specifications-for-aphex-twins-logo-news",
+          "note": "ロゴの由来と仕様の記事"
+        },
+        {
+          "name": "Logo Design Love: Aphex Twin",
+          "url": "https://www.logodesignlove.com/aphex-twin",
+          "note": "ロゴデザインの記事（未閲覧・検索結果）"
+        }
+      ],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "seen_in_post": "Aphex Twinのロゴの形をした車のテールランプの写真。",
+      "checked_against_post": "ok",
+      "tweet_images": [
+        "/x-likes/tweet_images/2126055730134634915_1.png"
+      ],
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2125397978148155613",
+      "url": "https://x.com/i/status/2125397978148155613",
+      "posted_on": "2026-11-25",
+      "category": "ゼロ年代美少女ゲーム",
+      "related_item_ids": [
+        28
+      ],
+      "title": "鷲宮・柊つかさ像（サンタ衣装）",
+      "summary": "久喜市観光協会が、鷲宮の柊つかさ像がサンタクロース衣装に着替えたと紹介した投稿。",
+      "highlights": [
+        "らき☆すたの聖地・鷲宮の冬の装い",
+        "赤い靴下の巾着と星形リースを手にしたサンタ姿"
+      ],
+      "about": "投稿は久喜市観光協会によるもので、アニメ『らき☆すた』の柊つかさ像がサンタクロースの衣装に着替え、大きな赤い靴下の巾着と星形のリースを持っていると伝えています。舞台の鷲宮神社（埼玉県久喜市）は、アニメで柊姉妹が巫女を務める神社のモデルとなり、2007年の雑誌記事をきっかけにファンの聖地巡礼が広がりました。2008年からは土師祭で「らき☆すた神輿」が担がれ、2010年の上海万博にも登場しています。像そのものの設置時期や場所の詳細は、今回開いたページでは確認できませんでした。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [
+        {
+          "name": "鷲宮神社（埼玉県久喜市）",
+          "url": "https://en.wikipedia.org/wiki/Washinomiya_Shrine",
+          "note": "聖地。像は鷲宮地区（詳細な設置場所は未確認）"
+        }
+      ],
+      "where_collected": [
+        {
+          "name": "Wikipedia「Washinomiya Shrine」",
+          "url": "https://en.wikipedia.org/wiki/Washinomiya_Shrine",
+          "note": "らき☆すたとの関わりの解説（保存版）"
+        },
+        {
+          "name": "ニコニコ大百科「鷲宮神社」",
+          "url": "https://dic.nicovideo.jp/a/%E9%B7%B2%E5%AE%AE%E7%A5%9E%E7%A4%BE",
+          "note": "聖地化の経緯（保存版）"
+        }
+      ],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "tweet_images": [
+        "/x-likes/tweet_images/2125397978148155613_1.png",
+        "/x-likes/tweet_images/2125397978148155613_2.png",
+        "/x-likes/tweet_images/2125397978148155613_3.png",
+        "/x-likes/tweet_images/2125397978148155613_4.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "赤いサンタ衣装を着て靴下の巾着と星形リースを持つ柊つかさ像の写真4枚。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2124512666748391861",
+      "url": "https://x.com/i/status/2124512666748391861",
+      "posted_on": "2026-11-22",
+      "category": "フィギュア",
+      "related_item_ids": [],
+      "title": "初音ミクのフィギュア・ねんどろいど棚",
+      "summary": "棚一面に初音ミクのフィギュア、ねんどろいど、ぬいぐるみを並べた写真の投稿。",
+      "about": "投稿は初音ミクのフィギュアやねんどろいど、ぬいぐるみを棚いっぱいに並べたコレクション写真で、個々の商品名は確認できなかった。ねんどろいどはグッドスマイルカンパニーのデフォルメ可動フィギュアのシリーズで、同社の楽天市場店は公式ショップとして「初音ミク特集」のカテゴリを設けている。確認時点ではそこで「ぬいぐるみ 初音ミク Digital Stars 2024 Ver.」が5,500円で掲載されていた。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [
+        {
+          "name": "GOOD SMILE STORE 楽天市場店（グッドスマイルカンパニー公式）",
+          "url": "https://www.rakuten.co.jp/goodsmilestore/",
+          "price": null,
+          "currency": "JPY",
+          "checked_on": "2026-12-15",
+          "note": "公式ショップ。初音ミク特集カテゴリあり（例：ぬいぐるみ 初音ミク Digital Stars 2024 Ver. 5,500円）。投稿の個別商品は未特定"
+        }
+      ],
+      "where_to_see": [],
+      "where_collected": [],
+      "highlights": [
+        "初音ミクのフィギュア、ねんどろいど、ぬいぐるみが棚一面にずらり。",
+        "並ぶねんどろいどは、グッドスマイルカンパニーのデフォルメ可動フィギュア。"
+      ],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "seen_in_post": "棚一面に並んだ初音ミクのフィギュア・ねんどろいど・ぬいぐるみの写真。",
+      "checked_against_post": "ok",
+      "tweet_images": [
+        "/x-likes/tweet_images/2124512666748391861_1.png"
+      ],
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2123814432702947785",
+      "url": "https://x.com/i/status/2123814432702947785",
+      "posted_on": "2026-11-20",
+      "category": "ガジェット・制作",
+      "related_item_ids": [
+        79,
+        80
+      ],
+      "title": "Teenage Engineering EP/BC-1（CDプレーヤー）",
+      "summary": "Teenage EngineeringのCDプレーヤーEP/BC-1で、テンキー入力、3つのCUEボタン、50〜150%のテンポ変更、むき出しで回るディスクを見せる動画の投稿。",
+      "about": "EP/BC-1は、スウェーデンのTeenage Engineeringが初めて手がけたCDプレーヤーで、「Broadcast Series」の第1弾となるポータブル機です。本体上面でディスクがむき出しのまま回るデザインで、HYPEBEASTはCDプレーヤーよりターンテーブルに近い見た目だと評しています。ビートマッチ用のバリスピードダイヤル、テンポに同期した出力、Bluetooth／Auracastでのストリーミング、ヘッドホン端子、USB-C充電を備え、音楽CDのリッピングにも対応します。公式ページでは、タイムストレッチ、デジタルVUメーター、ライン出力、テンポシンク出力、データディスクの読み込みなども紹介されています。HYPEBEASTの記事では価格は329米ドルとされ、公式ダウンロードページには2026年11月20日付のOS 1.0.3が公開されています。",
+      "image_url": "https://assets.teenage.engineering/_img/6b001470726cdf59ea2eaa8c_1024.webp",
+      "image_source": "https://teenage.engineering/products/bc-1",
+      "where_to_buy": [
+        {
+          "name": "teenage engineering 公式 EP/BC-1",
+          "url": "https://teenage.engineering/products/bc-1",
+          "price": null,
+          "currency": "USD",
+          "checked_on": "2026-12-15",
+          "note": "公式製品ページ（価格・在庫表示なし、保存コピー。HYPEBEASTによると329ドル）"
+        }
+      ],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "HYPEBEAST「Teenage Engineering Unveils the EP/BC-1 as Its First-Ever CD Player」",
+          "url": "https://hypebeast.com/2026/11/teenage-engineering-ep-bc-1-first-ever-cd-player-release-info",
+          "note": "発表ニュース（保存コピー）"
+        },
+        {
+          "name": "teenage engineering EP/BC-1 ダウンロード",
+          "url": "https://teenage.engineering/downloads/bc-1",
+          "note": "公式ファームウェア配布ページ"
+        }
+      ],
+      "highlights": [
+        "Teenage Engineering初のCDプレーヤーで、「Broadcast Series」の第1弾。",
+        "上面でディスクがむき出しで回る姿は、まるでターンテーブル。",
+        "バリスピードダイヤルやテンポ同期出力など、DJ的に遊べる機能がぎっしり。"
+      ],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "tweet_images": [
+        "/x-likes/tweet_images/2123814432702947785_video.png"
+      ],
+      "tweet_media": "video",
+      "seen_in_post": "Teenage Engineering EP/BC-1のテンキー・表示部・CUEボタンと青いディスクが映る動画のサムネイル。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2123752564223271304",
+      "url": "https://x.com/i/status/2123752564223271304",
+      "posted_on": "2026-11-20",
+      "category": "初音ミク・ボカロ",
+      "related_item_ids": [
+        12
+      ],
+      "title": "ミクのフィギュア棚とPCデスク",
+      "summary": "初音ミクのフィギュアを並べた棚と、ミクのグッズで埋め尽くされたPCデスクの写真の投稿。",
+      "highlights": [],
+      "about": "ツイート本文は画像リンクのみで、写っている個々のフィギュアや商品名は本文や要約からは特定できませんでした。初音ミクのフィギュアをコレクションした棚とデスク周りを見せる投稿です。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "seen_in_post": "ミクのフィギュアが並ぶ棚と、ミクのぬいぐるみやグッズに囲まれたPCデスクの写真2枚。",
+      "checked_against_post": "ok",
+      "tweet_images": [
+        "/x-likes/tweet_images/2123752564223271304_1.png",
+        "/x-likes/tweet_images/2123752564223271304_2.png"
+      ],
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2123386305077780792",
+      "url": "https://x.com/i/status/2123386305077780792",
+      "posted_on": "2026-11-19",
+      "category": "本・漫画",
+      "related_item_ids": [
+        34
+      ],
+      "title": "『アビスマル』×秋葉原 COMIC ZIN 店頭ジャック",
+      "summary": "こかむもの漫画『アビスマル』単行本2巻の発売を記念して、秋葉原の書店COMIC ZINの店頭が約2か月アビスマル仕様になるという告知。",
+      "about": "『アビスマル』はこかむもの漫画で、KADOKAWAの青騎士コミックスから出ている。舞台は吸血鬼の七姉妹が覇権を争う悪夢の世界「ルシルスタ」。持ち主の歪んだ認識を現実に変える概念兵器「魔獣の数式」をめぐって、末妹シオンが人狼の伯爵から数式を奪う任務の途中、ゾンビやフランケンシュタインの特徴を持つキメラの少女・まろまと出会う、というダークファンタジー。電子の分冊版も配信されている（分冊版2は2026年1月20日配信）。COMIC ZINでの店頭掲出は投稿によれば約2か月で、年末年始に見に行ける。単行本2巻の商品ページは今回確認できなかった。",
+      "image_url": "https://cdn.kdkw.jp/cover_1000/302601/302601000394.webp",
+      "image_source": "https://www.kadokawa.co.jp/product/302601000394/",
+      "where_to_buy": [
+        {
+          "name": "KADOKAWA公式「アビスマル【分冊版】2」",
+          "url": "https://www.kadokawa.co.jp/product/302601000394/",
+          "price": null,
+          "currency": "JPY",
+          "checked_on": "2026-12-15",
+          "note": "電子分冊版（単行本の分割、価格の表示なし）"
+        },
+        {
+          "name": "めちゃコミック「アビスマル【分冊版】」",
+          "url": "https://comic.k-manga.jp/title/237050/pv",
+          "price": 0,
+          "currency": "JPY",
+          "checked_on": "2026-12-15",
+          "note": "電子分冊版。1〜3話は0pt、4話以降100pt"
+        }
+      ],
+      "where_to_see": [],
+      "where_collected": [],
+      "highlights": [
+        "秋葉原のCOMIC ZINの店頭が、約2か月『アビスマル』一色に。",
+        "吸血鬼の七姉妹が覇権を争う悪夢の世界「ルシルスタ」が舞台のダークファンタジー。",
+        "末妹シオンとキメラの少女・まろまの出会いが物語を動かす。"
+      ],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "tweet_images": [
+        "/x-likes/tweet_images/2123386305077780792_1.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "書店店頭のガラス扉に貼られた『アビスマル』2巻の大型ポスターの写真。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2123234532128383379",
+      "url": "https://x.com/i/status/2123234532128383379",
+      "posted_on": "2026-11-19",
+      "category": "笑い・ネット文化",
+      "related_item_ids": [
+        88
+      ],
+      "title": "匿名ラジオ #542 ゲスト：ぽこピー",
+      "summary": "VTuberのピーナッツくんが、ぽこピーとして『匿名ラジオ』にゲスト出演した喜びを伝える投稿です。",
+      "highlights": [
+        "ARuFaとダ・ヴィンチ・恐山の人気ネットラジオ",
+        "久々の外部ゲスト回は#542",
+        "10周年記念本での対談がきっかけ"
+      ],
+      "about": "『匿名ラジオ』は、オモコロのライターARuFaとダ・ヴィンチ・恐山が2016年から毎週木曜に配信しているネットラジオです。2026年11月19日配信の#542「外部ゲストを呼んでみよう！VTuber『ぽこピー』！」には、甲賀流忍者！ぽんぽことオシャレになりたい！ピーナッツくんのコンビ・ぽこピーが出演し、久しぶりのゲスト回となりました。2026年に10周年を迎えた番組の記念本（160ページ、オモコロストアで販売）にぽこピーとの対談が収録されており、そこで意気投合したことが今回の出演につながっています。",
+      "image_url": "https://img.kai-you.net/storage/2026/11/4501d3dd-8276-46fd-b9fc-6dce9401db74/jpg/tokumei_pokopea.jpg",
+      "image_source": "https://kai-you.net/article/97196",
+      "where_to_buy": [],
+      "where_to_see": [
+        {
+          "name": "YouTube 匿名ラジオ #542",
+          "url": "https://www.youtube.com/watch?v=i2b3Wr9bBic",
+          "note": "YouTube公式（記事内のリンク、未開封）"
+        },
+        {
+          "name": "匿名ラジオ YouTubeチャンネル",
+          "url": "https://www.youtube.com/@tokumei_radio",
+          "note": "公式配信（記事内のリンク、未開封）"
+        },
+        {
+          "name": "KAI-YOU 出演ニュース",
+          "url": "https://kai-you.net/article/97196",
+          "note": "ニュース記事（保存済みコピーで確認）"
+        }
+      ],
+      "where_collected": [
+        {
+          "name": "KAI-YOU 10周年記念本の告知記事",
+          "url": "https://kai-you.net/article/95714",
+          "note": "記念本の情報（検索結果より）"
+        }
+      ],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "tweet_images": [],
+      "tweet_media": "none",
+      "seen_in_post": "本文とオモコロの匿名ラジオ告知の引用のみで、投稿自体に画像はない。",
+      "media_matches_entry": "unsure"
+    },
+    {
+      "tweet_id": "2123419953688932540",
+      "url": "https://x.com/i/status/2123419953688932540",
+      "posted_on": "2026-11-19",
+      "category": "本・漫画",
+      "related_item_ids": [
+        34
+      ],
+      "title": "こかむも『アビスマル』2巻（アニメ化の帯付き）",
+      "summary": "漫画家こかむもさんが自作の単行本2巻の書影を公開したツイート。",
+      "highlights": [],
+      "about": "こかむもさん本人が単行本2巻の書影を公開した投稿。今回の調べでは作品名や出版社を確認できるページが見つからず、詳しい情報は分からなかった。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "seen_in_post": "アニメ化の帯が付いた『アビスマル』2巻の単行本を机に置いた写真。",
+      "checked_against_post": "fixed",
+      "tweet_images": [
+        "/x-likes/tweet_images/2123419953688932540_1.png"
+      ],
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2123468774066344262",
+      "url": "https://x.com/i/status/2123468774066344262",
+      "posted_on": "2026-11-19",
+      "category": "ゼロ年代美少女ゲーム",
+      "related_item_ids": [
+        21,
+        25
+      ],
+      "title": "ToHeartキャラのSkeb納品イラスト",
+      "summary": "ToHeartのキャラクターを描いたSkebの依頼納品イラスト。",
+      "highlights": [],
+      "about": "依頼制のイラストサービスSkebで受けた、ToHeartのキャラクターのイラストの納品報告です。描き手は「ToHeart作品だとまずみることのない癖毛」が楽しかったと書いていますが、どのキャラクターか、描き手が誰かは本文からは特定できませんでした。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "tweet_images": [
+        "/x-likes/tweet_images/2123468774066344262_1.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "茶髪ショートの女の子を複数の服装・ポーズで描いたイラスト。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2123069888977604781",
+      "url": "https://x.com/i/status/2123069888977604781",
+      "posted_on": "2026-11-18",
+      "category": "笑い・ネット文化",
+      "related_item_ids": [
+        88
+      ],
+      "title": "匿名ラジオ #542「外部ゲストを呼んでみよう！VTuber『ぽこピー』！」",
+      "summary": "ARuFaとダ・ヴィンチ・恐山の匿名ラジオ第542回に、VTuberぽこピーがゲスト出演した回の告知ツイート。",
+      "about": "オモコロのARuFaとダ・ヴィンチ・恐山によるネットラジオ「匿名ラジオ」の第542回で、2026年11月19日に公開されました。ゲストは滋賀県甲賀市出身のVTuberコンビ「ぽこピー」（甲賀流忍者！ぽんぽこ、おしゃれになりたい！ピーナッツくん）です。KAI-YOUの記事によると、書籍での対談をきっかけに意気投合したことが出演につながったとされています。番組はYouTubeの匿名ラジオ公式チャンネルとオモコロで公開されています。",
+      "image_url": "https://img.kai-you.net/storage/2026/11/4501d3dd-8276-46fd-b9fc-6dce9401db74/jpg/tokumei_pokopea.jpg",
+      "image_source": "https://kai-you.net/article/97196",
+      "where_to_buy": [],
+      "where_to_see": [
+        {
+          "name": "YouTube（匿名ラジオ #542）",
+          "url": "https://www.youtube.com/watch?v=i2b3Wr9bBic",
+          "note": "YouTube公式配信"
+        },
+        {
+          "name": "匿名ラジオ YouTubeチャンネル",
+          "url": "https://www.youtube.com/@tokumei_radio",
+          "note": "公式チャンネル"
+        }
+      ],
+      "where_collected": [
+        {
+          "name": "KAI-YOU 記事",
+          "url": "https://kai-you.net/article/97196",
+          "note": "出演経緯を伝えるニュース記事"
+        }
+      ],
+      "highlights": [
+        "匿名ラジオに、VTuberコンビ「ぽこピー」がゲストで登場。",
+        "書籍での対談をきっかけに意気投合したのが出演のきっかけ。",
+        "ARuFaとダ・ヴィンチ・恐山との異色の顔合わせ。"
+      ],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "tweet_images": [
+        "/x-likes/tweet_images/2123069888977604781_card.png"
+      ],
+      "tweet_media": "card",
+      "seen_in_post": "ARuFaと恐山が向き合う『匿名ラジオ』のロゴ入りサムネイル（リンクカード）。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2122255536590819486",
+      "url": "https://x.com/i/status/2122255536590819486",
+      "posted_on": "2026-11-16",
+      "category": "フィギュア",
+      "related_item_ids": [
+        9
+      ],
+      "title": "トロ鍋（どこでもいっしょ）",
+      "summary": "寒くなった日の夕飯として「トロ鍋」を紹介する #どこでもいっしょ の投稿。",
+      "highlights": [
+        "1999年発売の『どこでもいっしょ』から続く人気キャラクター、トロ",
+        "今も公式グッズが展開されるロングセラーIP"
+      ],
+      "about": "『どこでもいっしょ』は、ビサイドが開発しソニー・コンピュータエンタテインメント（現ソニー・インタラクティブエンタテインメント）が発売したPlayStation用ソフトで、1999年7月22日に発売されました。プレイヤーが言葉を教えてコミュニケーションするキャラクターとして登場するのがトロです。現在もPlayStation公式サイトでトロの公式グッズが紹介されており、2025年12月中旬にはあえものえあり先生描き起こしの「トロのクリスマスグッズセット」（11,000円・税込）が発売されています。なお、投稿にある「トロ鍋」そのものが商品なのか料理の写真なのかは、開いたページでは確認できませんでした。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [
+        {
+          "name": "PlayStation公式 どこでもいっしょ トロのクリスマスグッズセット",
+          "url": "https://www.playstation.com/ja-jp/local/official-products/character-goods/dokodemoissyo/dokodemoissyo-toro-christmas-goods-set/",
+          "note": "公式グッズ情報（トロ鍋とは別の関連グッズ）"
+        }
+      ],
+      "where_collected": [
+        {
+          "name": "ニコニコ大百科「どこでもいっしょ」",
+          "url": "https://dic.nicovideo.jp/a/%E3%81%A9%E3%81%93%E3%81%A7%E3%82%82%E3%81%84%E3%81%A3%E3%81%97%E3%82%87",
+          "note": "wiki（保存版コピーで確認）"
+        }
+      ],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "tweet_images": [
+        "/x-likes/tweet_images/2122255536590819486_1.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "土鍋の中にトロのぬいぐるみがぎっしり詰まった写真。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2121474506149748751",
+      "url": "https://x.com/i/status/2121474506149748751",
+      "posted_on": "2026-11-14",
+      "category": "レトロゲーム",
+      "related_item_ids": [
+        76
+      ],
+      "title": "2000年代ゲームのパッケージ背表紙（初代Xbox・ゲームキューブなど）",
+      "summary": "初代Xboxやゲームキューブなど、2000年代のゲームのパッケージ背表紙がずらりと並ぶ写真。",
+      "about": "ツイートの本文はリンクだけで、写真に写っている個々のタイトルや、誰のコレクションかは特定できなかった。分かっているのは、初代Xboxやニンテンドーゲームキューブなど2000年代のソフトのパッケージ背表紙が並ぶ写真だという点までである。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [],
+      "highlights": [],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "seen_in_post": "初代Xbox・Wii・ゲームキューブなどのゲームパッケージ背表紙が並ぶ画像（全20枚のうち表示部分）。",
+      "checked_against_post": "ok",
+      "tweet_images": [
+        "/x-likes/tweet_images/2121474506149748751_1.png"
+      ],
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2121468014763946104",
+      "url": "https://x.com/i/status/2121468014763946104",
+      "posted_on": "2026-11-14",
+      "category": "初音ミク・ボカロ",
+      "related_item_ids": [
+        10,
+        11
+      ],
+      "title": "KEIによるVOCALOID2 初音ミクの初期デザイン資料",
+      "summary": "イラストレーターKEIが描いたVOCALOID2『初音ミク』の初期デザインを紹介するページを共有した投稿です。",
+      "highlights": [
+        "最初に描いたツインテール案がそのまま採用",
+        "没になったポニーテール案は後に『初音ミク if』として復活",
+        "2007年8月31日、キャラクター・ボーカル・シリーズ第1弾として発売"
+      ],
+      "about": "初音ミクは、クリプトン・フューチャー・メディアが2007年8月31日に発売したVOCALOID2の歌声合成ソフトで、キャラクター・ボーカル・シリーズの第1弾です。キャラクターの原案を担当したのはイラストレーターのKEI。KEIはクリプトンに複数のデザイン案を出しましたが、最初に描いたツインテール案に手応えを感じており、それがそのまま採用されたとピクシブ百科事典は伝えています。一方で採用されなかったポニーテール案は、のちにイベント『初音ミク・クロニクル』で『初音ミク if』としてリメイクされました。今や定番のあのシルエットが生まれる前の試行錯誤を知ることができる資料です。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "ピクシブ百科事典「初音ミク」",
+          "url": "https://dic.pixiv.net/a/初音ミク",
+          "note": "wiki（デザインの経緯を記載）"
+        }
+      ],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "seen_in_post": "本に載ったVOCALOID2初音ミクのイラストやMMDモデル年表のページの写真（全8枚のうち4枚）。",
+      "checked_against_post": "ok",
+      "tweet_images": [
+        "/x-likes/tweet_images/2121468014763946104_1.png",
+        "/x-likes/tweet_images/2121468014763946104_2.png",
+        "/x-likes/tweet_images/2121468014763946104_3.png",
+        "/x-likes/tweet_images/2121468014763946104_4.png"
+      ],
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2120359715645632893",
+      "url": "https://x.com/i/status/2120359715645632893",
+      "posted_on": "2026-11-11",
+      "category": "ちいかわ・マスコット",
+      "related_item_ids": [
+        94
+      ],
+      "title": "『みんくるバスにのる』Tシャツ",
+      "summary": "都営バスのマスコット「みんくる」の絵本『みんくるバスにのる』のデザインを使ったTシャツの発売告知に反応した投稿。",
+      "highlights": [
+        "都営バスのマスコット「みんくる」",
+        "絵本は田渕周平・麦田文平、フレーベル館",
+        "全21パターンのTシャツ、2,800円"
+      ],
+      "about": "みんくるは東京都交通局のマスコットキャラクターで、1999年に都営バス75周年を記念した一般公募で選ばれました。名前は「みんなのくるま」「都民の車」に由来します。絵本『みんくるバスにのる』は田渕周平さんと麦田文平さんの作で、フレーベル館から出ています。2026年12月4日には書籍単体版（1,980円）と第2弾『みんくるむかしのバスにのる』（2,640円）が発売されました。この絵本のデザインを使ったTシャツは2026年12月上旬発売予定で、7種類のデザインが各3色の全21パターン、価格は2,800円、制作はediTです。",
+      "image_url": "https://cdn.bestcalendar.jp/press-release-images/165200/1-large.webp",
+      "image_source": "https://bestcalendar.jp/press/165200",
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "ベストカレンダー プレスリリース",
+          "url": "https://bestcalendar.jp/press/165200",
+          "note": "絵本第2弾とTシャツの発売情報"
+        }
+      ],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "seen_in_post": "『みんくるバスにのる』Tシャツ3色と発売日・価格などの告知画像。",
+      "checked_against_post": "ok",
+      "tweet_images": [
+        "/x-likes/tweet_images/2120359715645632893_1.png"
+      ],
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2120525464674738395",
+      "url": "https://x.com/i/status/2120525464674738395",
+      "posted_on": "2026-11-11",
+      "category": "レトロゲーム",
+      "related_item_ids": [
+        75
+      ],
+      "title": "ポケットモンスター エメラルド",
+      "summary": "ゲームボーイアドバンス『ポケットモンスター エメラルド』で殿堂入りしたという投稿。",
+      "highlights": [
+        "ホウエン地方、もう一つの冒険",
+        "最大の追加要素はバトルフロンティア",
+        "国内208万本のヒット"
+      ],
+      "about": "『ポケットモンスター エメラルド』は2004年9月16日に任天堂から発売されたゲームボーイアドバンス用ソフトで、『ルビー・サファイア』のマイナーチェンジ版です。アクア団とマグマ団の両方が敵となり、チャンピオンはミクリに交代、レックウザも捕まえられます。殿堂入り後の最大の追加要素がバトルタワーを含む7施設の「バトルフロンティア」です。出荷は国内208万本、世界680万本（2022年12月時点）。",
+      "image_url": "https://www.nintendo.co.jp/n08/bpej/top_01.jpg",
+      "image_source": "https://www.nintendo.co.jp/n08/bpej/index.html",
+      "where_to_buy": [],
+      "where_to_see": [
+        {
+          "name": "任天堂 公式サイト",
+          "url": "https://www.nintendo.co.jp/n08/bpej/index.html",
+          "note": "公式紹介ページ（発売当時の希望小売価格3,619円・税別）"
+        }
+      ],
+      "where_collected": [
+        {
+          "name": "ポケモンWiki「ポケットモンスターエメラルド」",
+          "url": "https://wiki.pokemonwiki.com/wiki/%E3%83%9D%E3%82%B1%E3%83%83%E3%83%88%E3%83%A2%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%BC%E3%82%A8%E3%83%A1%E3%83%A9%E3%83%AB%E3%83%89",
+          "note": "ファンwiki"
+        },
+        {
+          "name": "Bulbapedia: Pokémon Emerald Version",
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Emerald",
+          "note": "英語ファンwiki（未閲覧・検索結果）"
+        }
+      ],
+      "issue_title": "2026年11月号",
+      "issue_month": "2026-11",
+      "tweet_images": [
+        "/x-likes/tweet_images/2120525464674738395_1.png",
+        "/x-likes/tweet_images/2120525464674738395_2.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "ゲームボーイアドバンスSPのでんどういり画面と本体・カセットケースの写真2枚。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2115641112144798097",
+      "url": "https://x.com/i/status/2115641112144798097",
+      "posted_on": "2026-10-29",
+      "category": "本・漫画",
+      "related_item_ids": [
+        34
+      ],
+      "title": "アビスマル（こかむも）2巻",
+      "summary": "漫画『アビスマル』2巻の表紙が公開され、そのかっこよさに反応した投稿。",
+      "highlights": [
+        "7人の吸血鬼姉妹が覇権を争う悪夢の世界",
+        "持ち主の歪んだ認識を現実にする概念兵器「獣式」",
+        "末っ子シオンとキメラの少女マロマの出会い"
+      ],
+      "about": "『アビスマル』はこかむもによる漫画で、KADOKAWAの青騎士コミックスから刊行されているSF・ファンタジー作品です。舞台は7人の吸血鬼姉妹が覇権を争う悪夢の世界「ルシルスタ」。鍵を握るのは、持ち主の歪んだ認識を現実にする概念兵器「獣式（ビーストフォーミュラ）」です。最弱の末っ子シオンは、人狼の伯爵から獣式を奪う任務の途中で、自分は人間だと言い張るゾンビやフランケンシュタインの特徴を持つキメラの少女マロマと出会います。電子書店のコミックシーモア（k-manga）では、単行本を分割した分冊版が配信されています。投稿で触れている単行本2巻の帯の内容は確認できませんでした。",
+      "image_url": "https://cf.image-cdn.k-manga.jp/cover_320/23/237050/b237050_1_320.jpg",
+      "image_source": "https://comic.k-manga.jp/title/237050/pv",
+      "where_to_buy": [
+        {
+          "name": "コミックシーモア（分冊版2巻）",
+          "url": "https://comic.k-manga.jp/title/237050/vol/2",
+          "price": null,
+          "currency": "JPY",
+          "checked_on": "2026-12-15",
+          "note": "電子・分冊版。2巻は0pt（無料）表示。分冊版は25巻まで配信"
+        },
+        {
+          "name": "コミックシーモア（作品ページ）",
+          "url": "https://comic.k-manga.jp/title/237050/pv",
+          "price": null,
+          "currency": "JPY",
+          "checked_on": "2026-12-15",
+          "note": "電子・分冊版。1〜3巻0pt、4〜10巻は各100pt"
+        }
+      ],
+      "where_to_see": [],
+      "where_collected": [],
+      "issue_title": "2026年10月号",
+      "issue_month": "2026-10",
+      "tweet_images": [
+        "/x-likes/tweet_images/2115641112144798097_1.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "こかむも『アビスマル』2巻の表紙画像（銀髪の少女と赤いリボン、「アニメ化決定!!」の帯）。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2115451019404398928",
+      "url": "https://x.com/i/status/2115451019404398928",
+      "posted_on": "2026-10-28",
+      "category": "ポケカ",
+      "related_item_ids": [
+        40
+      ],
+      "title": "プテラex 英語版カード（EX Sandstorm 94/100）",
+      "summary": "英語版ポケモンカード「Aerodactyl ex」（EX Sandstorm 94/100）の写真と、イラスト部分の拡大画像。",
+      "about": "画像のカードは英語版の「Aerodactyl ex」で、カード下部に94/100、©2003、イラストレーターHikaru Koikeの表記がある。Bulbapediaによると、これは英語版拡張パック「EX Sandstorm」の94/100で、日本語版では「マグマVSアクア ふたつの野望」の055/080にあたる同じイラストのカード。HP100で、ポケボディー「Primal Lock（げんしのはどう）」、ワザ「Supersonic（ちょうおんぱ）」「Wing Attack（つばさでうつ）」を持つ。投稿文は「prehistoric」のみ。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [
+        {
+          "name": "Bulbapedia（Aerodactyl ex EX Sandstorm 94）",
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Aerodactyl_ex_(EX_Sandstorm_94)",
+          "note": "英語版・日本語版の収録弾、番号、ワザの情報"
+        }
+      ],
+      "where_collected": [],
+      "highlights": [
+        "英語版 EX Sandstorm 94/100（日本語版はマグマVSアクア ふたつの野望 055/080）",
+        "イラストはHikaru Koike",
+        "ポケボディー「Primal Lock」は相手のポケモンのどうぐを使えなくする効果"
+      ],
+      "issue_title": "2026年10月号",
+      "issue_month": "2026-10",
+      "seen_in_post": "英語版ポケモンカード「Aerodactyl ex」の写真と、そのイラスト部分の拡大画像。",
+      "checked_against_post": "fixed",
+      "tweet_images": [
+        "/x-likes/tweet_images/2115451019404398928_1.png",
+        "/x-likes/tweet_images/2115451019404398928_2.png"
+      ],
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2115398184117682328",
+      "url": "https://x.com/i/status/2115398184117682328",
+      "posted_on": "2026-10-28",
+      "category": "フィギュア",
+      "related_item_ids": [
+        9
+      ],
+      "title": "初音ミク×トロ（イラスト）",
+      "summary": "ソニーのキャラクター・トロが初音ミクの衣装を着たコラボ風のイラストを紹介する投稿。",
+      "highlights": [],
+      "about": "トロが初音ミクの衣装をまとった「初音ミク x トロ」の絵を紹介した投稿です。今回の調査では、この絵の作者や公式コラボ商品かどうかを確認できるページは見つかりませんでした。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [],
+      "issue_title": "2026年10月号",
+      "issue_month": "2026-10",
+      "seen_in_post": "初音ミクの衣装を着たトロのイラスト。",
+      "checked_against_post": "ok",
+      "tweet_images": [
+        "/x-likes/tweet_images/2115398184117682328_1.png"
+      ],
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2115046573445144618",
+      "url": "https://x.com/i/status/2115046573445144618",
+      "posted_on": "2026-10-27",
+      "category": "lain・ワイヤード",
+      "related_item_ids": [
+        29
+      ],
+      "title": "『NHKにようこそ！』中原岬のアクスタ（幻想美術書の棚に飾った写真）",
+      "summary": "『NHKにようこそ！』のヒロイン岬のアクリルスタンドを、ミュシャやlainの本など幻想美術書の棚に飾った写真のツイート。",
+      "about": "『NHKにようこそ！』は滝本竜彦の小説で、2002年1月に角川書店から刊行され、表紙イラストは安倍吉俊が手がけました。大岩ケンヂ作画で漫画化（月刊少年エース、全8巻）され、2006年7月から12月にはGONZO制作で全24話のTVアニメも放送されています。中原岬は、ひきこもりの主人公・佐藤達広の前に現れ、毎日のカウンセリングの“契約”を持ちかける謎めいた少女です。写真のアクリルスタンドの商品名や発売元は確認できませんでした。安倍吉俊の絵がつなぐ形で、lain関連書と並べた棚づくりが見どころです。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [
+        {
+          "name": "ネットオフ（原作小説 単行本・中古）",
+          "url": "https://www.netoff.co.jp/detail/0001184156/",
+          "price": 1150,
+          "currency": "JPY",
+          "checked_on": "2026-12-15",
+          "note": "中古。入荷メール・予約の受付表示で、在庫なしの可能性あり。アクスタ自体の販売ページは未発見"
+        }
+      ],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "Wikipedia: NHK ni Youkoso!",
+          "url": "https://en.wikipedia.org/wiki/NHK_ni_Youkoso!",
+          "note": "作品解説（保存版コピー）"
+        }
+      ],
+      "highlights": [
+        "『NHKにようこそ！』のヒロイン・中原岬のアクスタを、幻想美術書の棚に。",
+        "ミュシャやlainの本と並ぶ、安倍吉俊の絵がつなぐ棚づくり。",
+        "岬は、ひきこもりの主人公にカウンセリングの“契約”を持ちかける謎めいた少女。"
+      ],
+      "issue_title": "2026年10月号",
+      "issue_month": "2026-10",
+      "seen_in_post": "美術書（ミュシャ、lainのビジュアルブック等）の棚の前に飾られたセーラー服の少女のアクリルスタンドの写真。",
+      "checked_against_post": "ok",
+      "tweet_images": [
+        "/x-likes/tweet_images/2115046573445144618_1.png"
+      ],
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2114741097041903688",
+      "url": "https://x.com/i/status/2114741097041903688",
+      "posted_on": "2026-10-26",
+      "category": "初音ミク・ボカロ",
+      "related_item_ids": [
+        13,
+        15
+      ],
+      "title": "車を運転する初音ミクのイラスト",
+      "summary": "必死の表情で車を運転する初音ミクと、助手席の鏡音レン、後部座席の鏡音リンと赤い髪のキャラクターを描いたイラスト。",
+      "highlights": [],
+      "about": "車内の運転席側から見た構図で、初音ミクが険しい表情でハンドルを握り、助手席では鏡音レンが手すりにつかまって驚いた顔をしている。後部座席には鏡音リンと、赤い髪のキャラクター（重音テトとみられるが確認はしていない）が乗っている。投稿本文に文字はなく、作者の続く返信は「DAY 87」。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [],
+      "issue_title": "2026年10月号",
+      "issue_month": "2026-10",
+      "seen_in_post": "必死の形相で車を運転する初音ミクと、助手席の鏡音レン、後部座席の鏡音リンと赤髪キャラのイラスト。",
+      "checked_against_post": "fixed",
+      "tweet_images": [
+        "/x-likes/tweet_images/2114741097041903688_1.png"
+      ],
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2111789392557899909",
+      "url": "https://x.com/i/status/2111789392557899909",
+      "posted_on": "2026-10-18",
+      "category": "本・漫画",
+      "related_item_ids": [
+        37
+      ],
+      "title": "ぬるめた（2027年TVアニメ化）",
+      "summary": "こかむもの4コマ漫画『ぬるめた』の2027年アニメ化決定を告知する投稿。",
+      "highlights": [
+        "「日常アニメのシンギュラリティ」を掲げるオルタナティブ日常系",
+        "監督は『サイバーパンク エッジランナーズ2』の五十嵐海、TVアニメ初監督",
+        "シリーズ構成に髙橋龍也、制作はソワネ"
+      ],
+      "about": "『ぬるめた』は、こかむもが芳文社「まんがタイムきららMAX」で連載している4コマ漫画で、記事時点で単行本は6巻まで刊行されています。人造人間のくるみと保護者の千秋、さきな、しゆきたちを描く作品で、通常の日常系を大きく踏み越えた「オルタナティブ日常系」と紹介されています。2027年のTVアニメ化が決まり、監督は『サイバーパンク エッジランナーズ2』の監督でTVアニメ初監督となる五十嵐海、シリーズ構成は髙橋龍也、キャラクターデザインは小笠原真、アニメーション制作はソワネが担当します。放送時期の詳細とキャストは未発表です。",
+      "image_url": "https://nlmt-anime.com/assets/og/ogp.jpg",
+      "image_source": "https://nlmt-anime.com/",
+      "where_to_buy": [],
+      "where_to_see": [
+        {
+          "name": "TVアニメ『ぬるめた』公式サイト",
+          "url": "https://nlmt-anime.com/",
+          "note": "公式サイト（2027年放送予定）"
+        }
+      ],
+      "where_collected": [
+        {
+          "name": "KAI-YOU 漫画『ぬるめた』2027年TVアニメ化",
+          "url": "https://kai-you.net/article/96865",
+          "note": "ニュース記事（保存版コピーで確認）"
+        },
+        {
+          "name": "アニメハック（映画.com）ぬるめた",
+          "url": "https://anime.eiga.com/program/113388/",
+          "note": "作品データベース"
+        },
+        {
+          "name": "ニコニコ大百科「ぬるめた」",
+          "url": "https://dic.nicovideo.jp/a/%E3%81%AC%E3%82%8B%E3%82%81%E3%81%9F",
+          "note": "wiki"
+        }
+      ],
+      "issue_title": "2026年10月号",
+      "issue_month": "2026-10",
+      "tweet_images": [
+        "/x-likes/tweet_images/2111789392557899909_1.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "『ぬるめた』のTVアニメ化告知ビジュアル（両手を上げる金髪の少女、「ANIME SERIES COMING IN 2027」）。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2111055681050841394",
+      "url": "https://x.com/i/status/2111055681050841394",
+      "posted_on": "2026-10-16",
+      "category": "笑い・ネット文化",
+      "related_item_ids": [
+        91
+      ],
+      "title": "オモコロチャンネル（永田と原宿のくだり）",
+      "summary": "オモコロチャンネルで、永田と原宿が分かりにくい振りにも息ぴったりで応じる場面を紹介する投稿。",
+      "highlights": [
+        "2019年5月開始のオモコロ公式YouTube",
+        "加藤・恐山・永田・原宿・ARuFaの5人が中心",
+        "原宿は2026年2月に編集長を退任"
+      ],
+      "about": "オモコロチャンネルは、バーグハンバーグバーグが運営するウェブメディア「オモコロ」から生まれたYouTubeチャンネルで、2019年5月10日に最初の動画を公開しました。加藤、恐山、永田、原宿、ARuFaの5人のライターがほぼ毎回出演し、記事の動画化からボードゲームや料理、大会形式の企画へと広がっています。原宿はオモコロの編集長を14年務め、2026年2月20日に退任しました。投稿が紹介している具体的な動画の回は特定できませんでした。",
+      "image_url": "https://omocoro.jp/assets/img/common/og-image.jpg",
+      "image_source": "オモコロ公式サイトのOG画像（投稿の動画はXでセンシティブ表示のため見られず、代わりにチャンネル運営元の公式画像）",
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "ニコニコ大百科: オモコロチャンネル",
+          "url": "https://dic.nicovideo.jp/a/%E3%82%AA%E3%83%A2%E3%82%B3%E3%83%AD%E3%83%81%E3%83%A3%E3%83%B3%E3%83%8D%E3%83%AB",
+          "note": "wiki（保存済みコピーで確認）"
+        },
+        {
+          "name": "ダ・ヴィンチWeb 原宿インタビュー",
+          "url": "https://ddnavi.com/article/1342685/a/2/",
+          "note": "インタビュー記事"
+        }
+      ],
+      "issue_title": "2026年10月号",
+      "issue_month": "2026-10",
+      "tweet_images": [],
+      "tweet_media": "unviewable",
+      "seen_in_post": "「Sensitive Content」表示でXアプリでしか見られず、ブラウザでは内容を確認できなかった。",
+      "media_matches_entry": "unsure"
+    },
+    {
+      "tweet_id": "2105726661337714896",
+      "url": "https://x.com/i/status/2105726661337714896",
+      "posted_on": "2026-10-01",
+      "category": "ポケカ",
+      "related_item_ids": [
+        40,
+        44,
+        45,
+        75
+      ],
+      "title": "Hikaru Koike（ポケモンカードのイラストレーター）",
+      "summary": "ルビサファ（ADV）時代のポケカを多く描いたイラストレーター Hikaru Koike の、黒の強い画風が好きだという投稿。",
+      "about": "Hikaru Koike はポケモンカードゲームとポケモントレーディングフィギュアゲームのイラストレーターとして Bulbapedia に記載されている。Serebii の作者ページによると、再録を含め46枚のカードを担当し、そのうち33枚がEX Ruby and Sapphire から EX Legend Maker までのEX期（日本のADV期にあたる）のカード。担当カードにはレックウザex、グラードンex、カイオーガex、バシャーモex、ジュカインex、ラグラージex、サーナイトex、ボーマンダexなど、当時の看板カードが多い。それ以前にもジムチャレンジ、アクアポリス、スカイリッジ、自動販売機カードなどを手がけている。投稿者の言うとおり、本人の経歴などの情報はデータベース以外ではほとんど見つからなかった。",
+      "image_url": "https://serebii.net/card/th/exdragon/97.jpg",
+      "image_source": "https://serebii.net/card/dex/artist/hikarukoike.shtml",
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "Bulbapedia: Hikaru Koike",
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Hikaru_Koike",
+          "note": "英語wiki。担当セット一覧（保存コピーで確認）"
+        },
+        {
+          "name": "Serebii: Hikaru Koike 担当カード一覧",
+          "url": "https://serebii.net/card/dex/artist/hikarukoike.shtml",
+          "note": "全46枚の担当カードを画像付きで一覧"
+        },
+        {
+          "name": "ポケモンWiki: Hikaru Koike",
+          "url": "https://wiki.pokemonwiki.com/wiki/Hikaru_Koike",
+          "note": "日本語wiki（検索結果の掲載のみ、未読）"
+        },
+        {
+          "name": "PokéWiki (DE): Hikaru Koike",
+          "url": "https://www.pokewiki.de/Hikaru_Koike",
+          "note": "ドイツ語wiki（検索結果の掲載のみ、未読）"
+        }
+      ],
+      "highlights": [
+        "EX期のポケカで、レックウザexやグラードンexなど看板カードを多数担当。",
+        "全46枚のうち33枚がEX期に集中する、ADV期を象徴する描き手。",
+        "黒の強い画風に惹かれるファンがいる一方、経歴はほぼ謎のまま。"
+      ],
+      "issue_title": "2026年10月号",
+      "issue_month": "2026-10",
+      "tweet_images": [
+        "/x-likes/tweet_images/2105726661337714896_1.png",
+        "/x-likes/tweet_images/2105726661337714896_2.png",
+        "/x-likes/tweet_images/2105726661337714896_3.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "EX時代のポケモンexカード（エレブー、ラプラス、プテラ、ボスゴドラ、バシャーモ等）を6枚ずつ並べた写真3枚。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2102631404316291109",
+      "url": "https://x.com/i/status/2102631404316291109",
+      "posted_on": "2026-09-23",
+      "category": "ゼロ年代美少女ゲーム",
+      "related_item_ids": [
+        23
+      ],
+      "title": "駄作（CYCLET）",
+      "summary": "ゲーム『駄作』が euphoria やフラテルニテ、すばらしき日々よりも尖っていると驚く投稿。",
+      "about": "『駄作』はCYCLETが発売したPC向けの18禁ADVで、パッケージ版は2014年11月28日、ダウンロード版は2015年2月27日に発売された。シナリオは桜庭丸男、原画は憂狐が担当している。公式サイトでは「バケモノの、バケモノによる、バケモノのための、ADV」とうたい、どこにでもいそうな仲良し5人組が実はとてつもないバケモノだった、という物語を描く。萌娘百科の解説によれば、いじめや暴力、四肢切断などの過激な描写を含む猟奇系の作品で、1周目の共通ルートの後に各ヒロインの個別ルート、さらに3周目に「純白の救済END」が用意されている。続編としてダウンロード専売の『駄作～アリスとクロエの繋がる日～』（2015年9月25日）もある。公式サイトには2020年6月26日発売のWindows完全対応リマスター版も掲載されている。",
+      "image_url": "https://www.cyc-soft.com/cyclet_pro/dasaku/img/main_l.jpg",
+      "image_source": "http://www.cyc-soft.com/cyclet_pro/dasaku/index.html",
+      "where_to_buy": [],
+      "where_to_see": [
+        {
+          "name": "駄作 公式サイト（CYCLET）",
+          "url": "http://www.cyc-soft.com/cyclet_pro/dasaku/index.html",
+          "note": "公式サイト。PK版6,800円（税別）、DL版4,986円（税込）、リマスター版の案内あり"
+        }
+      ],
+      "where_collected": [
+        {
+          "name": "萌娘百科「駄作」",
+          "url": "https://zh.moegirl.org.cn/ja/%E9%A9%AE%E4%BD%9C",
+          "note": "作品解説wiki（機械翻訳の日本語表示、一部欠落あり）"
+        }
+      ],
+      "highlights": [
+        "「バケモノの、バケモノによる、バケモノのための、ADV」という強烈なキャッチ。",
+        "仲良し5人組が実はとてつもないバケモノだった、という仕掛けの猟奇系作品。",
+        "3周目に用意された「純白の救済END」まで、構成も凝っている。"
+      ],
+      "issue_title": "2026年9月号",
+      "issue_month": "2026-09",
+      "tweet_images": [],
+      "tweet_media": "none",
+      "seen_in_post": "本文のみのテキスト投稿で、画像や動画はない。",
+      "media_matches_entry": "unsure"
+    },
+    {
+      "tweet_id": "2101507286632190332",
+      "url": "https://x.com/i/status/2101507286632190332",
+      "posted_on": "2026-09-20",
+      "category": "ゼロ年代美少女ゲーム",
+      "related_item_ids": [
+        22
+      ],
+      "title": "ドリームクラブZERO R+",
+      "summary": "『ドリームクラブZERO』の家庭用移植版『ドリームクラブZERO R+』が2027年に発売されるという発表。",
+      "highlights": [
+        "2011年のXbox 360版『ドリームクラブZERO』の移植",
+        "新ホストガール3人が加わる予定",
+        "キャラクターデザインは引き続き森沢晴行"
+      ],
+      "about": "『ドリームクラブZERO R+』は、ディースリー・パブリッシャーがTGS2026に合わせて発表した家庭用ゲーム機向けの移植タイトルで、日本で2027年発売予定。元になった『ドリームクラブZERO』は2011年にXbox 360で発売された作品で、初代『ドリームクラブ』の5か月前を舞台にしている。キャラクターデザインはシリーズおなじみの森沢晴行で、発表にあわせて新規イラストも描かれた。オリジナルのキャストに加えて新たなホストガール3人の追加が報じられている。対応機種や「R+」の具体的な内容はまだ明らかになっていない。",
+      "image_url": "https://automaton-media.com/wp-content/uploads/2026/09/20260920-468953-header.jpg",
+      "image_source": "https://automaton-media.com/articles/newsjp/20260920-468953/",
+      "where_to_buy": [],
+      "where_to_see": [
+        {
+          "name": "AUTOMATON（発表記事）",
+          "url": "https://automaton-media.com/articles/newsjp/20260920-468953/",
+          "note": "ニュース記事"
+        },
+        {
+          "name": "Gematsu: Dream Club Zero R+ announced for console",
+          "url": "https://www.gematsu.com/2026/09/dream-club-zero-r-announced-for-console",
+          "note": "英語ニュース（検索結果のみ、未閲覧）"
+        }
+      ],
+      "where_collected": [
+        {
+          "name": "Gematsu ゲームデータベース",
+          "url": "https://www.gematsu.com/games/dream-club-zero-r-plus",
+          "note": "発売情報データベース"
+        },
+        {
+          "name": "Wikipedia: Dream Club Zero",
+          "url": "https://en.wikipedia.org/wiki/Dream_Club_Zero",
+          "note": "原作の解説（検索結果のみ、未閲覧）"
+        }
+      ],
+      "issue_title": "2026年9月号",
+      "issue_month": "2026-09",
+      "tweet_images": [
+        "/x-likes/tweet_images/2101507286632190332_1.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "『ドリームクラブZERO R+』の告知画像（メイド服のホストガールたちとシルエット、「2027年 新装開店 家庭用ゲーム移植決定！」）。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2094281072091725907",
+      "url": "https://x.com/i/status/2094281072091725907",
+      "posted_on": "2026-08-31",
+      "category": "ポケカ",
+      "related_item_ids": [
+        41,
+        46
+      ],
+      "title": "ポケモンカードゲーム 新シリーズ「ex★（イーエックススター）」",
+      "summary": "ポケモンカードゲームで「☆」の付くシリーズが復活すると喜ぶ投稿（2026年8月31日発表の新シリーズ「ex★」）。",
+      "about": "「ex★（イーエックススター）」は、2026年8月31日にポケモンカードゲームの新シリーズ名として発表されました。発表の場は、米サンフランシスコで開かれたポケモンワールドチャンピオンシップス2026の閉会式で流れた映像です。紹介記事によると、映像にはライコウ、エンテイ、スイクンといった金・銀の伝説のポケモンや「メガルカリオZ ex」のカードが映っていました。発売日、製品名、価格はまだ発表されていません。攻略サイトは、2022年のVSTARのように対戦中1回だけ使える強力なワザや特性になる可能性を予想していますが、これは推測です。ツイートの「またこの☆シリーズが復活する」は、過去に☆の付くカードがあったことを指すとみられます。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "ゲームペディア「【ポケカ】新シリーズ「ex★(イーエックススター)」の情報が公開!」",
+          "url": "https://premium.gamepedia.jp/pokeca/archives/24959",
+          "note": "攻略サイトの記事（2026年8月31日、保存コピー）"
+        },
+        {
+          "name": "tinpanblog「ポケカ新シリーズ「ex★」公開|Worlds2026で何が発表?」",
+          "url": "https://tinpanblog.com/pokemon-card-ex-star-new-series-2026/",
+          "note": "ファンブログ記事"
+        }
+      ],
+      "highlights": [
+        "ポケカに☆の付くシリーズが帰ってくる、新シリーズ「ex★」。",
+        "ワールドチャンピオンシップス2026の閉会式映像で発表。",
+        "ライコウ、エンテイ、スイクンや「メガルカリオZ ex」のカードが映像に登場。"
+      ],
+      "issue_title": "2026年8月号",
+      "issue_month": "2026-08",
+      "tweet_images": [
+        "/x-likes/tweet_images/2094281072091725907_1.png",
+        "/x-likes/tweet_images/2094281072091725907_2.png",
+        "/x-likes/tweet_images/2094281072091725907_3.png",
+        "/x-likes/tweet_images/2094281072091725907_4.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "ポケカ「スイクン☆」のカード写真と、ex★ロゴ入りのライコウ・スイクン・エンテイのCGティザー画像。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2092489319026237583",
+      "url": "https://x.com/i/status/2092489319026237583",
+      "posted_on": "2026-08-26",
+      "category": "lain・ワイヤード",
+      "related_item_ids": [
+        29
+      ],
+      "title": "lain全13話特別上映＆SEVESKIGコラボPOPUP「let's all love lain」",
+      "summary": "TVアニメ『serial experiments lain』の全13話特別上映（池袋HUMAXシネマズ）と、ラフォーレ原宿のPOPUP展示の告知。",
+      "about": "ファッションブランドSEVESKIGとTVアニメ『serial experiments lain』のコラボ企画「let's all love lain」の告知。2026年9月2日〜9日に池袋HUMAXシネマズ（シネマ3）で全13話を特別上映し、料金は平日2,000円、土日3,000円（税込）だった。9月2日〜8日にはラフォーレ原宿5F「MAKE THE STAGE」で入場無料のPOPUP展示を開き、アニメを読み替えた展示やコラボ案を紹介した。SEVESKIGの2026-27AWコラボは7型で、ウールボアのパジャマジャケット（79,200円）、フラグメントカーディガン（66,000円）、Tシャツなどがある。会場限定品は、Tシャツ（16,500円）、レンチキュラーA3ポスター（7,700円）、アクリルキーホルダー、ベアマグ（各2,200円）など。両会場を回った先着500人には缶バッジが配られた。ジャカードブランケット（19,800円）だけは9月30日までオンラインで受注販売された。",
+      "image_url": "https://cimg.kgl-systems.io/camion/files/85764/ogp_qMRS.jpg?x=1280",
+      "image_source": "https://dengekionline.com/article/202608/85764",
+      "where_to_buy": [
+        {
+          "name": "SEVESKIG 公式（let's all love lain 特設ページ）",
+          "url": "https://seveskig.com/pages/lets-all-love-lain",
+          "price": 19800,
+          "currency": "JPY",
+          "checked_on": "2026-12-15",
+          "note": "ジャカードブランケットのオンライン受注（2026年9月30日まで、受付終了）。コラボ服はSEVESKIGの直営店と取扱店で販売と案内あり"
+        }
+      ],
+      "where_to_see": [
+        {
+          "name": "電撃オンライン 告知記事",
+          "url": "https://dengekionline.com/article/202608/85764",
+          "note": "上映・展示・グッズ情報（取得したのは保存版）。イベントは終了"
+        }
+      ],
+      "where_collected": [],
+      "highlights": [
+        "lain全13話を池袋のスクリーンで一気に観られた特別上映。",
+        "ラフォーレ原宿では、アニメを読み替えた入場無料のPOPUP展示も開催。",
+        "SEVESKIGの2026-27AWコラボは7型、会場限定のレンチキュラーポスターなども登場。"
+      ],
+      "issue_title": "2026年8月号",
+      "issue_month": "2026-08",
+      "tweet_images": [
+        "/x-likes/tweet_images/2092489319026237583_1.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "「let's all love lain」SEVESKIGコラボのlainキービジュアル（ケーブルに囲まれた岩倉玲音）。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2087402136837738738",
+      "url": "https://x.com/i/status/2087402136837738738",
+      "posted_on": "2026-08-12",
+      "category": "フィギュア",
+      "related_item_ids": [
+        5,
+        6
+      ],
+      "title": "SOS展〜世界を大いに盛り上げた涼宮ハルヒの展〜",
+      "summary": "池袋で開かれていたTVアニメ『涼宮ハルヒの憂鬱』20周年記念展『SOS展』を紹介する投稿。",
+      "highlights": [
+        "SOS団部室を再現したフォトスポット",
+        "設定資料で物語を振り返る「涼宮ハルヒの追憶」",
+        "作品が現代カルチャーに与えた影響を辿る「涼宮ハルヒの現象」",
+        "限定グッズは団長腕章"
+      ],
+      "about": "TVアニメ『涼宮ハルヒの憂鬱』の放送20周年を記念した展覧会で、東京会場は池袋・サンシャインシティ文化会館ビル2F展示ホールDにて2026年8月10日〜30日に開催されました。企画・運営は共同印刷、fave、CRAZY BUMPによるSOS展実行委員会です。展示は、貴重な設定資料やSOS団部室のフォトスポットで物語を振り返る「涼宮ハルヒの追憶」と、作品が現代のカルチャーに与えた影響を多角的に見る「涼宮ハルヒの現象」の二部構成。入場料は2,500円で、2,000円の限定グッズ引換券では団長腕章が手に入りました。描き下ろしイラストを使ったオリジナルグッズや展示内容をまとめたガイドブックも販売されています。東京会場の後は大阪・あべのの「Lakubus Hall Abeno and」で2026年11月21日〜12月13日に開催されました。",
+      "image_url": "https://animeanime.jp/imgs/ogp_f/902060.jpg",
+      "image_source": "https://animeanime.jp/article/2026/07/08/100855.html",
+      "where_to_buy": [
+        {
+          "name": "ローチケ（チケット）",
+          "url": "https://l-tike.com/haruhi20th/",
+          "price": 2500,
+          "currency": "JPY",
+          "checked_on": "2026-12-15",
+          "note": "入場チケット。東京会場は終了、大阪会場も2026年12月13日までの会期"
+        }
+      ],
+      "where_to_see": [
+        {
+          "name": "SOS展 公式サイト",
+          "url": "https://www.cb-event.net/haruhi20th/",
+          "note": "展示（東京：2026年8月10日〜30日 終了／大阪：2026年11月21日〜12月13日）"
+        }
+      ],
+      "where_collected": [
+        {
+          "name": "アニメ！アニメ！開催発表記事",
+          "url": "https://animeanime.jp/article/2026/07/08/100855.html",
+          "note": "ニュース記事（保存済みコピーで確認）"
+        }
+      ],
+      "issue_title": "2026年8月号",
+      "issue_month": "2026-08",
+      "tweet_images": [
+        "/x-likes/tweet_images/2087402136837738738_1.png",
+        "/x-likes/tweet_images/2087402136837738738_2.png",
+        "/x-likes/tweet_images/2087402136837738738_3.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "SOS展会場で涼宮ハルヒの等身大パネルと並ぶ投稿者の写真2枚と、「20周年おめでとう！」と書いた付箋の写真。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2086417585885848045",
+      "url": "https://x.com/i/status/2086417585885848045",
+      "posted_on": "2026-08-09",
+      "category": "ちいかわ・マスコット",
+      "related_item_ids": [
+        93
+      ],
+      "title": "ジラーチが出てくる短い漫画「セイレーン」",
+      "summary": "ジラーチと、魚のような尾を持つキャラクターの掛け合いを描いた手描きの1ページ漫画。",
+      "highlights": [],
+      "about": "上段では目がぐるぐるの白黒のキャラクター（赤い魚のような尾がある）が「ヘンな目で見るのやめてッ」と言い、下段ではジラーチが「アニポケ映画でジラーチの真実の目がこじあけられるのもヘンな目で見られたからよくあるコトだよ」と答え、最後に「性癖ちゃんとしてッ!!」と突っ込まれる流れ。もう一方のキャラクターが何のキャラクターかは画像からは特定できなかった。投稿文は「セイレーン」のみ。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [],
+      "issue_title": "2026年8月号",
+      "issue_month": "2026-08",
+      "seen_in_post": "ジラーチとセイレーン（ちいかわの人魚キャラ）が「ヘンな目で見るのやめてッ」と掛け合う短い漫画。",
+      "checked_against_post": "fixed",
+      "tweet_images": [
+        "/x-likes/tweet_images/2086417585885848045_1.png"
+      ],
+      "tweet_media": "photo",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2084594801098527072",
+      "url": "https://x.com/i/status/2084594801098527072",
+      "posted_on": "2026-08-04",
+      "category": "ちいかわ・マスコット",
+      "related_item_ids": [
+        93
+      ],
+      "title": "映画ちいかわ デスクトップから見守るひっかけぬいぐるみ（全2種）",
+      "summary": "映画ちいかわのPCやTVにひっかけて飾るぬいぐるみ全2種の発売告知。",
+      "highlights": [
+        "セイレーンと島二郎の2種",
+        "各2,420円（税込）",
+        "2026年8月7日、ちいかわマーケットで発売"
+      ],
+      "about": "『映画ちいかわ 人魚の島のひみつ』（2026年7月24日公開、原作者ナガノ監修）にあわせて登場したグッズで、PCモニターやテレビのふちにひっかけて飾れる「デスクトップから見守るひっかけぬいぐるみ」シリーズの映画版。映画に登場するセイレーンと島二郎の2種で、価格は各2,420円（税込）。2026年8月7日に公式オンラインショップ「ちいかわマーケット」で発売された。同シリーズは2023年にもちいかわ＆カブトムシやモモンガなどで展開されている。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "映画ちいかわ鳥マスコット｜8月7日発売の全18商品まとめ",
+          "url": "https://tinpanblog.com/?p=32095",
+          "note": "8月7日発売グッズのまとめ記事"
+        },
+        {
+          "name": "電撃オンライン（2023年のシリーズ記事）",
+          "url": "https://dengekionline.com/articles/180799/",
+          "note": "同シリーズ過去品の紹介（キャッシュ版を参照）"
+        }
+      ],
+      "issue_title": "2026年8月号",
+      "issue_month": "2026-08",
+      "tweet_images": [
+        "/x-likes/tweet_images/2084594801098527072_1.png",
+        "/x-likes/tweet_images/2084594801098527072_2.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "モニターの縁に引っかけた人魚姿のキャラと、カレー皿を抱えた口ひげのキャラのひっかけぬいぐるみ2種の商品写真2枚。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2084121139274784974",
+      "url": "https://x.com/i/status/2084121139274784974",
+      "posted_on": "2026-08-03",
+      "category": "lain・ワイヤード",
+      "related_item_ids": [
+        29,
+        32
+      ],
+      "title": "岩倉玲音の秋葉原駅構内広告（serial experiments lain）",
+      "summary": "『serial experiments lain』の岩倉玲音が秋葉原駅構内の壁広告に登場したと伝える投稿。",
+      "highlights": [
+        "1998年放送のカルトアニメ『serial experiments lain』",
+        "原案キャラクターデザインは安倍吉俊、脚本は小中千昭"
+      ],
+      "about": "『serial experiments lain』は1998年春にテレビ東京で放送が始まったアニメで、アニメーション制作はトライアングルスタッフ、キャラクター原案は安倍吉俊、アニメのキャラクターデザインは岸田隆宏、脚本は小中千昭が手がけました。主人公の岩倉玲音は中学生で、PlayStation用のゲーム版も1998年に発表されています。投稿は秋葉原駅構内の壁広告に玲音が登場したと伝えていますが、どの企画の広告か、掲出期間などは開いたページでは確認できませんでした。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "ピクシブ百科事典「lain」",
+          "url": "https://dic.pixiv.net/a/lain",
+          "note": "wiki"
+        },
+        {
+          "name": "ピクシブ百科事典「serial experiments lain」",
+          "url": "https://dic.pixiv.net/a/serialexperimentslain",
+          "note": "wiki"
+        }
+      ],
+      "issue_title": "2026年8月号",
+      "issue_month": "2026-08",
+      "tweet_images": [
+        "/x-likes/tweet_images/2084121139274784974_1.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "秋葉原駅構内の壁広告で、ナナリー・ランペルージ(14)と岩倉玲音(14)のdアニメストア広告が並んでいる写真。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2083886009356628043",
+      "url": "https://x.com/i/status/2083886009356628043",
+      "posted_on": "2026-08-02",
+      "category": "ちいかわ・マスコット",
+      "related_item_ids": [
+        93
+      ],
+      "title": "『映画ちいかわ 人魚の島のひみつ』のセイレーン（ファンアート）",
+      "summary": "ちいかわの映画を観てセイレーンにはまった人が、北斎の「神奈川沖浪裏」をオマージュして描いた記念イラスト。",
+      "about": "『映画ちいかわ 人魚の島のひみつ』は、ナガノの漫画『ちいかわ』を初めて映画にした作品で、2026年7月24日に公開された。監督は及川啓、アニメーション制作はCygamesPictures、配給は東宝、上映時間は99分。ナガノが原作・脚本・監修を務め、原作で人気の「セイレーン編」をもとにしている。ちいかわとハチワレが「特別な島」での簡単なお仕事に誘われ、船で島へ渡るところから物語が始まる。セイレーンの声は鈴木みのりが担当した。投稿のイラストは、葛飾北斎の「富嶽三十六景 神奈川沖浪裏」をオマージュしたファンアートである。",
+      "image_url": "https://chiikawa.toho-movie.jp/ogp_sw.jpg",
+      "image_source": "https://chiikawa.toho-movie.jp",
+      "where_to_buy": [],
+      "where_to_see": [
+        {
+          "name": "映画ちいかわ 公式サイト",
+          "url": "https://chiikawa.toho-movie.jp",
+          "note": "公式（劇場の上映情報。取得したのは保存版）。Blu-rayや配信の情報はなし"
+        },
+        {
+          "name": "映画.com 作品ページ",
+          "url": "https://eiga.com/movie/105109/",
+          "note": "作品情報・キャスト"
+        }
+      ],
+      "where_collected": [],
+      "highlights": [
+        "北斎「神奈川沖浪裏」を下敷きに、映画のセイレーンを描いたファンアート。",
+        "元になった『映画ちいかわ』は、原作人気の「セイレーン編」を初めて映画化した作品。",
+        "セイレーンの声は鈴木みのり、ナガノ自身が脚本・監修まで担当。"
+      ],
+      "issue_title": "2026年8月号",
+      "issue_month": "2026-08",
+      "tweet_images": [
+        "/x-likes/tweet_images/2083886009356628043_1.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "北斎「神奈川沖浪裏」風の大波にセイレーン（ちいかわの人魚キャラ）と舟に乗ったちいかわ達を描いたイラスト。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2081654937294082463",
+      "url": "https://x.com/i/status/2081654937294082463",
+      "posted_on": "2026-07-27",
+      "category": "笑い・ネット文化",
+      "related_item_ids": [
+        91
+      ],
+      "title": "オモコロチャンネル（永田の雀荘バイトの話）",
+      "summary": "オモコロの動画で、永田のバイト先の雀荘の客の発言に恐山がすぐ返した場面が好きだという投稿。",
+      "highlights": [
+        "加藤・恐山・永田・原宿・ARuFaの5人が出演",
+        "2019年5月10日に初投稿、毎週更新"
+      ],
+      "about": "オモコロチャンネルは、Webメディア「オモコロ」の編集部のライター5人（加藤、恐山、永田、原宿、ARuFa）が出演するYouTubeチャンネル。2019年5月10日に初投稿し、記事の動画化から始まって、ボードゲームや料理などの企画に広がった。毎週更新されている。ツイートが挙げているのは、永田のバイト先の雀荘の客が「税金を納めていないから選挙に行かない」と言った話に、恐山が「納めてなくても投票する権利はある」と即座に返した場面。どの回の動画かは、今回確認できなかった。",
+      "image_url": "https://omocoro.jp/assets/img/common/og-image.jpg",
+      "image_source": "オモコロ公式サイトのOG画像（該当回の動画は特定できず）",
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "ニコニコ大百科「オモコロチャンネル」",
+          "url": "https://dic.nicovideo.jp/a/%E3%82%AA%E3%83%A2%E3%82%B3%E3%83%AD%E3%83%81%E3%83%A3%E3%83%B3%E3%83%8D%E3%83%AB",
+          "note": "事典（保存コピー）"
+        }
+      ],
+      "issue_title": "2026年7月号",
+      "issue_month": "2026-07",
+      "tweet_images": [],
+      "tweet_media": "none",
+      "seen_in_post": "本文のみのテキスト投稿で、画像や動画はない。",
+      "media_matches_entry": "unsure"
+    },
+    {
+      "tweet_id": "2076856710141005825",
+      "url": "https://x.com/i/status/2076856710141005825",
+      "posted_on": "2026-07-14",
+      "category": "レトロゲーム",
+      "related_item_ids": [
+        76
+      ],
+      "title": "ポケモンコロシアム（ゲームキューブ・2003年）",
+      "summary": "ゲームキューブ用ソフト『ポケモンコロシアム』（2003年）を紹介する投稿。",
+      "about": "『ポケモンコロシアム』はジニアス・ソノリティが開発し、任天堂が2003年11月21日に発売したゲームキューブ用ソフト（北米版は2004年3月22日）。舞台は荒れた土地のオーレ地方で、元スナッチ団の主人公が、組織シャドーによって心を閉ざされたダークポケモンを「スナッチ」して元に戻していく。ポケモンスタジアム系の対戦にRPGのストーリーモードを組み合わせ、バトルは主にダブルバトル。リライブしたポケモンは『ルビー・サファイア』に送ることができた。同年12月にはカードeリーダー＋用の「ダブルバトルカードe＋」も発売されている。Bulbapediaによると、Nintendo Switch 2 の「ニンテンドー ゲームキューブ Nintendo Classics」でも遊べるようになった。",
+      "image_url": "https://archives.bulbagarden.net/media/upload/thumb/2/25/Colosseum_EN_boxart.png/640px-Colosseum_EN_boxart.png",
+      "image_source": "https://bulbapedia.bulbagarden.net/wiki/Pokemon_Colosseum",
+      "where_to_buy": [],
+      "where_to_see": [
+        {
+          "name": "ニンテンドー ゲームキューブ Nintendo Classics（Nintendo Switch 2）",
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Pokemon_Colosseum",
+          "note": "Bulbapediaの記載による。加入者向けのクラシックス配信"
+        }
+      ],
+      "where_collected": [
+        {
+          "name": "Bulbapedia: Pokémon Colosseum",
+          "url": "https://bulbapedia.bulbagarden.net/wiki/Pokemon_Colosseum",
+          "note": "英語wiki"
+        },
+        {
+          "name": "任天堂公式: ポケモンコロシアム ダブルバトルカードe＋",
+          "url": "https://www.nintendo.co.jp/ngc/qc6a/carde/index.html",
+          "note": "公式の関連商品ページ（保存コピーで確認）"
+        },
+        {
+          "name": "電撃オンライン: ポケモン30周年コラム（2003年）",
+          "url": "https://dengekionline.com/article/202604/72639",
+          "note": "2026年4月の振り返り記事"
+        },
+        {
+          "name": "StrategyWiki: Pokémon Colosseum",
+          "url": "https://StrategyWiki.org/wiki/Pok%C3%A9mon_Colosseum",
+          "note": "攻略wiki（検索結果の掲載のみ、未読）"
+        }
+      ],
+      "highlights": [
+        "荒れたオーレ地方を舞台に、ダークポケモンを「スナッチ」して救う異色作。",
+        "スタジアム系の対戦にRPGのストーリーを組み合わせ、バトルはダブルが中心。",
+        "リライブしたポケモンを『ルビー・サファイア』に送れたのもうれしい仕掛け。"
+      ],
+      "issue_title": "2026年7月号",
+      "issue_month": "2026-07",
+      "tweet_images": [
+        "/x-likes/tweet_images/2076856710141005825_video.png"
+      ],
+      "tweet_media": "video",
+      "seen_in_post": "ポケモンコロシアムの戦闘画面GIF（メタング Lv39が技を受けている場面）。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2073965168363733139",
+      "url": "https://x.com/i/status/2073965168363733139",
+      "posted_on": "2026-07-06",
+      "category": "lain・ワイヤード",
+      "related_item_ids": [
+        30,
+        31,
+        32
+      ],
+      "title": "serial experiments lain 28周年 × messa store",
+      "summary": "lain放送28周年の始まりとmessa storeでの新アイテム公開を予告する投稿。",
+      "highlights": [
+        "1998年7月6日放送開始の『lain』アニバーサリー",
+        "messa storeは2019年からlainとコラボする公式ライセンスブランド",
+        "中野ブロードウェイ地下のChaos Marketでも定期販売"
+      ],
+      "about": "『serial experiments lain』は1998年7月6日に放送が始まったアニメで、毎年7月6日前後にアニバーサリー企画が行われている。messa storeは日本の公式ライセンスアパレルブランドで、2019年から『lain』とのコラボを続け、中野ブロードウェイ地下のChaos Marketでもコレクションを販売している。前年の27周年（2025年）には、安倍吉俊や田和仁のイラストを使ったゲーム版中心のTシャツ・ロンTが発表され、過去の人気アイテムも再販された。ツイートの28周年（2026年）の新アイテムの中身は今回確認できていない。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [
+        {
+          "name": "messa store（27周年コレクションのお知らせ）",
+          "url": "https://h-messa.com/news/686a9d7920bc0f0a7ec309b4",
+          "price": null,
+          "currency": "JPY",
+          "checked_on": "2026-12-15",
+          "note": "2025年の27周年時のページ（Tシャツ8,580円〜）。28周年の新アイテムは未確認"
+        }
+      ],
+      "where_to_see": [
+        {
+          "name": "SCRMBL: messa announces new serial experiments lain",
+          "url": "https://www.scrmbl.com/post/messa-announces-new-serial-experiments-lain",
+          "note": "27周年コラボの紹介記事"
+        }
+      ],
+      "where_collected": [
+        {
+          "name": "lain.wiki META:News",
+          "url": "https://lain.wiki/wiki/META:News",
+          "note": "ファンwikiのニュースアーカイブ（2025年3月まで更新）"
+        }
+      ],
+      "issue_title": "2026年7月号",
+      "issue_month": "2026-07",
+      "tweet_images": [
+        "/x-likes/tweet_images/2073965168363733139_1.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "「S.E.Lain 2026/07/06 25:15」の文字と、着ぐるみ・制服姿などの玲音ぬいぐるみ3体の画像。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2070418583583441194",
+      "url": "https://x.com/i/status/2070418583583441194",
+      "posted_on": "2026-06-26",
+      "category": "Y2K・平成レトロ",
+      "related_item_ids": [
+        72
+      ],
+      "title": "5600 Fog Silver / 5600 Vintage / SH-01 Fog Silver（入荷告知）",
+      "summary": "5600 Fog Silver、5600 Vintage、新作 SH-01 Fog Silver が18時から入荷するという告知。",
+      "about": "ショップによる入荷告知で、「5600-Fog Silver」「5600-Vintage」と新作「SH-01 Fog Silver」が並んでいる。品名の「5600」から腕時計（G-SHOCKの5600系）を元にした商品の可能性があるが、どのブランド・ショップの商品かは確認できなかった。G-SHOCK公式の5600シリーズのページには「Fog Silver」という名前は見当たらなかった。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [],
+      "highlights": [],
+      "issue_title": "2026年6月号",
+      "issue_month": "2026-06",
+      "tweet_images": [
+        "/x-likes/tweet_images/2070418583583441194_1.png",
+        "/x-likes/tweet_images/2070418583583441194_2.png",
+        "/x-likes/tweet_images/2070418583583441194_3.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "腕に銀色のG-SHOCK 5600を着けたモデル写真、シルバーの5600の接写、DAMUE刻印のSV925シルバーパーツ（SH-01）の写真。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2067412309690249703",
+      "url": "https://x.com/i/status/2067412309690249703",
+      "posted_on": "2026-06-18",
+      "category": "本・漫画",
+      "related_item_ids": [
+        38
+      ],
+      "title": "よつばと！あにめきかく（ファンによるアニメ企画）ティーザーPV",
+      "summary": "『よつばと！』をファンが自主制作でアニメ化する企画のティーザーPVを紹介する投稿です。",
+      "highlights": [],
+      "about": "あずまきよひこさんの漫画『よつばと！』（電撃大王で2003年から連載）を題材にした、インディーアニメのファン企画のティーザーPVです。原作は単行本16巻まで刊行されていますが、これまで本編のアニメ化は発表されておらず、作者も2005年・2008年にアニメ化の予定はないと述べています。この企画そのものの制作者や公開場所は、検索では確認できませんでした。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "Wikipedia「Yotsuba&!」",
+          "url": "https://en.wikipedia.org/wiki/Yotsuba%26!",
+          "note": "原作漫画のwiki（保存済みコピーで確認）"
+        }
+      ],
+      "issue_title": "2026年6月号",
+      "issue_month": "2026-06",
+      "tweet_images": [
+        "/x-likes/tweet_images/2067412309690249703_video.png"
+      ],
+      "tweet_media": "video",
+      "seen_in_post": "「Original Work『YOTSUBA&!』」とタイトルが出るよつばとファンアニメのティーザーPVの一場面。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2054040348444577977",
+      "url": "https://x.com/i/status/2054040348444577977",
+      "posted_on": "2026-05-12",
+      "category": "フィギュア",
+      "related_item_ids": [
+        6
+      ],
+      "title": "ハルヒにカメラのピントが追いつかない演出（詳細不明）",
+      "summary": "カメラのフォーカスが涼宮ハルヒの動きに追いついていない演出が好きだという投稿。",
+      "about": "本文から、涼宮ハルヒを撮った映像で、カメラのピントがハルヒの動きに追いつかない演出に触れた投稿だとわかる。ただ、どの作品・どの場面か（アニメのカットなのか、フィギュアの撮影なのか）は本文と要約からは特定できず、今回は調べていない。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [],
+      "highlights": [],
+      "issue_title": "2026年5月号",
+      "issue_month": "2026-05",
+      "tweet_images": [
+        "/x-likes/tweet_images/2054040348444577977_video.png"
+      ],
+      "tweet_media": "video",
+      "seen_in_post": "涼宮ハルヒの憂鬱のアニメ映像で、ハルヒが手前の人物越しに話す場面（ピントの演出）。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2051601070653386921",
+      "url": "https://x.com/i/status/2051601070653386921",
+      "posted_on": "2026-05-05",
+      "category": "フィギュア",
+      "related_item_ids": [
+        3
+      ],
+      "title": "ギガンティックシリーズ ロックマン ロール（再販）",
+      "summary": "初代『ロックマン』のロールちゃんを全高約30cmで立体化したギガンティックシリーズのフィギュアが、2026年8月に再販されるという告知です。",
+      "highlights": [
+        "全高約30cm、存在感たっぷりのビッグサイズ",
+        "2016年発売モデルが10年ぶりに再販",
+        "企画・開発はプレックス、発売はエクスプラス"
+      ],
+      "about": "『ロックマン』（1987年12月にファミコンで登場）のヒロイン、ロール（DRN.002）を大きく立体化したフィギュアです。ギガンティックシリーズは株式会社プレックスが開発し、株式会社エクスプラスが発売するPVC製の大型フィギュアシリーズで、本作は全高約300mm。2016年に発売されたアイテムが2026年8月に再販されることになり、参考価格は16,500円（税込）と案内されています。電撃オンラインの記事ではAmazonや楽天での予約価格も紹介されていました。",
+      "image_url": "https://cimg.kgl-systems.io/camion/files/76031/ogp_SoqA.jpg?x=1280",
+      "image_source": "https://dengekionline.com/article/202605/76031",
+      "where_to_buy": [
+        {
+          "name": "Amazon.co.jp（電撃オンライン記事内の掲載価格）",
+          "url": "https://dengekionline.com/article/202605/76031",
+          "price": 13889,
+          "currency": "JPY",
+          "checked_on": "2026-12-15",
+          "note": "予約・2026年8月再販。価格は2026年5月27日の記事掲載時点（Amazonへのリンクはアフィリエイト）"
+        },
+        {
+          "name": "楽天ブックス（電撃オンライン記事内の掲載価格）",
+          "url": "https://dengekionline.com/article/202605/76031",
+          "price": 14016,
+          "currency": "JPY",
+          "checked_on": "2026-12-15",
+          "note": "予約・送料無料。価格は記事掲載時点"
+        },
+        {
+          "name": "参考価格（メーカー）",
+          "url": "https://www.toy-people.com/jp/?p=109977",
+          "price": 16500,
+          "currency": "JPY",
+          "checked_on": "2026-12-15",
+          "note": "参考価格（税込）、2026年8月再販予定"
+        }
+      ],
+      "where_to_see": [
+        {
+          "name": "電撃オンライン 再販ニュース",
+          "url": "https://dengekionline.com/article/202605/76031",
+          "note": "ニュース記事・商品写真"
+        }
+      ],
+      "where_collected": [
+        {
+          "name": "玩具人 toy-people 商品情報",
+          "url": "https://www.toy-people.com/jp/?p=109977",
+          "note": "商品データベース・ニュース"
+        }
+      ],
+      "issue_title": "2026年5月号",
+      "issue_month": "2026-05",
+      "tweet_images": [
+        "/x-likes/tweet_images/2051601070653386921_1.png",
+        "/x-likes/tweet_images/2051601070653386921_2.png",
+        "/x-likes/tweet_images/2051601070653386921_3.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "ロックマンのロールちゃんの大型フィギュア（ウインク・サムズアップ）を正面・背面・上半身アップで撮った写真3枚。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2048710264074490272",
+      "url": "https://x.com/i/status/2048710264074490272",
+      "posted_on": "2026-04-27",
+      "category": "ゼロ年代美少女ゲーム",
+      "related_item_ids": [
+        28
+      ],
+      "title": "らき☆すた サキュバスチアコスVer.（柊かがみ・泉こなた）",
+      "summary": "2026年9月登場予定のプライズフィギュア『らき☆すた』サキュバスチアコスVer.（柊かがみ・泉こなた）の告知。",
+      "about": "TVアニメ『らき☆すた』の柊かがみと泉こなたを、サキュバス風のチアコスチュームで立体化したプライズフィギュアの告知で、ツイートによれば2026年9月登場予定。今回開いたページでは、このサキュバスチアコスVer.の商品ページやメーカー情報は確認できなかった。なお2026年にはフリューの「Trio-Try-iT Figure」シリーズ（約19cm）で泉こなた・柊かがみ・柊つかさのプライズも登場しており、ゲームセンターやオンラインクレーンで展開されている。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "キャラホビ（ゲームペディア）らき☆すた プライズ一覧 2026",
+          "url": "https://premium.gamepedia.jp/hobby/prize/s-01J7JQ88CH2BX6EB0PJKKH1WM7/2026",
+          "note": "プライズデータベース。閲覧時点でサキュバスチアコスVer.は未掲載"
+        }
+      ],
+      "highlights": [
+        "『らき☆すた』のかがみとこなたが、サキュバス風のチアコスで立体化。",
+        "2026年9月登場予定のプライズフィギュア。"
+      ],
+      "issue_title": "2026年4月号",
+      "issue_month": "2026-04",
+      "tweet_images": [
+        "/x-likes/tweet_images/2048710264074490272_1.png",
+        "/x-likes/tweet_images/2048710264074490272_2.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "らき☆すた サキュバスチアコスVer.の泉こなたと柊かがみのプライズフィギュア試作画像（「監修中」表記）2枚。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2048235989924298977",
+      "url": "https://x.com/i/status/2048235989924298977",
+      "posted_on": "2026-04-26",
+      "category": "フィギュア",
+      "related_item_ids": [
+        3
+      ],
+      "title": "ギガンティックシリーズ ロックマン「ロール」（エクスプラス）",
+      "summary": "エクスプラスのギガンティックシリーズ「ロール」の再販が決まり、価格16,500円・2026年8月発売予定と告知したツイート。",
+      "about": "エクスプラスの大型フィギュアシリーズ「ギガンティックシリーズ」から、『ロックマン』シリーズのロールを立体化したフィギュアの再販です。2016年に発売された商品の再販で、全高は約30cmあります。メーカー希望小売価格は16,500円（税込）で、再販分は2026年8月発売とされています。PVC製の塗装済み完成品で、ゲームのドット絵時代のロールを大きなサイズで手元に置けるのが見どころです。電撃オンラインの記事では複数の商品写真が公開されています。",
+      "image_url": "https://cimg.kgl-systems.io/camion/files/dengeki/76031/aecfe0c47336ceb6d7e21393a9f99696c.jpg?x=1280",
+      "image_source": "https://dengekionline.com/article/202605/76031",
+      "where_to_buy": [
+        {
+          "name": "Amazon.co.jp",
+          "url": "https://www.amazon.co.jp/dp/B0GZTFJY3Y?tag=dengekionline-article-41741-22",
+          "price": null,
+          "currency": "JPY",
+          "checked_on": "2026-12-15",
+          "note": "電撃オンライン記事内の商品リンク。記事掲載時は13,889円だったが、現在の価格・在庫は未確認"
+        },
+        {
+          "name": "ゲームペディア 価格比較（DMM通販・楽天ブックスほか）",
+          "url": "https://premium.gamepedia.jp/hobby/shopping-items/AB0GZTFJY3Y",
+          "price": 13860,
+          "currency": "JPY",
+          "checked_on": "2026-12-15",
+          "note": "比較ページ（2026/12/15更新）ではDMM通販13,860円・楽天ブックス16,500円ともに在庫なし。楽天の他店や中古の出品もあり"
+        }
+      ],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "電撃オンライン（再販告知記事）",
+          "url": "https://dengekionline.com/article/202605/76031",
+          "note": "商品写真・仕様のニュース記事"
+        }
+      ],
+      "highlights": [
+        "ロックマンのロールが、全高約30cmのビッグサイズで立体化。",
+        "2016年発売の人気フィギュアが、2026年8月に再販決定。",
+        "ドット絵時代のロールを大きく手元に置ける、ファン心をくすぐる一品。"
+      ],
+      "issue_title": "2026年4月号",
+      "issue_month": "2026-04",
+      "tweet_images": [
+        "/x-likes/tweet_images/2048235989924298977_1.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "展示会でポスターの前に飾られた、ウインクして指を立てるロールの大型フィギュア（ギガンティックシリーズ）の写真。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2028757310064226542",
+      "url": "https://x.com/i/status/2028757310064226542",
+      "posted_on": "2026-03-03",
+      "category": "笑い・ネット文化",
+      "related_item_ids": [
+        91
+      ],
+      "title": "オモコロチャンネル「あなたならFを何色に染めたい？」",
+      "summary": "2026年3月3日公開のオモコロチャンネル回「アルファベットのFを何色に塗るか」の告知。",
+      "highlights": [],
+      "about": "ウェブメディア「オモコロ」のYouTubeチャンネル、オモコロチャンネルの2026年3月3日の回の告知で、アルファベットに色を塗るなら「F」を何色にするかを語り合う企画です。動画ページは今回の検索では見つかりませんでした。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [],
+      "issue_title": "2026年3月号",
+      "issue_month": "2026-03",
+      "tweet_images": [
+        "/x-likes/tweet_images/2028757310064226542_1.png",
+        "/x-likes/tweet_images/2028757310064226542_2.png",
+        "/x-likes/tweet_images/2028757310064226542_3.png",
+        "/x-likes/tweet_images/2028757310064226542_4.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "オモコロチャンネルの動画場面4枚で、メンバーがPCを囲み水色や薄黄色に塗られた「F」の文字を見て笑っている。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2027230772621672950",
+      "url": "https://x.com/i/status/2027230772621672950",
+      "posted_on": "2026-02-27",
+      "category": "初音ミク・ボカロ",
+      "related_item_ids": [
+        14
+      ],
+      "title": "プログラミングで作った初音ミクのオリジナル曲",
+      "summary": "プログラミングで初音ミクのオリジナル曲を作ってみたという制作報告の投稿。",
+      "highlights": [],
+      "about": "プログラミングで初音ミクのオリジナル曲を作ったという個人の制作報告です。投稿文から曲名や公開先は特定できず、確認できる情報はありませんでした。",
+      "image_url": null,
+      "image_source": null,
+      "where_to_buy": [],
+      "where_to_see": [],
+      "where_collected": [],
+      "issue_title": "2026年2月号",
+      "issue_month": "2026-02",
+      "tweet_images": [
+        "/x-likes/tweet_images/2027230772621672950_video.png"
+      ],
+      "tweet_media": "video",
+      "seen_in_post": "Strudel（ブラウザのライブコーディング環境）でコードを書いて曲を鳴らしている画面録画の動画。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2026869889445892545",
+      "url": "https://x.com/i/status/2026869889445892545",
+      "posted_on": "2026-02-26",
+      "category": "ゼロ年代美少女ゲーム",
+      "related_item_ids": [
+        23
+      ],
+      "title": "CROSS†CHANNEL",
+      "summary": "五美大展で見たオタク的な絵画作品を、クリアしたばかりのCROSS†CHANNELに重ねて語った投稿。",
+      "about": "CROSS†CHANNEL は FlyingShine が2003年9月26日にWindows向けに発売したビジュアルノベル。群青学院の放送部員・黒須太一たちが合宿から戻ると、部員以外の人間が消えた世界で同じ一週間が繰り返される、という物語で、太一は孤独な世界で壊れた関係を取り戻そうとする。PS2、PSP、Xbox 360、PS3/Vita などに移植され、2018年には英語版も出た。Nintendo Switch版『CROSS†CHANNEL ～For all people～』は2020年8月20日にレジスタから配信され、当時の通常価格は税込5,980円。なお投稿で触れている五美大展の絵画作品については特定できなかった。",
+      "image_url": "https://store-jp.nintendo.com/on/demandware.static/-/Sites-all-master-catalog/ja_JP/dw69b9aa38/products/D70010000033351/heroBanner/d5407f0502f53137b29c5b7633a84301876950ff3f9a9d5b0431d02cf448282f.jpg",
+      "image_source": "https://store-jp.nintendo.com/list/software/70010000033351.html",
+      "where_to_buy": [
+        {
+          "name": "マイニンテンドーストア（Switch版 For all people）",
+          "url": "https://store-jp.nintendo.com/list/software/70010000033351.html",
+          "price": null,
+          "currency": "JPY",
+          "checked_on": "2026-12-15",
+          "note": "ダウンロード版。価格は読み込めず未確認"
+        }
+      ],
+      "where_to_see": [],
+      "where_collected": [
+        {
+          "name": "Wikipedia: Cross Channel (video game)",
+          "url": "https://en.wikipedia.org/wiki/Flying_Shine",
+          "note": "英語版。各機種移植の一覧（保存コピーで確認）"
+        },
+        {
+          "name": "電撃オンライン: Switch版配信開始",
+          "url": "https://dengekionline.com/articles/47238/",
+          "note": "2020年配信時のニュース"
+        },
+        {
+          "name": "萌娘百科: CROSS CHANNEL",
+          "url": "https://zh.moegirl.org.cn/ja/CROSS_CHANNEL",
+          "note": "中国語wiki（検索結果の掲載のみ、未読）"
+        }
+      ],
+      "highlights": [
+        "人が消えた世界で、同じ一週間が繰り返されるビジュアルノベルの名作。",
+        "放送部員・黒須太一が、壊れた関係を取り戻そうとあがく物語。",
+        "2003年のPC版から各機種へ移植が続き、Switch版や英語版まで出ている。"
+      ],
+      "issue_title": "2026年2月号",
+      "issue_month": "2026-02",
+      "tweet_images": [
+        "/x-likes/tweet_images/2026869889445892545_1.png",
+        "/x-likes/tweet_images/2026869889445892545_2.png",
+        "/x-likes/tweet_images/2026869889445892545_3.png",
+        "/x-likes/tweet_images/2026869889445892545_4.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "美大卒展の「虚構と少女と終わらない日々」と題したギャルゲー風パネル作品、その文章部分の接写、モニター展示、作品キャプションの写真4枚。",
+      "media_matches_entry": "yes"
+    },
+    {
+      "tweet_id": "2024685736671510757",
+      "url": "https://x.com/i/status/2024685736671510757",
+      "posted_on": "2026-02-20",
+      "category": "笑い・ネット文化",
+      "related_item_ids": [
+        89
+      ],
+      "title": "みくのしんのオモコロ編集長就任（新編集部）",
+      "summary": "みくのしんが2026年2月20日にオモコロ3代目編集長に就任し、かまど・ダ・ヴィンチ・恐山・雨穴と新編集部を組むと発表したツイート。",
+      "about": "Webメディア「オモコロ」では2026年2月20日、原宿が編集長を退き、ライターで編集部員だったみくのしんが3代目編集長に就任しました。新編集部はみくのしん、かまど、ダ・ヴィンチ・恐山、雨穴の4人です。ダ・ヴィンチWebのインタビューでは、更新スケジュールの管理やライターとの関係づくりを大切にしたいと語っています。みくのしんは著書『本を読んだことがない32歳がはじめて本を読む』でも知られます。2026年8月26日発売の『anan』2509号では、新編集部の4人が表紙を飾るオモコロ特集が組まれました。",
+      "image_url": "https://ddnavi.com/i/nw/1342679/ogp_JJmHAdfH.jpg",
+      "image_source": "https://ddnavi.com/article/1342679/a/",
+      "where_to_buy": [],
+      "where_to_see": [
+        {
+          "name": "オモコロ 公式サイト",
+          "url": "https://omocoro.jp/",
+          "note": "公式サイト"
+        }
+      ],
+      "where_collected": [
+        {
+          "name": "ダ・ヴィンチWeb インタビュー",
+          "url": "https://ddnavi.com/article/1342679/a/",
+          "note": "新編集長インタビュー（保存版コピー）"
+        },
+        {
+          "name": "KAI-YOU『anan』オモコロ特集記事",
+          "url": "https://kai-you.net/article/96306",
+          "note": "新編集部が表紙の特集を伝える記事（保存版コピー）"
+        }
+      ],
+      "highlights": [
+        "みくのしんが、オモコロ3代目編集長に就任。",
+        "かまど、ダ・ヴィンチ・恐山、雨穴と組む新編集部の4人体制。",
+        "新編集部の4人が『anan』の表紙を飾る特集まで組まれた。"
+      ],
+      "issue_title": "2026年2月号",
+      "issue_month": "2026-02",
+      "tweet_images": [
+        "/x-likes/tweet_images/2024685736671510757_1.png"
+      ],
+      "tweet_media": "photo",
+      "seen_in_post": "マスク姿や目隠し姿を含む新オモコロ編集部の4人が並んで写った集合写真。",
+      "media_matches_entry": "yes"
     }
-  ],
-  "note": " 2026-12-15: カテゴリをツイートの中身に合わせて直した（フィギュアの棚の写真は「飾る棚」ではなく「フィギュア」など）。おすすめの品へのつながり（related_item_ids）は外した。"
+  ]
 }
