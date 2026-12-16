@@ -7,7 +7,7 @@ import WebKit
 /// 「ものじゃなくても、関連イベントや、背景などに feature して」「フィギュアみて、フィギュア飾る棚を紹介するのはおかしい」（2026年12月15日）で、
 /// いいねそのものの記事だけの雑誌にした。おすすめの品・値段・お店のボタン・手に入る所は出さない。
 /// 号は月ごと（持ち主の「月ごとにまとめるようにして」「縦に長すぎるよ」「サイドバーとかつけて」）。画面には 1 つの号だけを出し、
-/// 左上のボタンで開くサイドバーから、ほかの号やその号の記事へ飛ぶ。号の下の「前の号／次の号」でもめくれる。
+/// 左上のボタンで開くサイドバー（号の一覧だけ）から、ほかの号へ飛ぶ。号の下の「前の号／次の号」でもめくれる。
 /// いいねした日の記録は無いので、号はツイートの投稿月で分ける（データに issue_month・issue_title があればそれを使う）。
 /// 見た目は 456 の雑誌のまま（明朝の見出し・号ごとの色・大きな写真）。シール帳・ひみつのゲームと同じ「別の世界」なので docs/DESIGN.md の 6 色の決まりは当てはめない。
 /// 写真は image_url を MagImageLoader で読み、載せる大きさに縮めて端末のキャッシュにだけ置く（アプリにも GitHub にも画像は入れない）。
@@ -174,7 +174,7 @@ struct MarugenyoriView: View {
         selectedID = issue.id
     }
 
-    // MARK: サイドバー（号の一覧と、その号の記事）
+    // MARK: サイドバー（号の一覧）
 
     @ViewBuilder
     private var sidebar: some View {
@@ -186,10 +186,6 @@ struct MarugenyoriView: View {
                 SidebarList(archive: archive, selectedID: selected?.id, color: color(for:)) { issue in
                     open(issue)
                     withAnimation(.snappy) { showingSidebar = false }
-                } openArticle: { like in
-                    if let issue = archive.issue(of: like) { open(issue) }
-                    withAnimation(.snappy) { showingSidebar = false }
-                    path.append(like)
                 }
                 .frame(width: 300)
                 .frame(maxHeight: .infinity)
@@ -209,14 +205,12 @@ struct MarugenyoriView: View {
     }
 }
 
-/// サイドバーの中身：年ごとに号を並べ、いま見ている号は記事の題名まで出す（押すと記事へ）
+/// サイドバーの中身：年ごとに号を並べる。押すとその号へ（記事の一覧は出さない）
 private struct SidebarList: View {
     let archive: MarugenyoriLikes.Archive
     let selectedID: String?
     let color: (MarugenyoriLikes.Issue) -> Color
     let openIssue: (MarugenyoriLikes.Issue) -> Void
-    let openArticle: (MarugenyoriLikes.Like) -> Void
-    @State private var expanded: Set<String> = []
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -254,72 +248,36 @@ private struct SidebarList: View {
             }
             .onAppear {
                 if let selectedID {
-                    expanded.insert(selectedID)
                     proxy.scrollTo(selectedID, anchor: .center)
                 }
             }
         }
     }
 
+    /// 号の 1 行。押すとその号へ（記事の一覧は開かない。持ち主の「それぞれのリンクは開かなくていい」2026年12月16日）
     private func issueRow(_ issue: MarugenyoriLikes.Issue) -> some View {
-        let isOpen = expanded.contains(issue.id)
         let isCurrent = issue.id == selectedID
-        return VStack(alignment: .leading, spacing: 0) {
+        return Button { openIssue(issue) } label: {
             HStack(spacing: 10) {
                 Rectangle().fill(color(issue)).frame(width: 4, height: 26)
-                Button { openIssue(issue) } label: {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(issue.title)
-                            .font(Mag.mincho(16, bold: isCurrent, relativeTo: .body))
-                            .foregroundStyle(Mag.ink)
-                        Spacer(minLength: 6)
-                        Text("\(issue.likes.count) 本")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(Mag.gray)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                Button {
-                    withAnimation(.snappy) {
-                        if isOpen { expanded.remove(issue.id) } else { expanded.insert(issue.id) }
-                    }
-                } label: {
-                    Image(systemName: isOpen ? "chevron.up" : "chevron.down")
-                        .font(.caption.weight(.bold))
+                HStack(alignment: .firstTextBaseline) {
+                    Text(issue.title)
+                        .font(Mag.mincho(16, bold: isCurrent, relativeTo: .body))
+                        .foregroundStyle(Mag.ink)
+                    Spacer(minLength: 6)
+                    Text("\(issue.likes.count) 本")
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(Mag.gray)
-                        .frame(width: 30, height: 30)
-                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(isOpen ? "記事を閉じる" : "記事を見る")
             }
             .padding(.leading, 18)
-            .padding(.trailing, 8)
-            .padding(.vertical, 6)
+            .padding(.trailing, 16)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .background(isCurrent ? Mag.ink.opacity(0.06) : Color.clear)
-
-            if isOpen {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(issue.likes) { like in
-                        Button { openArticle(like) } label: {
-                            Text(like.title)
-                                .font(.footnote)
-                                .foregroundStyle(Mag.ink)
-                                .lineLimit(2)
-                                .multilineTextAlignment(.leading)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, 7)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.leading, 32)
-                .padding(.trailing, 16)
-                .padding(.bottom, 6)
-            }
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
     }
 }
 
