@@ -20,8 +20,6 @@ struct MarugenyoriView: View {
     @State private var showingSidebar = false
     @State private var path = NavigationPath()
     @State private var scrollToTop = 0
-    @AppStorage("magazine.gestureHintShown") private var hintShown = false
-    @State private var showingHint = false
 
     private var selected: MarugenyoriLikes.Issue? {
         archive.issues.first { $0.id == selectedID } ?? archive.issues.first
@@ -79,21 +77,10 @@ struct MarugenyoriView: View {
                 .onChange(of: scrollToTop) { _, _ in
                     withAnimation(.snappy) { proxy.scrollTo("top", anchor: .top) }
                 }
-                .simultaneousGesture(issueSwipe)
                 .task(id: selected?.id) { await prefetch() }
                 .task { await content.refresh() }
             }
             .overlay { sidebar }
-            .overlay(alignment: .bottom) { hint }
-            .onAppear {
-                if !hintShown {
-                    hintShown = true
-                    withAnimation(.easeOut.delay(0.6)) { showingHint = true }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 7) {
-                        withAnimation(.easeIn) { showingHint = false }
-                    }
-                }
-            }
             .navigationDestination(for: MarugenyoriLikes.Like.self) { like in
                 if let issue = archive.issue(of: like) {
                     let order = IssuePage.order(of: issue)
@@ -227,42 +214,6 @@ struct MarugenyoriView: View {
         return archive.issues.indices.contains(target) ? archive.issues[target] : nil
     }
 
-    private var issueSwipe: some Gesture {
-        DragGesture(minimumDistance: 24, coordinateSpace: .global)
-            .onEnded { value in
-                let dx = value.translation.width
-                let dy = value.translation.height
-                if value.startLocation.x < 28, dx > 60, abs(dx) > abs(dy) {
-                    withAnimation(.snappy) { showingSidebar = true }
-                    return
-                }
-                guard abs(dx) > 90, abs(dx) > abs(dy) * 2 else { return }
-                if let issue = neighbour(dx < 0 ? -1 : 1) {
-                    withAnimation(.snappy) { open(issue) }
-                }
-            }
-    }
-
-    @ViewBuilder
-    private var hint: some View {
-        if showingHint {
-            VStack(alignment: .leading, spacing: 4) {
-                Label("左右にスワイプで号をめくる", systemImage: "hand.draw")
-                Label("左の端から右へ引くと号の一覧", systemImage: "sidebar.left")
-                Label("上の号の名前を押すと先頭へ", systemImage: "arrow.up.to.line")
-                Label("記事の中でも左右のスワイプで前後の記事へ", systemImage: "doc.text")
-            }
-            .font(.caption)
-            .foregroundStyle(.white)
-            .padding(14)
-            .background(Mag.ink.opacity(0.88), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .padding(.bottom, 28)
-            .transition(.move(edge: .bottom).combined(with: .opacity))
-            .onTapGesture { withAnimation(.easeIn) { showingHint = false } }
-            .accessibilityAddTraits(.isButton)
-        }
-    }
-
     // MARK: サイドバー（号の一覧）
 
     @ViewBuilder
@@ -280,13 +231,6 @@ struct MarugenyoriView: View {
                 .frame(maxHeight: .infinity)
                 .background(Mag.paper.ignoresSafeArea())
                 .transition(.move(edge: .leading))
-                .simultaneousGesture(
-                    DragGesture(minimumDistance: 24).onEnded { value in
-                        if value.translation.width < -60, abs(value.translation.width) > abs(value.translation.height) {
-                            withAnimation(.snappy) { showingSidebar = false }
-                        }
-                    }
-                )
             }
             .transition(.opacity)
         }
@@ -777,15 +721,6 @@ private struct LikeArticle: View {
             }
         }
         .background(Mag.paper.ignoresSafeArea())
-        .simultaneousGesture(
-            // 左右のスワイプで前後の記事へ（左の端からは「戻る」なので使わない）
-            DragGesture(minimumDistance: 24, coordinateSpace: .global).onEnded { value in
-                let dx = value.translation.width
-                guard value.startLocation.x > 32, abs(dx) > 90, abs(dx) > abs(value.translation.height) * 2 else { return }
-                if dx < 0, let next { go(next) }
-                if dx > 0, let previous { go(previous) }
-            }
-        )
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Mag.paper, for: .navigationBar)
     }
