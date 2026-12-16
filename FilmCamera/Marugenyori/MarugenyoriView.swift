@@ -14,7 +14,8 @@ import WebKit
 /// 号を開くと、その号と前後の号の写真を先に読む。写真が無い記事は号の色の斜め線の地に題名と「写真なし」。
 struct MarugenyoriView: View {
     @Environment(\.dismiss) private var dismiss
-    private let archive = MarugenyoriLikes.Archive.bundled
+    @ObservedObject private var content = MagContent.shared
+    private var archive: MarugenyoriLikes.Archive { content.archive }
     @State private var selectedID: String?
     @State private var showingSidebar = false
     @State private var path = NavigationPath()
@@ -23,24 +24,31 @@ struct MarugenyoriView: View {
         archive.issues.first { $0.id == selectedID } ?? archive.issues.first
     }
 
-    /// 開いている号の写真を先に読み、続けて前後の号の写真も読んでおく（GIF は記事で読むので除く）
+    /// 開いている号の写真（ツイートの写真を先に、無ければ image_url）を先に読み、続けて前後の号も読んでおく。GIF は記事で読むので除く
     private func prefetch() async {
         guard let current = selected,
               let index = archive.issues.firstIndex(where: { $0.id == current.id }) else { return }
-        func items(_ issue: MarugenyoriLikes.Issue) -> [(URL, MagImageLoader.Size)] {
-            var leadTaken = false
-            return issue.likes.compactMap { like in
-                guard let url = MarugenyoriPicks.safeURL(like.imageURL),
-                      url.pathExtension.lowercased() != "gif" else { return nil }
-                defer { leadTaken = true }
-                return (url, leadTaken ? .card : .lead)
+        await Self.prefetch(current)
+        var neighbours: [MarugenyoriLikes.Issue] = []
+        if index + 1 < archive.issues.count { neighbours.append(archive.issues[index + 1]) }
+        if index > 0 { neighbours.append(archive.issues[index - 1]) }
+        for issue in neighbours {
+            if Task.isCancelled { return }
+            await Self.prefetch(issue)
+        }
+    }
+
+    private static func prefetch(_ issue: MarugenyoriLikes.Issue) async {
+        let lead = IssuePage.lead(of: issue)
+        await withTaskGroup(of: Void.self) { group in
+            for like in issue.likes.prefix(16) {
+                group.addTask(priority: .utility) {
+                    let size: MagImageLoader.Size = like.id == lead?.id ? .lead : .card
+                    for (url, _) in await like.photoCandidates(allowGIF: false)
+                    where await MagImageLoader.shared.image(url, size: size) != nil { break }
+                }
             }
         }
-        await MagImageLoader.shared.prefetch(items(current))
-        var neighbours: [(URL, MagImageLoader.Size)] = []
-        if index + 1 < archive.issues.count { neighbours += items(archive.issues[index + 1]) }
-        if index > 0 { neighbours += items(archive.issues[index - 1]) }
-        await MagImageLoader.shared.prefetch(neighbours)
     }
 
     private func color(for issue: MarugenyoriLikes.Issue) -> Color {
@@ -66,6 +74,7 @@ struct MarugenyoriView: View {
                     proxy.scrollTo("top", anchor: .top)
                 }
                 .task(id: selected?.id) { await prefetch() }
+                .task { await content.refresh() }
             }
             .overlay { sidebar }
             .navigationDestination(for: MarugenyoriLikes.Like.self) { like in
@@ -378,15 +387,11 @@ private struct LikePhoto: View {
     var ratio: CGFloat = 1
     var big = false
     var size: MagImageLoader.Size = .card
+    /// 出した写真の出どころ（「X の元のツイート」かサイトの名前）を知らせる
+    var onSource: ((String?) -> Void)? = nil
 
-    private enum Phase { case loading, loaded(UIImage), none, failed, heavy }
+    private enum Phase { case loading, loaded(UIImage), failed }
     @State private var phase: Phase = .loading
-
-    private var url: URL? { MarugenyoriPicks.safeURL(like.imageURL) }
-    /// 動く GIF は重いので、号の小さい枠では読まず、記事で読む
-    private var skipsHere: Bool {
-        size != .article && (url?.pathExtension.lowercased() == "gif")
-    }
 
     var body: some View {
         color
@@ -400,42 +405,41 @@ private struct LikePhoto: View {
                     }
                     .transition(.opacity)
                 case .loading:
-                    cover(note: nil, loading: true)
-                case .none:
-                    cover(note: "写真なし", loading: false)
+                    cover(loading: true)
                 case .failed:
-                    cover(note: "写真を読めませんでした", loading: false)
-                case .heavy:
-                    cover(note: "動く写真は記事で", loading: false)
+                    cover(loading: false)
                 }
             }
             .clipped()
-            .task(id: like.imageURL + "\(size.rawValue)") { await load() }
+            .task(id: like.id + like.imageURL + "\(size.rawValue)") { await load() }
     }
 
+    /// ツイートの写真 → image_url → リンク先のプレビュー画像 の順に出す
     private func load() async {
-        guard let url else { phase = .none; return }
-        if skipsHere { phase = .heavy; return }
-        if let hit = MagImageLoader.shared.cached(url, size: size) {
-            phase = .loaded(hit); return
+        if size != .article, let known = like.knownPhoto, let hit = MagImageLoader.shared.cached(known, size: size) {
+            phase = .loaded(hit)
+            return
         }
         phase = .loading
-        let image = await MagImageLoader.shared.image(url, size: size)
+        let tries = await like.photoCandidates(allowGIF: size == .article)
         if Task.isCancelled { return }
-        withAnimation(.easeOut(duration: 0.2)) {
-            phase = image.map { .loaded($0) } ?? .failed
+        for (candidate, source) in tries {
+            if let image = await MagImageLoader.shared.image(candidate, size: size) {
+                if Task.isCancelled { return }
+                withAnimation(.easeOut(duration: 0.2)) { phase = .loaded(image) }
+                onSource?(source)
+                return
+            }
         }
+        if Task.isCancelled { return }
+        phase = .failed
+        onSource?(nil)
     }
 
-    /// 写真の代わりの表紙：号の色に斜めの線とカテゴリの印、題名。読み込み中は線が動く
-    private func cover(note: String?, loading: Bool) -> some View {
+    /// 写真が出るまでの表紙：号の色に斜めの線と題名。読み込み中は線が動く（「写真なし」の札や印は出さない）
+    private func cover(loading: Bool) -> some View {
         ZStack(alignment: .topLeading) {
             Stripes(moving: loading)
-            Image(systemName: Mag.symbol(for: like.category))
-                .font(.system(size: big ? 120 : 64, weight: .thin))
-                .foregroundStyle(.white.opacity(0.16))
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .padding(big ? 16 : 8)
             VStack(alignment: .leading, spacing: big ? 10 : 6) {
                 HStack(spacing: 6) {
                     Text(like.category)
@@ -452,13 +456,6 @@ private struct LikePhoto: View {
                     .font(Mag.mincho(big ? 30 : 17, relativeTo: big ? .largeTitle : .headline))
                     .lineLimit(big ? 6 : 5)
                     .minimumScaleFactor(0.6)
-                if let note {
-                    Text(note)
-                        .font(.caption2.weight(.bold))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(.white.opacity(0.22), in: Capsule())
-                }
             }
             .foregroundStyle(.white)
             .padding(big ? 20 : 12)
@@ -496,6 +493,11 @@ private struct IssuePage: View {
     let issue: MarugenyoriLikes.Issue
     let color: Color
 
+    /// いちばん上（大きい写真）には写真のある記事を出す（ツイートの写真が分かっているもの → image_url のあるもの）。無ければ号の最初の記事
+    static func lead(of issue: MarugenyoriLikes.Issue) -> MarugenyoriLikes.Like? {
+        issue.likes.first { $0.knownPhoto != nil } ?? issue.likes.first
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // 扉
@@ -516,8 +518,7 @@ private struct IssuePage: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(color)
 
-            // いちばん上（大きい写真）には、写真のある記事を出す。無ければ号の最初の記事
-            let lead = issue.likes.first { $0.hasImage && !$0.imageURL.lowercased().hasSuffix(".gif") } ?? issue.likes.first
+            let lead = Self.lead(of: issue)
             if let lead {
                 NavigationLink(value: lead) {
                     LeadStory(like: lead, color: color)
@@ -628,13 +629,15 @@ private struct LikeArticle: View {
     let like: MarugenyoriLikes.Like
     let issue: MarugenyoriLikes.Issue
     let color: Color
+    @ObservedObject private var content = MagContent.shared
+    @State private var photoSource: String?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                LikePhoto(like: like, color: color, ratio: 1, big: true, size: .article)
-                if like.hasImage && !like.imageSource.isEmpty {
-                    Text("写真：\(MarugenyoriLikes.siteName(like.imageSource))")
+                LikePhoto(like: like, color: color, ratio: 1, big: true, size: .article) { photoSource = $0 }
+                if let photoSource {
+                    Text("写真：\(photoSource)")
                         .font(.caption2)
                         .foregroundStyle(Mag.gray)
                         .padding(.horizontal, 20)
@@ -699,6 +702,8 @@ private struct LikeArticle: View {
                     }
 
                     placeSection("関連イベント・見られる所", like.whereToSee)
+                    placeSection("購入先", like.whereToBuy)
+                    relatedSection(content.relatedItems(of: like))
                     placeSection("まとめられている所", like.whereCollected)
                 }
                 .padding(20)
@@ -714,6 +719,17 @@ private struct LikeArticle: View {
         Text(text)
             .font(Mag.mincho(17, relativeTo: .headline))
             .foregroundStyle(Mag.ink)
+    }
+
+    /// 関連する品とお店のリンク（marugenyori_picks.json の品。値段は出さない）
+    @ViewBuilder
+    private func relatedSection(_ items: [MarugenyoriPicks.Item]) -> some View {
+        if !items.isEmpty {
+            placeSection("関連する品とお店", items.map { item in
+                MarugenyoriLikes.Place(name: item.name, url: item.shopURL,
+                                       checkedOn: "", note: item.shopName.isEmpty ? "" : item.shopName)
+            })
+        }
     }
 
     @ViewBuilder
@@ -790,6 +806,13 @@ enum MarugenyoriLikes {
             case name, url, checkedOn = "checked_on", note
         }
 
+        init(name: String, url: String, checkedOn: String, note: String) {
+            self.name = name
+            self.url = url
+            self.checkedOn = checkedOn
+            self.note = note
+        }
+
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             name = c.flexibleString(.name)
@@ -812,11 +835,49 @@ enum MarugenyoriLikes {
         let imageSource: String
         let whereToSee: [Place]
         let whereCollected: [Place]
+        /// 購入先（記事の詳細だけに出す。持ち主の「詳細を押した時に、購入先リンクとか表示するようにして」2026年12月16日）
+        let whereToBuy: [Place]
+        /// marugenyori_picks.json の品の id（記事の詳細で、関連する品とお店のリンクを出す）
+        let relatedItemIDs: [String]
         /// データが号を持っているとき（issue_month「2026-12」と issue_title「2026年12月号」）
         let issueMonth: String
         let issueTitle: String
         var id: String { tweetID.isEmpty ? url : tweetID }
         var hasImage: Bool { MarugenyoriPicks.safeURL(imageURL) != nil }
+
+        /// 表紙の写真の候補を、使う順に（持ち主の「ツイートに画像が貼っているのは絶対にツイートの画像を貼るようにして」
+        /// 「写真なしはやめて、リンク先のプレビュー画像など。画像は絶対に載せるようにして」2026年12月16日）
+        /// ツイートの写真（動画の表紙・リンクのカードの画像も）→ image_url → まとめられている所・見られる所・購入先のページのプレビュー画像
+        func photoCandidates(allowGIF: Bool) async -> [(URL, String)] {
+            var list: [(URL, String)] = []
+            if let photo = await MagTweetMedia.shared.photo(for: tweetID) {
+                return [(photo, "X の元のツイート")]   // ツイートに写真があれば必ずそれ
+            }
+            if let url = MarugenyoriPicks.safeURL(imageURL), allowGIF || url.pathExtension.lowercased() != "gif" {
+                list.append((url, imageSource.isEmpty ? MarugenyoriLikes.siteName(url.absoluteString) : MarugenyoriLikes.siteName(imageSource)))
+            }
+            for page in previewPages {
+                if let image = await MagLinkPreview.shared.image(for: page) {
+                    list.append((image, MarugenyoriLikes.siteName(page.absoluteString)))
+                }
+                if list.count >= 3 { break }
+            }
+            return list
+        }
+
+        /// すでに分かっている写真（待たない。号のいちばん上を選ぶのに使う）
+        var knownPhoto: URL? {
+            if let photo = MagTweetMedia.known(tweetID) { return photo }
+            if let url = MarugenyoriPicks.safeURL(imageURL), url.pathExtension.lowercased() != "gif" { return url }
+            return previewPages.lazy.compactMap { MagLinkPreview.known($0) }.first
+        }
+
+        /// プレビュー画像を探すページ（X のページは除く）
+        var previewPages: [URL] {
+            (whereCollected + whereToSee + whereToBuy).compactMap { MarugenyoriPicks.safeURL($0.url) }
+                .filter { !["x.com", "twitter.com", "www.x.com", "mobile.twitter.com"].contains($0.host?.lowercased() ?? "") }
+                .prefix(5).map { $0 }
+        }
 
         var tweet: MarugenyoriPicks.Tweet {
             MarugenyoriPicks.Tweet(tweetID: tweetID, url: url, summary: summary, postedOn: postedOn)
@@ -828,7 +889,8 @@ enum MarugenyoriLikes {
         enum CodingKeys: String, CodingKey {
             case tweetID = "tweet_id", url, postedOn = "posted_on", category, title, summary, about, highlights
             case imageURL = "image_url", imageSource = "image_source"
-            case whereToSee = "where_to_see", whereCollected = "where_collected"
+            case whereToSee = "where_to_see", whereCollected = "where_collected", whereToBuy = "where_to_buy"
+            case relatedItemIDs = "related_item_ids"
             case issueMonth = "issue_month", issueTitle = "issue_title"
         }
 
@@ -849,6 +911,12 @@ enum MarugenyoriLikes {
             imageSource = c.flexibleString(.imageSource)
             whereToSee = (try? c.decodeIfPresent([Place].self, forKey: .whereToSee)) ?? []
             whereCollected = (try? c.decodeIfPresent([Place].self, forKey: .whereCollected)) ?? []
+            whereToBuy = (try? c.decodeIfPresent([Place].self, forKey: .whereToBuy)) ?? []
+            if let ints = try? c.decodeIfPresent([Int].self, forKey: .relatedItemIDs) {
+                relatedItemIDs = ints.map(String.init)
+            } else {
+                relatedItemIDs = (try? c.decodeIfPresent([String].self, forKey: .relatedItemIDs)) ?? []
+            }
             issueMonth = c.flexibleString(.issueMonth)
             issueTitle = c.flexibleString(.issueTitle)
         }

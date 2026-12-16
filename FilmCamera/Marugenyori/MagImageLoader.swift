@@ -54,7 +54,7 @@ actor MagImageLoader {
             if let data = try? Data(contentsOf: file), let img = UIImage(data: data) {
                 return img
             }
-            for candidate in Self.candidates(for: url) {
+            for candidate in Self.candidates(for: url, size: size) {
                 guard let data = await Self.fetch(candidate, session: session),
                       let img = Self.downsample(data, maxPixel: CGFloat(size.rawValue)) else { continue }
                 if let jpg = img.jpegData(compressionQuality: 0.72) {
@@ -91,14 +91,14 @@ actor MagImageLoader {
     }
 
     /// 小さい版の URL（分かるサイトだけ）→ 元の URL の順に試す
-    static func candidates(for url: URL) -> [URL] {
+    static func candidates(for url: URL, size: Size) -> [URL] {
         var list: [URL] = []
-        if let lighter = lighter(url), lighter != url { list.append(lighter) }
+        if let lighter = lighter(url, size: size), lighter != url { list.append(lighter) }
         list.append(url)
         return list
     }
 
-    static func lighter(_ url: URL) -> URL? {
+    static func lighter(_ url: URL, size: Size) -> URL? {
         guard var parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
               let host = parts.host?.lowercased() else { return nil }
         var query = parts.queryItems ?? []
@@ -107,7 +107,7 @@ actor MagImageLoader {
             query.append(URLQueryItem(name: name, value: value))
         }
         if host == "pbs.twimg.com" {
-            set("name", "small")                                      // X の写真は小さい版がある
+            set("name", size == .card ? "small" : "medium")           // X の写真は小さい版（680・1200）がある
         } else if host.hasSuffix("kgl-systems.io"), query.contains(where: { $0.name == "x" }) {
             set("x", "640")                                           // 幅の指定
         } else if query.contains(where: { $0.name == "auto" && $0.value == "format" }) {
