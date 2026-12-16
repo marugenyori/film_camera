@@ -24,7 +24,7 @@ struct AlbumPhoto: Identifiable, Equatable {
 
 /// 写真へのいいね・絵文字・コメント（レコード型 AlbumReaction。写真と同じゾーンに置くので、アルバムのメンバー全員に見える）
 struct AlbumReaction: Identifiable, Equatable {
-    enum Kind: String { case like, emoji, comment, sticker, haiku, radio, review }
+    enum Kind: String { case like, emoji, comment, sticker, haiku, radio, review, verdict }
     let id: CKRecord.ID
     /// どの写真への反応か（写真のレコード名）
     let photo: String
@@ -589,9 +589,10 @@ final class AlbumStore: ObservableObject {
         }
     }
 
-    /// 句をいまの先生で添削しなおす（「これまでの句」の「まとめて添削」。だれの句でも）
+    /// 句をいまの先生で講評しなおす。**全員が「不服」のときだけ**（持ち主の希望、2026年12月16日。これ以外に講評をやり直す入口は無い）
     func reReview(_ haiku: AlbumReaction) async {
-        guard HaikuTeacher.unavailableReason == nil, !reviewingHaikus.contains(haiku.id.recordName) else { return }
+        guard verdicts(for: haiku).allObject, HaikuTeacher.unavailableReason == nil,
+              !reviewingHaikus.contains(haiku.id.recordName) else { return }
         reviewingHaikus.insert(haiku.id.recordName)
         defer { reviewingHaikus.remove(haiku.id.recordName) }
         do {
@@ -632,6 +633,73 @@ final class AlbumStore: ObservableObject {
         // 前の版は AlbumReaction の review-… に置いていた。種類の違うレコードは同じ名前にできないので、名前を分ける
         return await addReaction(target: haiku.id.recordName, kind: .review, text: String(decoding: data, as: UTF8.self),
                                  key: "note-review")
+    }
+
+    // MARK: 先生の講評に「納得」「不服」（持ち主の希望、2026年12月16日）
+    // 1 人 1 票（レコード名 note-verdict-句のレコード名-自分、AlbumNote なので通知は飛ばない）。text は JSON で
+    // { vote: agree / object / none, review: 講評の印 }。講評がやり直されると印が変わるので、前の票は数えない。
+    // 「全員」は、その句がよまれた週に句をよんだ人全員（＋票を入れた人）。その全員が「不服」なら、講評をやり直せる
+
+    enum Vote: String, Codable { case agree, object, none }
+    private struct VoteBody: Codable { let vote: Vote; let review: String }
+
+    struct Verdicts {
+        /// 納得・不服を入れた人の名前
+        var agree: [String] = []
+        var object: [String] = []
+        /// 全員の数（その週に句をよんだ人＋票を入れた人）
+        var total = 0
+        var mine: Vote = .none
+        /// 全員が不服（講評をやり直せる）
+        var allObject: Bool { total > 0 && object.count == total }
+    }
+
+    /// 講評の印（ランク・講評・添削した句から作る。どの端末でも同じになる）
+    nonisolated static func reviewMark(_ review: HaikuReview) -> String {
+        var hash: UInt64 = 0xCBF2_9CE4_8422_2325
+        for byte in (review.rank + "|" + review.comment + "|" + review.revised).utf8 {
+            hash = (hash ^ UInt64(byte)) &* 0x0000_0100_0000_01B3
+        }
+        return String(hash, radix: 36)
+    }
+
+    private func personKey(_ creator: String?, fallback: String) -> String {
+        isMine(creator) ? "me" : (creator ?? fallback)
+    }
+
+    /// いまの講評への票
+    func verdicts(for haiku: AlbumReaction) -> Verdicts {
+        guard let review = review(of: haiku) else { return Verdicts() }
+        let mark = Self.reviewMark(review)
+        var votes: [String: (Vote, AlbumReaction)] = [:]
+        for reaction in (reactions[haiku.id.recordName] ?? []).filter({ $0.kind == .verdict })
+            .sorted(by: { $0.createdAt < $1.createdAt }) {
+            guard let body = try? JSONDecoder().decode(VoteBody.self, from: Data(reaction.text.utf8)),
+                  body.review == mark else { continue }
+            votes[personKey(reaction.creator, fallback: reaction.id.recordName)] = (body.vote, reaction)
+        }
+        // その週に句をよんだ人
+        let week = Self.week(of: haiku.createdAt)
+        var people = Set(haikus.filter { week.contains($0.createdAt) }.map { personKey($0.creator, fallback: $0.id.recordName) })
+        people.insert(personKey(haiku.creator, fallback: haiku.id.recordName))
+        for (person, entry) in votes where entry.0 != .none { people.insert(person) }
+        var result = Verdicts(total: people.count)
+        for person in people.sorted() {
+            guard let entry = votes[person] else { continue }
+            if entry.0 == .agree { result.agree.append(name(of: entry.1)) }
+            if entry.0 == .object { result.object.append(name(of: entry.1)) }
+        }
+        result.mine = votes["me"]?.0 ?? .none
+        return result
+    }
+
+    /// 納得・不服を入れる（同じほうをもう一度押すと取り消し）
+    func vote(_ vote: Vote, on haiku: AlbumReaction) async {
+        guard let review = review(of: haiku), canToggle("verdict-\(haiku.id.recordName)") else { return }
+        let next: Vote = verdicts(for: haiku).mine == vote ? .none : vote
+        guard let data = try? JSONEncoder().encode(VoteBody(vote: next, review: Self.reviewMark(review))) else { return }
+        await addReaction(target: haiku.id.recordName, kind: .verdict, text: String(decoding: data, as: UTF8.self),
+                          key: "note-verdict")
     }
 
     func haikuLikes(_ haiku: AlbumReaction) -> [AlbumReaction] {
@@ -843,7 +911,7 @@ final class AlbumStore: ObservableObject {
         let name = key.map { "\($0)-\(target)-\(me)" } ?? UUID().uuidString
         let recordID = CKRecord.ID(recordName: name, zoneID: album.zoneID)
         // 査定は通知の見張りの外（AlbumNote）に置く
-        let record = CKRecord(recordType: kind == .review ? Self.noteType : Self.reactionType, recordID: recordID)
+        let record = CKRecord(recordType: kind == .review || kind == .verdict ? Self.noteType : Self.reactionType, recordID: recordID)
         record["photo"] = target as NSString
         record["kind"] = kind.rawValue as NSString
         record["text"] = text as NSString

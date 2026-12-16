@@ -79,13 +79,15 @@ final class TodayTrack: ObservableObject {
     }
 }
 
-/// アルバムのラジオの下の「今日の一曲」のカード。押すと Spotify でその曲を開く
+/// アルバムのラジオの下の「今日の一曲」のカード。押すとアプリの中のプレイヤーで流す
+/// （持ち主の「今日の一曲も、再生はアプリ内で完結するようにして」、2026年12月16日。前は Spotify アプリを開いていた）
 struct TodayTrackCard: View {
     @ObservedObject private var today = TodayTrack.shared
     @ObservedObject private var spotify = SpotifyClient.shared
     @Environment(\.openURL) private var openURL
     @Environment(\.webAuthenticationSession) private var webAuth
     @State private var message: String?
+    @State private var playing: SpotifyTrack?
 
     var body: some View {
         if SpotifyClient.isConfigured {
@@ -104,7 +106,7 @@ struct TodayTrackCard: View {
     private var content: some View {
         if let track = today.track, spotify.isLoggedIn {
             Button {
-                open(track)
+                playing = track
             } label: {
                 HStack(spacing: 12) {
                     Artwork(url: track.image, size: 48)
@@ -130,7 +132,18 @@ struct TodayTrackCard: View {
                 .background(card)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("今日の一曲：\(track.name)、\(track.artist)。Spotify で聴く")
+            .contextMenu {
+                Button {
+                    open(track)
+                } label: {
+                    Label("Spotify アプリで開く", systemImage: "arrow.up.forward.app")
+                }
+            }
+            .accessibilityLabel("今日の一曲：\(track.name)、\(track.artist)。再生する")
+            .sheet(item: $playing) { track in
+                TodayTrackPlayer(track: track)
+                    .presentationDetents([.medium])
+            }
         } else {
             // まだ曲が無いときは 1 行だけ（ログイン・ログインし直し・読み込み中など）
             HStack(spacing: 10) {
@@ -199,5 +212,74 @@ struct TodayTrackCard: View {
                 message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
             }
         }
+    }
+}
+
+/// 今日の一曲のプレイヤー（アプリの中で流す）。ラジオと同じ RadioPlayer を使う：
+/// Premium でログインしている人は Spotify アプリをこのアプリから操作して最後まで流し（Spotify アプリが眠っていると
+/// 公式の SDK で一瞬起こして自動で戻る）、それ以外は Spotify の埋め込みプレイヤーで流す（Spotify の決まりで 30 秒の試聴）
+private struct TodayTrackPlayer: View {
+    let track: SpotifyTrack
+    @StateObject private var player = RadioPlayer()
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 14) {
+                Artwork(url: track.image, size: 150)
+                    .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2)
+                VStack(spacing: 2) {
+                    Text(track.name)
+                        .font(.headline)
+                        .foregroundStyle(Deck.ink)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                    Text(track.artist)
+                        .font(.subheadline)
+                        .foregroundStyle(Deck.print)
+                        .lineLimit(1)
+                }
+                if let notice = player.notice {
+                    Text(notice)
+                        .font(.caption)
+                        .foregroundStyle(Deck.print)
+                        .multilineTextAlignment(.center)
+                }
+                if player.onSpotify {
+                    HStack(spacing: 14) {
+                        ProgressView(value: player.progress)
+                            .tint(Deck.orange)
+                        Button {
+                            player.toggle()
+                        } label: {
+                            Image(systemName: player.isPaused ? "play.circle.fill" : "pause.circle.fill")
+                                .font(.system(size: 44))
+                                .foregroundStyle(Deck.orange)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(player.isPaused ? "再生" : "一時停止")
+                    }
+                } else {
+                    RadioPlayerView(player: player)
+                        .frame(height: 80)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity)
+            .background(Deck.body.ignoresSafeArea())
+            .navigationTitle("今日の一曲")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Deck.body, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("閉じる") { dismiss() }
+                }
+            }
+        }
+        .onAppear { player.play([track], from: 0) }
+        // 閉じたら止める（Spotify アプリで流しているときは、ラジオと同じく流し続ける）
+        .onDisappear { player.stop() }
     }
 }

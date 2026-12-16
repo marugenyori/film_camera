@@ -192,15 +192,20 @@ private struct HaikuReviewSheet: View {
                     if let message {
                         Text(message).font(.footnote).foregroundStyle(Deck.print).multilineTextAlignment(.center)
                     }
-                    Button(review == nil ? "AI 先生に見てもらう" : "もう一度見てもらう") { ask() }
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(review == nil ? Color.white : Deck.ink)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 46)
-                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(review == nil ? Deck.orange : Deck.key)
-                            .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
-                        .disabled(thinking)
+                    if review == nil {
+                        Button("AI 先生に見てもらう") { ask() }
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(Color.white)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 46)
+                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(Deck.orange)
+                                .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
+                            .disabled(thinking)
+                    } else {
+                        // 講評に納得・不服。全員が不服のときだけ、講評をやり直せる（これ以外にやり直す入口は無い）
+                        VerdictPanel(store: store, haiku: haiku, thinking: $thinking, message: $message)
+                    }
                     Text(HaikuTeacher.cloud != nil
                          ? "AI 先生（Claude）が査定します。句は先生のサーバーに送ります。査定はアルバムのみんなにも見えます。"
                          : "iPhone の中の AI（Apple Intelligence）が査定します。句はネットに送りません。査定はアルバムのみんなにも見えます。")
@@ -226,7 +231,9 @@ private struct HaikuReviewSheet: View {
         }
     }
 
+    /// まだ講評が無い句を先生に見せる（講評のやり直しは VerdictPanel から、全員が不服のときだけ）
     private func ask() {
+        guard store.review(of: haiku) == nil else { return }
         thinking = true
         message = nil
         Task {
@@ -238,6 +245,82 @@ private struct HaikuReviewSheet: View {
                 }
             } catch {
                 message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            }
+        }
+    }
+}
+
+/// 先生の講評への「納得」「不服」（持ち主の希望、2026年12月16日）。その週に句をよんだ人全員（＋票を入れた人）が
+/// 不服なら「講評をやり直す」が出る。講評がやり直されると、票はまっさらに戻る
+private struct VerdictPanel: View {
+    @ObservedObject var store: AlbumStore
+    let haiku: AlbumReaction
+    @Binding var thinking: Bool
+    @Binding var message: String?
+
+    var body: some View {
+        let verdicts = store.verdicts(for: haiku)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                voteKey("納得", icon: "hand.thumbsup.fill", vote: .agree, names: verdicts.agree, mine: verdicts.mine)
+                voteKey("不服", icon: "hand.thumbsdown.fill", vote: .object, names: verdicts.object, mine: verdicts.mine)
+            }
+            Text(verdicts.allObject
+                 ? "全員（\(verdicts.total) 人）が不服です。講評をやり直してもらえます。"
+                 : "不服 \(verdicts.object.count) / \(verdicts.total) 人。今週句をよんだ全員が不服なら、講評をやり直せます。")
+                .font(.caption)
+                .foregroundStyle(Deck.print)
+                .fixedSize(horizontal: false, vertical: true)
+            if verdicts.allObject {
+                Button("講評をやり直してもらう") { redo() }
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(Color.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 46)
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(Deck.orange)
+                        .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
+                    .disabled(thinking)
+            }
+        }
+    }
+
+    private func voteKey(_ title: String, icon: String, vote: AlbumStore.Vote, names: [String],
+                         mine: AlbumStore.Vote) -> some View {
+        let lit = mine == vote
+        return Button {
+            Task { await store.vote(vote, on: haiku) }
+        } label: {
+            VStack(spacing: 4) {
+                Label("\(title)\(names.isEmpty ? "" : " \(names.count)")", systemImage: icon)
+                    .font(.subheadline.weight(.bold))
+                Text(names.isEmpty ? " " : names.joined(separator: "・"))
+                    .font(.caption2)
+                    .lineLimit(1)
+                    .opacity(0.8)
+            }
+            .foregroundStyle(lit ? Color.white : Deck.ink)
+            .frame(maxWidth: .infinity)
+            .frame(height: 56)
+            .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(lit ? (vote == .agree ? Deck.display : Deck.orange) : Deck.key)
+                .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: lit)
+        .disabled(thinking)
+        .accessibilityLabel("\(title)（\(names.count) 人）")
+    }
+
+    private func redo() {
+        thinking = true
+        message = nil
+        Task {
+            defer { thinking = false }
+            let before = store.review(of: haiku).map(AlbumStore.reviewMark)
+            await store.reReview(haiku)
+            if store.review(of: haiku).map(AlbumStore.reviewMark) == before {
+                message = store.status ?? "講評をやり直せませんでした"
             }
         }
     }
@@ -421,8 +504,6 @@ enum HaikuWeek {
 private struct HaikuArchive: View {
     @ObservedObject var store: AlbumStore
     @Environment(\.dismiss) private var dismiss
-    @State private var confirming = false
-    @State private var redoing = false
 
     var body: some View {
         let weeks = Dictionary(grouping: store.haikus) { AlbumStore.week(of: $0.createdAt).start }
@@ -443,7 +524,7 @@ private struct HaikuArchive: View {
                                 }
                                 .padding(.vertical, 4)
                             }
-                            // その週の句の添削（元の句・直した句・講評・はんこ。押すと全文と「もう一度見てもらう」）
+                            // その週の句の添削（元の句・直した句・講評・はんこ。押すと全文と「納得」「不服」）
                             TeacherStrip(store: store, haikus: list, inset: 0)
                         }
                     }
@@ -458,32 +539,7 @@ private struct HaikuArchive: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("閉じる") { dismiss() }
                 }
-                // これまでの句を、いまの先生でまとめて添削しなおす
-                ToolbarItem(placement: .primaryAction) {
-                    if redoing {
-                        ProgressView()
-                    } else {
-                        Button("まとめて添削") { confirming = true }
-                            .disabled(store.haikus.isEmpty)
-                    }
-                }
-            }
-            .confirmationDialog("これまでの句を、AI 先生にまとめて添削しなおしてもらいますか？", isPresented: $confirming,
-                                titleVisibility: .visible) {
-                Button("\(store.haikus.count) 句を添削しなおす") { redoAll() }
-                Button("やめる", role: .cancel) {}
-            } message: {
-                Text("みんなの句が、いまの先生の添削に置きかわります（アルバムのみんなに見えます）。1 句ずつ順番に添削するので、少し時間がかかります。")
-            }
-        }
-    }
-
-    private func redoAll() {
-        redoing = true
-        Task {
-            defer { redoing = false }
-            for haiku in store.haikus {
-                await store.reReview(haiku)
+                // 「まとめて添削」は外した（講評のやり直しは、全員が不服のときだけ。2026年12月16日）
             }
         }
     }
@@ -727,8 +783,13 @@ struct TeacherStrip: View {
                                     Text(review.comment)
                                         .font(.caption)
                                         .foregroundStyle(Deck.ink)
-                                        .lineLimit(3)
+                                        .lineLimit(2)
                                         .multilineTextAlignment(.leading)
+                                    let verdicts = store.verdicts(for: haiku)
+                                    Text("納得 \(verdicts.agree.count)・不服 \(verdicts.object.count) / \(verdicts.total)"
+                                         + (verdicts.allObject ? "　講評をやり直せます" : ""))
+                                        .font(.caption2.weight(.bold).monospacedDigit())
+                                        .foregroundStyle(verdicts.allObject ? Deck.orange : Deck.print)
                                 }
                             }
                         }
