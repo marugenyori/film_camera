@@ -325,6 +325,15 @@
           "currency": "JPY",
           "checked_on": "2026-12-15",
           "note": "検索で出た商品ページ。サーバーエラーで読めず、価格・在庫は未確認"
+        },
+        {
+          "name": "ブックオフ（中古）",
+          "url": "https://shopping.bookoff.co.jp/used/0011089649",
+          "price": null,
+          "currency": null,
+          "checked_on": "2026-12-16",
+          "note": "中古CD。確認時、通販は在庫なしで、店舗に入荷あり",
+          "used": true
         }
       ],
       "where_to_see": [
@@ -388,7 +397,17 @@
       "about": "『二重影』はケロQのテキストアドベンチャーゲームで、『終ノ空』（1999年）に続く同社の作品。萌娘百科のすかぢ（SCA-自）の項目では、発売日を2000年11月30日とし、すかぢがキャラクターデザイン・原画・シナリオを担当したと記している（ツイートは11月29日を発売日としている）。すかぢはケロQの設立メンバーで、のちに代表取締役になった人物。ツイートによれば、二つの影を持つ呪われた剣士が呪われた島の儀式の謎に迫る物語で、ファンディスク『二重箱』もある。萌娘百科はCGの描写がかなりショッキングだと注意書きしている。",
       "image_url": "https://storage.moegirl.org.cn/moegirl/commons/3/36/%E4%BA%8C%E9%87%8D%E5%BD%B1PC.jpg",
       "image_source": "https://zh.moegirl.org.cn/%E4%BA%8C%E9%87%8D%E5%BD%B1",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "駿河屋（中古）",
+          "url": "https://www.suruga-ya.jp/product/other/142000501",
+          "price": null,
+          "currency": null,
+          "checked_on": "2026-12-16",
+          "note": "中古。ドリームキャスト版（プリンセスソフト）。確認時、中古の出品あり",
+          "used": true
+        }
+      ],
       "where_to_see": [],
       "where_collected": [
         {
@@ -1180,7 +1199,17 @@
       "about": "『ポケットモンスター エメラルド』は2004年9月16日に任天堂から発売されたゲームボーイアドバンス用ソフトで、『ルビー・サファイア』のマイナーチェンジ版です。アクア団とマグマ団の両方が敵となり、チャンピオンはミクリに交代、レックウザも捕まえられます。殿堂入り後の最大の追加要素がバトルタワーを含む7施設の「バトルフロンティア」です。出荷は国内208万本、世界680万本（2022年12月時点）。",
       "image_url": "https://www.nintendo.co.jp/n08/bpej/top_01.jpg",
       "image_source": "https://www.nintendo.co.jp/n08/bpej/index.html",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "駿河屋（中古）",
+          "url": "https://www.suruga-ya.jp/product/other/175000674",
+          "price": null,
+          "currency": null,
+          "checked_on": "2026-12-16",
+          "note": "中古。ゲームボーイアドバンス版（ワイヤレスアダプタ同梱）。確認時、中古の出品あり",
+          "used": true
+        }
+      ],
       "where_to_see": [
         {
           "name": "任天堂 公式サイト",
@@ -1977,7 +2006,26 @@
       "about": "『ポケモンコロシアム』はジニアス・ソノリティが開発し、任天堂が2003年11月21日に発売したゲームキューブ用ソフト（北米版は2004年3月22日）。舞台は荒れた土地のオーレ地方で、元スナッチ団の主人公が、組織シャドーによって心を閉ざされたダークポケモンを「スナッチ」して元に戻していく。ポケモンスタジアム系の対戦にRPGのストーリーモードを組み合わせ、バトルは主にダブルバトル。リライブしたポケモンは『ルビー・サファイア』に送ることができた。同年12月にはカードeリーダー＋用の「ダブルバトルカードe＋」も発売されている。Bulbapediaによると、Nintendo Switch 2 の「ニンテンドー ゲームキューブ Nintendo Classics」でも遊べるようになった。",
       "image_url": "https://archives.bulbagarden.net/media/upload/thumb/2/25/Colosseum_EN_boxart.png/640px-Colosseum_EN_boxart.png",
       "image_source": "https://bulbapedia.bulbagarden.net/wiki/Pokemon_Colosseum",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "ネットオフ（中古）",
+          "url": "https://www.netoff.co.jp/detail/0001415879/",
+          "price": null,
+          "currency": null,
+          "checked_on": "2026-12-16",
+          "note": "中古。メモリーカード付き。在庫はページで確認",
+          "used": true
+        },
+        {
+          "name": "ブックオフ（中古）",
+          "url": "https://shopping.bookoff.co.jp/used/0001415879",
+          "price": null,
+          "currency": null,
+          "checked_on": "2026-12-16",
+          "note": "中古。確認時、通販は在庫なし",
+          "used": true
+        }
+      ],
       "where_to_see": [
         {
           "name": "ニンテンドー ゲームキューブ Nintendo Classics（Nintendo Switch 2）",
@@ -2202,6 +2250,15 @@
           "currency": "JPY",
           "checked_on": "2026-12-15",
           "note": "参考価格（税込）、2026年8月再販予定"
+        },
+        {
+          "name": "駿河屋（中古）",
+          "url": "https://www.suruga-ya.jp/product/detail/602125326",
+          "price": null,
+          "currency": null,
+          "checked_on": "2026-12-16",
+          "note": "中古。イーカプコン・X-PLUS TOYS限定の特典付き版。確認時、通販は品切れで、店舗に在庫あり",
+          "used": true
         }
       ],
       "where_to_see": [
@@ -2294,6 +2351,15 @@
           "currency": "JPY",
           "checked_on": "2026-12-15",
           "note": "比較ページ（2026/12/15更新）ではDMM通販13,860円・楽天ブックス16,500円ともに在庫なし。楽天の他店や中古の出品もあり"
+        },
+        {
+          "name": "駿河屋（中古）",
+          "url": "https://www.suruga-ya.jp/product/detail/602125326",
+          "price": null,
+          "currency": null,
+          "checked_on": "2026-12-16",
+          "note": "中古。イーカプコン・X-PLUS TOYS限定の特典付き版。確認時、通販は品切れで、店舗に在庫あり",
+          "used": true
         }
       ],
       "where_to_see": [],
@@ -2394,6 +2460,15 @@
           "currency": "JPY",
           "checked_on": "2026-12-15",
           "note": "ダウンロード版。価格は読み込めず未確認"
+        },
+        {
+          "name": "駿河屋（中古）",
+          "url": "https://www.suruga-ya.jp/product/other/145009278",
+          "price": null,
+          "currency": null,
+          "checked_on": "2026-12-16",
+          "note": "中古。Windows版（FlyingShine）。確認時、中古の出品あり",
+          "used": true
         }
       ],
       "where_to_see": [],
