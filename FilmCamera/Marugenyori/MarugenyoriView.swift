@@ -19,6 +19,9 @@ struct MarugenyoriView: View {
     @State private var selectedID: String?
     @State private var showingSidebar = false
     @State private var path = NavigationPath()
+    @State private var scrollToTop = 0
+    @AppStorage("magazine.gestureHintShown") private var hintShown = false
+    @State private var showingHint = false
 
     private var selected: MarugenyoriLikes.Issue? {
         archive.issues.first { $0.id == selectedID } ?? archive.issues.first
@@ -73,13 +76,39 @@ struct MarugenyoriView: View {
                 .onChange(of: selectedID) { _, _ in
                     proxy.scrollTo("top", anchor: .top)
                 }
+                .onChange(of: scrollToTop) { _, _ in
+                    withAnimation(.snappy) { proxy.scrollTo("top", anchor: .top) }
+                }
+                .simultaneousGesture(issueSwipe)
                 .task(id: selected?.id) { await prefetch() }
                 .task { await content.refresh() }
             }
             .overlay { sidebar }
+            .overlay(alignment: .bottom) { hint }
+            .onAppear {
+                if !hintShown {
+                    hintShown = true
+                    withAnimation(.easeOut.delay(0.6)) { showingHint = true }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 7) {
+                        withAnimation(.easeIn) { showingHint = false }
+                    }
+                }
+            }
             .navigationDestination(for: MarugenyoriLikes.Like.self) { like in
                 if let issue = archive.issue(of: like) {
-                    LikeArticle(like: like, issue: issue, color: color(for: issue))
+                    let order = IssuePage.order(of: issue)
+                    let index = order.firstIndex(of: like) ?? 0
+                    LikeArticle(like: like, issue: issue, color: color(for: issue),
+                                previous: index > 0 ? order[index - 1] : nil,
+                                next: index + 1 < order.count ? order[index + 1] : nil) { other in
+                        // 前後の記事へ：いまの記事と入れ替える（戻ると号へ）
+                        var plain = Transaction()
+                        plain.disablesAnimations = true
+                        withTransaction(plain) {
+                            if !path.isEmpty { path.removeLast() }
+                            path.append(other)
+                        }
+                    }
                 }
             }
             .toolbar {
@@ -90,6 +119,17 @@ struct MarugenyoriView: View {
                         Image(systemName: "sidebar.left")
                     }
                     .accessibilityLabel("号の一覧")
+                    .keyboardShortcut("l", modifiers: .command)
+                }
+                ToolbarItem(placement: .principal) {
+                    // 号の名前を押すと号の先頭へ
+                    Button { scrollToTop += 1 } label: {
+                        Text(selected?.title ?? "archive")
+                            .font(Mag.mincho(15, relativeTo: .headline))
+                            .foregroundStyle(Mag.ink)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("号の先頭へ")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("閉じる") { dismiss() }
@@ -132,11 +172,13 @@ struct MarugenyoriView: View {
         return HStack(spacing: 12) {
             if let older {
                 pageButton("前の号", older.title, systemImage: "chevron.left", leading: true) { open(older) }
+                    .keyboardShortcut(.leftArrow, modifiers: [])
             } else {
                 Spacer().frame(maxWidth: .infinity)
             }
             if let newer {
                 pageButton("次の号", newer.title, systemImage: "chevron.right", leading: false) { open(newer) }
+                    .keyboardShortcut(.rightArrow, modifiers: [])
             } else {
                 Spacer().frame(maxWidth: .infinity)
             }
@@ -174,6 +216,53 @@ struct MarugenyoriView: View {
         selectedID = issue.id
     }
 
+    // MARK: 操作のショートカット（持ち主の「雑誌の操作ショートカットもつけといて」2026年12月16日）
+    // 左右のスワイプで前の号・次の号、左端から右へ引くと号の一覧、号の名前（上）を押すと号の先頭へ。
+    // キーボードでは ← → で号をめくる、⌘L で号の一覧。
+
+    private func neighbour(_ step: Int) -> MarugenyoriLikes.Issue? {
+        guard let current = selected,
+              let index = archive.issues.firstIndex(where: { $0.id == current.id }) else { return nil }
+        let target = index + step   // 号は新しい順なので、-1 が次の号、+1 が前の号
+        return archive.issues.indices.contains(target) ? archive.issues[target] : nil
+    }
+
+    private var issueSwipe: some Gesture {
+        DragGesture(minimumDistance: 24, coordinateSpace: .global)
+            .onEnded { value in
+                let dx = value.translation.width
+                let dy = value.translation.height
+                if value.startLocation.x < 28, dx > 60, abs(dx) > abs(dy) {
+                    withAnimation(.snappy) { showingSidebar = true }
+                    return
+                }
+                guard abs(dx) > 90, abs(dx) > abs(dy) * 2 else { return }
+                if let issue = neighbour(dx < 0 ? -1 : 1) {
+                    withAnimation(.snappy) { open(issue) }
+                }
+            }
+    }
+
+    @ViewBuilder
+    private var hint: some View {
+        if showingHint {
+            VStack(alignment: .leading, spacing: 4) {
+                Label("左右にスワイプで号をめくる", systemImage: "hand.draw")
+                Label("左の端から右へ引くと号の一覧", systemImage: "sidebar.left")
+                Label("上の号の名前を押すと先頭へ", systemImage: "arrow.up.to.line")
+                Label("記事の中でも左右のスワイプで前後の記事へ", systemImage: "doc.text")
+            }
+            .font(.caption)
+            .foregroundStyle(.white)
+            .padding(14)
+            .background(Mag.ink.opacity(0.88), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.bottom, 28)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .onTapGesture { withAnimation(.easeIn) { showingHint = false } }
+            .accessibilityAddTraits(.isButton)
+        }
+    }
+
     // MARK: サイドバー（号の一覧）
 
     @ViewBuilder
@@ -191,6 +280,13 @@ struct MarugenyoriView: View {
                 .frame(maxHeight: .infinity)
                 .background(Mag.paper.ignoresSafeArea())
                 .transition(.move(edge: .leading))
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 24).onEnded { value in
+                        if value.translation.width < -60, abs(value.translation.width) > abs(value.translation.height) {
+                            withAnimation(.snappy) { showingSidebar = false }
+                        }
+                    }
+                )
             }
             .transition(.opacity)
         }
@@ -452,6 +548,12 @@ private struct IssuePage: View {
     let color: Color
 
     /// いちばん上（大きい写真）には写真のある記事を出す（ツイートの写真が分かっているもの → image_url のあるもの）。無ければ号の最初の記事
+    /// 誌面に並ぶ順（いちばん上の記事 → 残り）。記事の中で前後へめくるときに使う
+    static func order(of issue: MarugenyoriLikes.Issue) -> [MarugenyoriLikes.Like] {
+        guard let lead = lead(of: issue) else { return issue.likes }
+        return [lead] + issue.likes.filter { $0.id != lead.id }
+    }
+
     static func lead(of issue: MarugenyoriLikes.Issue) -> MarugenyoriLikes.Like? {
         issue.likes.first { $0.knownPhoto != nil } ?? issue.likes.first
     }
@@ -587,6 +689,10 @@ private struct LikeArticle: View {
     let like: MarugenyoriLikes.Like
     let issue: MarugenyoriLikes.Issue
     let color: Color
+    /// 誌面で前・次に並ぶ記事（左右のスワイプと下のボタンでめくる）
+    var previous: MarugenyoriLikes.Like? = nil
+    var next: MarugenyoriLikes.Like? = nil
+    var go: (MarugenyoriLikes.Like) -> Void = { _ in }
     @ObservedObject private var content = MagContent.shared
     @State private var photoSource: String?
 
@@ -663,12 +769,23 @@ private struct LikeArticle: View {
                     placeSection("購入先", like.whereToBuy)
                     relatedSection(content.relatedItems(of: like))
                     placeSection("まとめられている所", like.whereCollected)
+
+                    articlePager
                 }
                 .padding(20)
                 .padding(.bottom, 24)
             }
         }
         .background(Mag.paper.ignoresSafeArea())
+        .simultaneousGesture(
+            // 左右のスワイプで前後の記事へ（左の端からは「戻る」なので使わない）
+            DragGesture(minimumDistance: 24, coordinateSpace: .global).onEnded { value in
+                let dx = value.translation.width
+                guard value.startLocation.x > 32, abs(dx) > 90, abs(dx) > abs(value.translation.height) * 2 else { return }
+                if dx < 0, let next { go(next) }
+                if dx > 0, let previous { go(previous) }
+            }
+        )
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Mag.paper, for: .navigationBar)
     }
@@ -677,6 +794,51 @@ private struct LikeArticle: View {
         Text(text)
             .font(Mag.mincho(17, relativeTo: .headline))
             .foregroundStyle(Mag.ink)
+    }
+
+    /// 前の記事・次の記事（← → キーでも）
+    @ViewBuilder
+    private var articlePager: some View {
+        if previous != nil || next != nil {
+            HStack(spacing: 12) {
+                if let previous {
+                    Button { go(previous) } label: { pagerLabel("前の記事", previous.title, leading: true) }
+                        .buttonStyle(.plain)
+                        .keyboardShortcut(.leftArrow, modifiers: [])
+                } else {
+                    Spacer().frame(maxWidth: .infinity)
+                }
+                if let next {
+                    Button { go(next) } label: { pagerLabel("次の記事", next.title, leading: false) }
+                        .buttonStyle(.plain)
+                        .keyboardShortcut(.rightArrow, modifiers: [])
+                } else {
+                    Spacer().frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.top, 8)
+        }
+    }
+
+    private func pagerLabel(_ caption: String, _ title: String, leading: Bool) -> some View {
+        HStack(spacing: 8) {
+            if leading { Image(systemName: "chevron.left").font(.footnote.weight(.bold)) }
+            VStack(alignment: leading ? .leading : .trailing, spacing: 2) {
+                Text(caption)
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(Mag.gray)
+                Text(title)
+                    .font(Mag.mincho(13, relativeTo: .footnote))
+                    .lineLimit(2)
+                    .multilineTextAlignment(leading ? .leading : .trailing)
+            }
+            if !leading { Image(systemName: "chevron.right").font(.footnote.weight(.bold)) }
+        }
+        .foregroundStyle(Mag.ink)
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: leading ? .leading : .trailing)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Mag.ink.opacity(0.15)))
+        .contentShape(Rectangle())
     }
 
     /// 関連する品とお店のリンク（marugenyori_picks.json の品。値段は出さない）

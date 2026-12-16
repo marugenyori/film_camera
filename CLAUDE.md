@@ -202,6 +202,8 @@
   - 記事の詳細だけに「購入先」（where_to_buy）と「関連する品とお店」（related_item_ids → `marugenyori_picks.json`）を出す。値段は出さない。号の誌面にはおすすめの品・値段・お店のボタンは出さない
   - **中身はアプリの更新なしで差し替えられる**（`MagContent`）：雑誌を開くたびに main の `FilmCamera/Marugenyori/likes_deepdive.json` と `marugenyori_picks.json` を raw.githubusercontent.com から読み、読めたら端末（Application Support/Magazine）に保存して差し替える。次に開いたときは保存したもの → 無ければアプリに入れた版。main に push すれば数分で届く
 
+- 操作のショートカット（持ち主の「雑誌の操作ショートカットもつけといて」2026年12月16日）：号は左右のスワイプで前の号・次の号、左の端から右へ引くとサイドバー（左へ払うと閉じる）、上の号の名前を押すと号の先頭へ。記事の中では左右のスワイプと下のボタンで前後の記事へ（誌面の順。左の端は「戻る」）。キーボードは ← → と ⌘L。初めて開いたときだけ下に案内を出す（`magazine.gestureHintShown`）
+
 ## ビルドと配信
 
 - 友だちもプルリクエストを出す（リポジトリは公開）。手順と決まりは `CONTRIBUTING.md`、ひな形は `.github/pull_request_template.md`。プルリクエストでは `ios-build.yml` の build（署名なし）だけが動き、Secrets を使う testflight は手動の実行だけ。フォークからのプルリクエストには GitHub の決まりで Secrets が渡らない
