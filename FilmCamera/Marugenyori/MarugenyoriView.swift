@@ -10,7 +10,8 @@ import WebKit
 /// 左上のボタンで開くサイドバーから、ほかの号やその号の記事へ飛ぶ。号の下の「前の号／次の号」でもめくれる。
 /// いいねした日の記録は無いので、号はツイートの投稿月で分ける（データに issue_month・issue_title があればそれを使う）。
 /// 見た目は 456 の雑誌のまま（明朝の見出し・号ごとの色・大きな写真）。シール帳・ひみつのゲームと同じ「別の世界」なので docs/DESIGN.md の 6 色の決まりは当てはめない。
-/// 写真は image_url を AsyncImage で読むだけ（アプリにも GitHub にも画像は入れない）。写真が無い記事は号の色の地に題名。
+/// 写真は image_url を MagImageLoader で読み、載せる大きさに縮めて端末のキャッシュにだけ置く（アプリにも GitHub にも画像は入れない）。
+/// 号を開くと、その号と前後の号の写真を先に読む。写真が無い記事は号の色の斜め線の地に題名と「写真なし」。
 struct MarugenyoriView: View {
     @Environment(\.dismiss) private var dismiss
     private let archive = MarugenyoriLikes.Archive.bundled
@@ -20,6 +21,26 @@ struct MarugenyoriView: View {
 
     private var selected: MarugenyoriLikes.Issue? {
         archive.issues.first { $0.id == selectedID } ?? archive.issues.first
+    }
+
+    /// 開いている号の写真を先に読み、続けて前後の号の写真も読んでおく（GIF は記事で読むので除く）
+    private func prefetch() async {
+        guard let current = selected,
+              let index = archive.issues.firstIndex(where: { $0.id == current.id }) else { return }
+        func items(_ issue: MarugenyoriLikes.Issue) -> [(URL, MagImageLoader.Size)] {
+            var leadTaken = false
+            return issue.likes.compactMap { like in
+                guard let url = MarugenyoriPicks.safeURL(like.imageURL),
+                      url.pathExtension.lowercased() != "gif" else { return nil }
+                defer { leadTaken = true }
+                return (url, leadTaken ? .card : .lead)
+            }
+        }
+        await MagImageLoader.shared.prefetch(items(current))
+        var neighbours: [(URL, MagImageLoader.Size)] = []
+        if index + 1 < archive.issues.count { neighbours += items(archive.issues[index + 1]) }
+        if index > 0 { neighbours += items(archive.issues[index - 1]) }
+        await MagImageLoader.shared.prefetch(neighbours)
     }
 
     private func color(for issue: MarugenyoriLikes.Issue) -> Color {
@@ -44,6 +65,7 @@ struct MarugenyoriView: View {
                 .onChange(of: selectedID) { _, _ in
                     proxy.scrollTo("top", anchor: .top)
                 }
+                .task(id: selected?.id) { await prefetch() }
             }
             .overlay { sidebar }
             .navigationDestination(for: MarugenyoriLikes.Like.self) { like in
@@ -322,55 +344,150 @@ enum Mag {
         .custom(bold ? "HiraMinProN-W6" : "HiraMinProN-W3", size: size, relativeTo: style)
     }
 
+    /// 写真が無いときの印（カテゴリごと）
+    static func symbol(for category: String) -> String {
+        switch category {
+        case let c where c.contains("フィギュア"): return "figure.stand"
+        case let c where c.contains("ゲーム"): return "gamecontroller"
+        case let c where c.contains("ガジェット"): return "wrench.and.screwdriver"
+        case let c where c.contains("アニメ"): return "tv"
+        case let c where c.contains("Y2K"): return "flip.phone"
+        case let c where c.contains("音楽"): return "opticaldisc"
+        case let c where c.contains("ポケカ"): return "rectangle.portrait.on.rectangle.portrait"
+        case let c where c.contains("本"): return "book"
+        case let c where c.contains("笑い"): return "face.smiling"
+        case let c where c.contains("ミク"): return "music.mic"
+        case let c where c.contains("lain"): return "network"
+        case let c where c.contains("ちいかわ"): return "teddybear"
+        case let c where c.contains("服"): return "tshirt"
+        case let c where c.contains("街"): return "building.2"
+        default: return "sparkles"
+        }
+    }
+
     static func date(_ text: String) -> String {
         text.replacingOccurrences(of: "-", with: ".")
     }
 }
 
-/// 記事の写真。写真が無い・読めないときは、号の色の地に題名
+/// 記事の写真。載せる大きさに縮めた写真を MagImageLoader から出す。
+/// 読み込み中・写真なし・読めなかったときは、それぞれ見分けがつく表示にする（持ち主の「読み込みが遅すぎるよ」2026年12月16日）。
 private struct LikePhoto: View {
     let like: MarugenyoriLikes.Like
     let color: Color
     var ratio: CGFloat = 1
     var big = false
+    var size: MagImageLoader.Size = .card
+
+    private enum Phase { case loading, loaded(UIImage), none, failed, heavy }
+    @State private var phase: Phase = .loading
+
+    private var url: URL? { MarugenyoriPicks.safeURL(like.imageURL) }
+    /// 動く GIF は重いので、号の小さい枠では読まず、記事で読む
+    private var skipsHere: Bool {
+        size != .article && (url?.pathExtension.lowercased() == "gif")
+    }
 
     var body: some View {
         color
             .aspectRatio(ratio, contentMode: .fit)
             .overlay {
-                if let url = MarugenyoriPicks.safeURL(like.imageURL) {
-                    AsyncImage(url: url, transaction: Transaction(animation: .easeOut(duration: 0.2))) { phase in
-                        if let image = phase.image {
-                            ZStack {
-                                Color.white
-                                image.resizable().scaledToFill()
-                            }
-                        } else {
-                            placeholder
-                        }
+                switch phase {
+                case .loaded(let image):
+                    ZStack {
+                        Color.white
+                        Image(uiImage: image).resizable().scaledToFill()
                     }
-                } else {
-                    placeholder
+                    .transition(.opacity)
+                case .loading:
+                    cover(note: nil, loading: true)
+                case .none:
+                    cover(note: "写真なし", loading: false)
+                case .failed:
+                    cover(note: "写真を読めませんでした", loading: false)
+                case .heavy:
+                    cover(note: "動く写真は記事で", loading: false)
                 }
             }
             .clipped()
+            .task(id: like.imageURL + "\(size.rawValue)") { await load() }
     }
 
-    private var placeholder: some View {
-        VStack(alignment: .leading, spacing: big ? 10 : 6) {
-            Text(like.category)
-                .font(.caption2.weight(.heavy))
-                .tracking(2)
-                .opacity(0.75)
-            Spacer(minLength: 0)
-            Text(like.title)
-                .font(Mag.mincho(big ? 30 : 17, relativeTo: big ? .largeTitle : .headline))
-                .lineLimit(big ? 6 : 5)
-                .minimumScaleFactor(0.6)
+    private func load() async {
+        guard let url else { phase = .none; return }
+        if skipsHere { phase = .heavy; return }
+        if let hit = MagImageLoader.shared.cached(url, size: size) {
+            phase = .loaded(hit); return
         }
-        .foregroundStyle(.white)
-        .padding(big ? 20 : 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        phase = .loading
+        let image = await MagImageLoader.shared.image(url, size: size)
+        if Task.isCancelled { return }
+        withAnimation(.easeOut(duration: 0.2)) {
+            phase = image.map { .loaded($0) } ?? .failed
+        }
+    }
+
+    /// 写真の代わりの表紙：号の色に斜めの線とカテゴリの印、題名。読み込み中は線が動く
+    private func cover(note: String?, loading: Bool) -> some View {
+        ZStack(alignment: .topLeading) {
+            Stripes(moving: loading)
+            Image(systemName: Mag.symbol(for: like.category))
+                .font(.system(size: big ? 120 : 64, weight: .thin))
+                .foregroundStyle(.white.opacity(0.16))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .padding(big ? 16 : 8)
+            VStack(alignment: .leading, spacing: big ? 10 : 6) {
+                HStack(spacing: 6) {
+                    Text(like.category)
+                        .font(.caption2.weight(.heavy))
+                        .tracking(2)
+                        .opacity(0.8)
+                    Spacer(minLength: 0)
+                    if loading {
+                        ProgressView().tint(.white).controlSize(.small)
+                    }
+                }
+                Spacer(minLength: 0)
+                Text(like.title)
+                    .font(Mag.mincho(big ? 30 : 17, relativeTo: big ? .largeTitle : .headline))
+                    .lineLimit(big ? 6 : 5)
+                    .minimumScaleFactor(0.6)
+                if let note {
+                    Text(note)
+                        .font(.caption2.weight(.bold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(.white.opacity(0.22), in: Capsule())
+                }
+            }
+            .foregroundStyle(.white)
+            .padding(big ? 20 : 12)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// 写真の代わりの地の斜め線。moving なら読み込み中として流れる
+private struct Stripes: View {
+    var moving: Bool
+
+    var body: some View {
+        TimelineView(.animation(paused: !moving)) { context in
+            Canvas { g, size in
+                let gap: CGFloat = 14
+                let shift = moving ? CGFloat(context.date.timeIntervalSinceReferenceDate * 18)
+                    .truncatingRemainder(dividingBy: gap) : 0
+                var x = -size.height + shift
+                var path = Path()
+                while x < size.width + gap {
+                    path.move(to: CGPoint(x: x, y: size.height))
+                    path.addLine(to: CGPoint(x: x + size.height, y: 0))
+                    x += gap
+                }
+                g.stroke(path, with: .color(.white.opacity(moving ? 0.12 : 0.08)), lineWidth: 1)
+            }
+        }
+        .allowsHitTesting(false)
     }
 }
 
@@ -399,14 +516,16 @@ private struct IssuePage: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(color)
 
-            if let first = issue.likes.first {
-                NavigationLink(value: first) {
-                    LeadStory(like: first, color: color)
+            // いちばん上（大きい写真）には、写真のある記事を出す。無ければ号の最初の記事
+            let lead = issue.likes.first { $0.hasImage && !$0.imageURL.lowercased().hasSuffix(".gif") } ?? issue.likes.first
+            if let lead {
+                NavigationLink(value: lead) {
+                    LeadStory(like: lead, color: color)
                 }
                 .buttonStyle(.plain)
             }
 
-            let rest = Array(issue.likes.dropFirst())
+            let rest = issue.likes.filter { $0.id != lead?.id }
             if !rest.isEmpty {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 14, alignment: .top),
                                     GridItem(.flexible(), spacing: 14, alignment: .top)],
@@ -435,7 +554,7 @@ private struct LeadStory: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            LikePhoto(like: like, color: color, ratio: 4.0 / 3.0, big: true)
+            LikePhoto(like: like, color: color, ratio: 4.0 / 3.0, big: true, size: .lead)
             VStack(alignment: .leading, spacing: 10) {
                 Text(like.category)
                     .font(.caption.weight(.heavy))
@@ -513,7 +632,7 @@ private struct LikeArticle: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                LikePhoto(like: like, color: color, ratio: 1, big: true)
+                LikePhoto(like: like, color: color, ratio: 1, big: true, size: .article)
                 if like.hasImage && !like.imageSource.isEmpty {
                     Text("写真：\(MarugenyoriLikes.siteName(like.imageSource))")
                         .font(.caption2)
