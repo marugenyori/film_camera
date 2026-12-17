@@ -762,7 +762,7 @@ private struct LikeArticle: View {
     }
 }
 
-/// 外のページへのリンクの 1 行（名前・ひとこと・確認した日・↗）
+/// 外のページへのリンクの 1 行（名前・新品/中古・ひとこと・確認した日・値段・↗）
 private struct PlaceRow: View {
     let place: MarugenyoriLikes.Place
 
@@ -774,7 +774,8 @@ private struct PlaceRow: View {
                     .foregroundStyle(Mag.ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                let detail = [place.note, place.checkedOn.isEmpty ? "" : "確認 \(Mag.date(place.checkedOn))"]
+                let detail = [place.condition, place.note,
+                              place.checkedOn.isEmpty ? "" : "確認 \(Mag.date(place.checkedOn))"]
                     .filter { !$0.isEmpty }
                     .joined(separator: "・")
                 if !detail.isEmpty {
@@ -786,6 +787,13 @@ private struct PlaceRow: View {
                 }
             }
             Spacer(minLength: 8)
+            if !place.priceText.isEmpty {
+                Text(place.priceText)
+                    .font(.subheadline.weight(.bold).monospacedDigit())
+                    .foregroundStyle(Mag.ink)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
             if MarugenyoriPicks.safeURL(place.url) != nil {
                 Image(systemName: "arrow.up.right")
                     .font(.footnote.weight(.semibold))
@@ -814,11 +822,16 @@ enum MarugenyoriLikes {
         let name: String
         let url: String
         let checkedOn: String
-        let note: String
+        var note: String
+        /// 値段（購入先だけ。持ち主の「値段も乗せといて」2026年12月18日）
+        var price: String = ""
+        var currency: String = ""
+        /// 「新品」「中古」。分からなければ空
+        var condition: String = ""
         let id = UUID()
 
         enum CodingKeys: String, CodingKey {
-            case name, url, checkedOn = "checked_on", note
+            case name, url, checkedOn = "checked_on", note, price, currency, condition, used
         }
 
         init(name: String, url: String, checkedOn: String, note: String) {
@@ -834,6 +847,42 @@ enum MarugenyoriLikes {
             url = c.flexibleString(.url)
             checkedOn = c.flexibleString(.checkedOn)
             note = c.flexibleString(.note)
+            price = c.flexibleString(.price)
+            currency = c.flexibleString(.currency)
+            var cond = c.flexibleString(.condition)
+            if cond.isEmpty, let used = try? c.decodeIfPresent(Bool.self, forKey: .used) {
+                cond = used ? "中古" : "新品"
+            }
+            switch cond.lowercased() {
+            case "used", "中古品": cond = "中古"
+            case "new", "新品未開封": cond = cond.lowercased() == "new" ? "新品" : cond
+            default: break
+            }
+            condition = cond
+            // 「中古。…」のように新品/中古から始まるひとことは、頭をはずして重ねて出さない
+            if !cond.isEmpty, note.hasPrefix(cond + "。") {
+                note = String(note.dropFirst(cond.count + 1))
+            }
+        }
+
+        /// 「¥3,980」「$45（USD）」。値段が無ければ空
+        var priceText: String {
+            let raw = price.trimmingCharacters(in: .whitespaces)
+            guard !raw.isEmpty else { return "" }
+            guard let number = Double(raw.replacingOccurrences(of: ",", with: "")
+                                          .replacingOccurrences(of: "円", with: "")
+                                          .replacingOccurrences(of: "¥", with: "")
+                                          .replacingOccurrences(of: "￥", with: "")) else {
+                return raw
+            }
+            let code = currency.isEmpty ? "JPY" : currency.uppercased()
+            let formatter = NumberFormatter()
+            formatter.numberStyle = .currency
+            formatter.currencyCode = code
+            formatter.locale = Locale(identifier: "ja_JP")
+            if code == "JPY" { formatter.maximumFractionDigits = 0 }
+            let text = formatter.string(from: NSNumber(value: number)) ?? raw
+            return code == "JPY" ? text : "\(text)（\(code)）"
         }
     }
 
