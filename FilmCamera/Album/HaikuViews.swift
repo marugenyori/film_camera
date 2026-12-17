@@ -727,7 +727,7 @@ struct HaikuColumn: View {
                     haikuRow(today)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                     // 入りきらないときは、絵巻のように左から右へゆっくり流れ続ける
-                    HaikuMarquee { haikuRow(today) }
+                    HaikuMarquee(paused: picked != nil) { haikuRow(today) }
                 }
                 .frame(minWidth: 0, maxWidth: .infinity)
                 .clipped()
@@ -875,16 +875,22 @@ private struct CritiquePanel: View {
 
 /// 中身を左から右へゆっくり流し続ける（2 つ並べて切れ目なくつなぐ）。縦書きは右から読むので、左から次の句が出てくる
 private struct HaikuMarquee<Content: View>: View {
+    /// 止める（句を押して解説を開いている間。持ち主の「句を押したら、流れを止めるようにして」、2026年12月17日）
+    var paused = false
     @ViewBuilder let content: Content
     @State private var width: CGFloat = 0
+    /// 止めていた時間の合計（動き出したとき、止めたところから続ける）
+    @State private var stoppedTotal: TimeInterval = 0
+    @State private var stoppedAt: Date?
     private let gap: CGFloat = 28
     /// 1 秒に進む点の数
     private let speed: CGFloat = 14
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30)) { context in
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: paused)) { context in
             let cycle = max(width + gap, 1)
-            let phase = CGFloat(context.date.timeIntervalSinceReferenceDate).truncatingRemainder(dividingBy: cycle / speed) * speed
+            let now = (stoppedAt ?? context.date).timeIntervalSinceReferenceDate - stoppedTotal
+            let phase = CGFloat(now).truncatingRemainder(dividingBy: cycle / speed) * speed
             HStack(spacing: gap) {
                 content
                     .background(GeometryReader { geo in
@@ -899,6 +905,15 @@ private struct HaikuMarquee<Content: View>: View {
             .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
         }
         .clipped()
+        .onAppear { if paused { stoppedAt = Date() } }
+        .onChange(of: paused) { _, stop in
+            if stop {
+                stoppedAt = Date()
+            } else if let at = stoppedAt {
+                stoppedTotal += Date().timeIntervalSince(at)
+                stoppedAt = nil
+            }
+        }
         .accessibilityHidden(true)
     }
 }
