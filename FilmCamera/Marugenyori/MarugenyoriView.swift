@@ -92,6 +92,8 @@ struct MarugenyoriView: View {
                             path.append(other)
                         }
                     }
+                    // 記事ごとに作り直して、前後の記事へ移ったときも先頭から読む（持ち主の「前の記事、次の記事に遷移したら、記事の最初に行くようにして」）
+                    .id(like.id)
                 }
             }
             .toolbar {
@@ -584,7 +586,7 @@ private struct LikeArticle: View {
     let like: MarugenyoriLikes.Like
     let issue: MarugenyoriLikes.Issue
     let color: Color
-    /// 誌面で前・次に並ぶ記事（左右のスワイプと下のボタンでめくる）
+    /// 誌面で前・次に並ぶ記事（下のボタンと ← → でめくる。移ったら先頭から）
     var previous: MarugenyoriLikes.Like? = nil
     var next: MarugenyoriLikes.Like? = nil
     var go: (MarugenyoriLikes.Like) -> Void = { _ in }
@@ -592,8 +594,10 @@ private struct LikeArticle: View {
     @State private var photoSource: String?
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                Color.clear.frame(height: 0).id("articleTop")
                 LikePhoto(like: like, color: color, ratio: 1, big: true, size: .article) { photoSource = $0 }
                 if let photoSource {
                     Text("写真：\(photoSource)")
@@ -672,6 +676,11 @@ private struct LikeArticle: View {
             }
         }
         .background(Mag.paper.ignoresSafeArea())
+        .onChange(of: like.id) { _, _ in
+            photoSource = nil
+            proxy.scrollTo("articleTop", anchor: .top)
+        }
+        }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Mag.paper, for: .navigationBar)
     }
