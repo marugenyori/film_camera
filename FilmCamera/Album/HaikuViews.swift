@@ -680,13 +680,70 @@ struct HaikuColumn: View {
     /// 句の字の大きさ（黒い窓いっぱいに出すので大きめ）
     var size: CGFloat = 12
     @State private var showingSheet = false
+    /// 押した句（レコード名）。その句の先生の解説と「納得」「不服」を下に出す
+    @State private var picked: String?
 
     var body: some View {
         let today = store.weekHaikus
         VStack(alignment: .leading, spacing: 10) {
-            haikuButton(today)
-            // 先生の添削と、その場で「納得」「不服」（持ち主の「添削は今週の一句に載せといて。そこで納得不服ボタン置いていて」、2026年12月16日）
-            if !today.isEmpty { WeekCritiques(store: store, haikus: today) }
+            if today.isEmpty {
+                // 今週まだだれもよんでいないときは 1 行だけ（押すとよむ画面）
+                Button {
+                    showingSheet = true
+                } label: {
+                    HStack(spacing: 10) {
+                        Text("今週の一句")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(Deck.print)
+                        Spacer(minLength: 0)
+                        Label("一句よむ", systemImage: "pencil.line")
+                            .font(.footnote.weight(.bold))
+                            .foregroundStyle(Deck.ink)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("今週の一句をよむ")
+            } else {
+                HStack(spacing: 10) {
+                    Text("今週の一句")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(Deck.print)
+                    Spacer(minLength: 0)
+                    // よむ・いいね・これまでの句は、ここから（句を押すと解説になったので）
+                    Button {
+                        showingSheet = true
+                    } label: {
+                        Label(store.myWeekHaiku == nil ? "一句よむ" : "みんなの句", systemImage: "chevron.right")
+                            .labelStyle(TrailingIcon())
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(Deck.ink)
+                    }
+                    .buttonStyle(.plain)
+                }
+                // 今週よんだ全員の句を横に並べる（縦書きなので右から読む。新しい句ほど右）。
+                // 入りきれば右に寄せて並べ、入りきらなければゆっくり流す。句を押すと、その句の先生の解説
+                ViewThatFits(in: .horizontal) {
+                    haikuRow(today)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                    // 入りきらないときは、絵巻のように左から右へゆっくり流れ続ける
+                    HaikuMarquee { haikuRow(today) }
+                }
+                .frame(minWidth: 0, maxWidth: .infinity)
+                .clipped()
+                // 押した句の解説（持ち主の「句を押したら、解説が表示されるようにして」、2026年12月17日。
+                // 前は全員の添削カードを横に並べていて、どの句の解説か探す形だった）
+                if let haiku = today.first(where: { $0.id.recordName == picked }) {
+                    CritiquePanel(store: store, haiku: haiku)
+                        .id(haiku.id.recordName)
+                        .transition(.opacity)
+                } else {
+                    Text("句を押すと、先生の添削と解説が出ます")
+                        .font(.caption2)
+                        .foregroundStyle(Deck.print)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+            }
         }
         // 通知をタップしたとき：今週の一句を開く
         .task(id: store.jump) {
@@ -713,90 +770,50 @@ struct HaikuColumn: View {
         }
     }
 
-    /// 句を並べたところ（押すと今週の句の一覧）
-    private func haikuButton(_ today: [AlbumReaction]) -> some View {
-        Button {
-            showingSheet = true
-        } label: {
-            // 白いカード（キーの色）に墨の字（持ち主の「白くする」、2026年12月15日。前は黒い窓いっぱい）
-            if today.isEmpty {
-                // 今週まだだれもよんでいないときは 1 行だけ
-                HStack(spacing: 10) {
-                    Text("今週の一句")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(Deck.print)
-                    Spacer(minLength: 0)
-                    Label("一句よむ", systemImage: "pencil.line")
-                        .font(.footnote.weight(.bold))
-                        .foregroundStyle(Deck.ink)
-                }
-                .contentShape(Rectangle())
-            } else {
-                VStack(alignment: .trailing, spacing: 6) {
-                    Text("今週の一句")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(Deck.print)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    // 今週よんだ全員の句を横に並べる（縦書きなので右から読む。新しい句ほど右）。
-                    // 入りきれば右に寄せて並べ、入りきらなければゆっくり流す
-                    ViewThatFits(in: .horizontal) {
-                        haikuRow(today)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                        // 入りきらないときは、絵巻のように左から右へゆっくり流れ続ける
-                        HaikuMarquee { haikuRow(today) }
-                    }
-                    .frame(minWidth: 0, maxWidth: .infinity)
-                    .clipped()
-                }
-                .contentShape(Rectangle())
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(today.isEmpty ? "今週の一句をよむ" : "今週の一句")
-    }
-
     private func haikuRow(_ today: [AlbumReaction]) -> some View {
         HStack(alignment: .top, spacing: size * 1.2) {
             ForEach(today.reversed()) { haiku in
-                VStack(spacing: 6) {
-                    // 元の句に、先生の赤入れを朱で重ねる（持ち主の「赤入れたものを今週の一句に反映して」「後の句じゃない」、2026年12月17日）
-                    VerticalHaiku(text: haiku.text, size: size, color: Deck.ink, revised: store.review(of: haiku)?.revised)
-                    Text(store.name(of: haiku))
-                        .font(.system(size: max(9, size * 0.65), weight: .semibold))
-                        .foregroundStyle(Deck.print)
-                        .lineLimit(1)
-                        .frame(maxWidth: size * 5.5)
-                    if let review = store.review(of: haiku) {
-                        RankStamp(rank: review.rank, small: true)
+                let name = haiku.id.recordName
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) { picked = picked == name ? nil : name }
+                } label: {
+                    VStack(spacing: 6) {
+                        // 元の句に、先生の赤入れを朱で重ねる（持ち主の「赤入れたものを今週の一句に反映して」「後の句じゃない」、2026年12月17日）
+                        VerticalHaiku(text: haiku.text, size: size, color: Deck.ink, revised: store.review(of: haiku)?.revised)
+                        Text(store.name(of: haiku))
+                            .font(.system(size: max(9, size * 0.65), weight: .semibold))
+                            .foregroundStyle(picked == name ? Deck.ink : Deck.print)
+                            .lineLimit(1)
+                            .frame(maxWidth: size * 5.5)
+                        if let review = store.review(of: haiku) {
+                            RankStamp(rank: review.rank, small: true)
+                        }
                     }
+                    .padding(6)
+                    // 押している句は、うすく囲む
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(Deck.ink.opacity(picked == name ? 0.07 : 0)))
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 .fixedSize()
+                .accessibilityLabel("\(store.name(of: haiku))の句。押すと先生の解説")
             }
         }
     }
 }
 
-/// 今週の一句のカードの中：句ごとの先生の添削（はんこ・直した句・講評）と「納得」「不服」。
-/// 1 句なら幅いっぱい、何句かあれば横に並べる。添削の字を押すと、全文の査定（大きいはんこ・名前つきの票）
-private struct WeekCritiques: View {
-    @ObservedObject var store: AlbumStore
-    let haikus: [AlbumReaction]
-
-    var body: some View {
-        if haikus.count == 1, let haiku = haikus.first {
-            CritiquePanel(store: store, haiku: haiku)
-        } else {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 8) {
-                    ForEach(haikus) { haiku in
-                        CritiquePanel(store: store, haiku: haiku).frame(width: 264)
-                    }
-                }
-            }
+/// 字のあとに小さいアイコン（「みんなの句 ›」）
+private struct TrailingIcon: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 2) {
+            configuration.title
+            configuration.icon.imageScale(.small)
         }
     }
 }
 
+/// 押した句への先生の解説（はんこ・講評の全文）と「納得」「不服」。解説を押すと、査定の画面（大きいはんこ・名前つきの票）
 private struct CritiquePanel: View {
     @ObservedObject var store: AlbumStore
     let haiku: AlbumReaction
@@ -826,7 +843,6 @@ private struct CritiquePanel: View {
                         Text(review.comment)
                             .font(.caption)
                             .foregroundStyle(Deck.ink)
-                            .lineLimit(3)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     } else if store.reviewingHaikus.contains(haiku.id.recordName) {
