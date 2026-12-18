@@ -142,7 +142,7 @@ struct TodayTrackCard: View {
             .accessibilityLabel("今日の一曲：\(track.name)、\(track.artist)。再生する")
             .sheet(item: $playing) { track in
                 TodayTrackPlayer(track: track)
-                    .presentationDetents([.medium])
+                    .presentationDetents([.medium, .large])
             }
         } else {
             // まだ曲が無いときは 1 行だけ（ログイン・ログインし直し・読み込み中など）
@@ -215,59 +215,73 @@ struct TodayTrackCard: View {
     }
 }
 
-/// 今日の一曲のプレイヤー（アプリの中で流す）。ラジオと同じ RadioPlayer を使う：
-/// Premium でログインしている人は Spotify アプリをこのアプリから操作して最後まで流し（Spotify アプリが眠っていると
-/// 公式の SDK で一瞬起こして自動で戻る）、それ以外は Spotify の埋め込みプレイヤーで流す（Spotify の決まりで 30 秒の試聴）
+/// 今日の一曲のプレイヤー（アプリの中で流す）。ラジオと同じ RadioPlayer を使う。
+/// 2026年12月18日、持ち主の「毎回、Spotify に行って帰ってきたり、微妙」「シークバーもつけて」「楽曲の解説も出るように」で：
+/// Spotify アプリが動いていれば（Premium）このアプリから操作して最後まで流し、眠っていれば起こさずに（アプリを行き来せず）
+/// 埋め込みの試聴で流す。全部聴きたいときだけ「Spotify アプリで全部聴く」で一度起こす。下に曲の解説（AI が調べて書く）
 private struct TodayTrackPlayer: View {
     let track: SpotifyTrack
     @StateObject private var player = RadioPlayer()
     @Environment(\.dismiss) private var dismiss
+    /// シークバーを動かしている間の位置（0〜1）
+    @State private var scrubbing: Double?
+    @State private var about: String?
+    @State private var aboutError: String?
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 14) {
-                Artwork(url: track.image, size: 150)
-                    .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2)
-                VStack(spacing: 2) {
-                    Text(track.name)
-                        .font(.headline)
-                        .foregroundStyle(Deck.ink)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.center)
-                    Text(track.artist)
-                        .font(.subheadline)
-                        .foregroundStyle(Deck.print)
-                        .lineLimit(1)
-                }
-                if let notice = player.notice {
-                    Text(notice)
-                        .font(.caption)
-                        .foregroundStyle(Deck.print)
-                        .multilineTextAlignment(.center)
-                }
-                if player.onSpotify {
-                    HStack(spacing: 14) {
-                        ProgressView(value: player.progress)
-                            .tint(Deck.orange)
+            ScrollView {
+                VStack(spacing: 14) {
+                    Artwork(url: track.image, size: 150)
+                        .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2)
+                    VStack(spacing: 2) {
+                        Text(track.name)
+                            .font(.headline)
+                            .foregroundStyle(Deck.ink)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.center)
+                        Text(track.artist)
+                            .font(.subheadline)
+                            .foregroundStyle(Deck.print)
+                            .lineLimit(1)
+                    }
+                    if let notice = player.notice {
+                        Text(notice)
+                            .font(.caption)
+                            .foregroundStyle(Deck.print)
+                            .multilineTextAlignment(.center)
+                    }
+                    seekBar
+                    if player.onSpotify {
                         Button {
                             player.toggle()
                         } label: {
                             Image(systemName: player.isPaused ? "play.circle.fill" : "pause.circle.fill")
-                                .font(.system(size: 44))
+                                .font(.system(size: 52))
                                 .foregroundStyle(Deck.orange)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(player.isPaused ? "再生" : "一時停止")
+                    } else {
+                        RadioPlayerView(player: player)
+                            .frame(height: 80)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        if player.canPlayFull {
+                            Button {
+                                player.playFull()
+                            } label: {
+                                Label("Spotify アプリで全部聴く", systemImage: "arrow.up.forward.app")
+                                    .font(.footnote.weight(.bold))
+                                    .foregroundStyle(Deck.orange)
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
-                } else {
-                    RadioPlayerView(player: player)
-                        .frame(height: 80)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    aboutSection
                 }
-                Spacer(minLength: 0)
+                .padding(16)
+                .frame(maxWidth: .infinity)
             }
-            .padding(16)
-            .frame(maxWidth: .infinity)
             .background(Deck.body.ignoresSafeArea())
             .navigationTitle("今日の一曲")
             .navigationBarTitleDisplayMode(.inline)
@@ -278,8 +292,125 @@ private struct TodayTrackPlayer: View {
                 }
             }
         }
-        .onAppear { player.play([track], from: 0) }
+        .onAppear { player.play([track], from: 0, wake: false) }
         // 閉じたら止める（Spotify アプリで流しているときは、ラジオと同じく流し続ける）
         .onDisappear { player.stop() }
+        .task(id: track.id) { await loadAbout() }
+    }
+
+    /// シークバー（動かして離すと、その位置へ飛ぶ）と、いまの位置・長さ
+    private var seekBar: some View {
+        VStack(spacing: 2) {
+            Slider(value: Binding(get: { scrubbing ?? player.progress }, set: { scrubbing = $0 }), in: 0...1, onEditingChanged: { editing in
+                if !editing, let value = scrubbing {
+                    player.seek(to: value)
+                    scrubbing = nil
+                }
+            })
+            .tint(Deck.orange)
+            .disabled(player.duration <= 0)
+            HStack {
+                Text(Self.clock((scrubbing ?? player.progress) * player.duration))
+                Spacer()
+                if !player.onSpotify && player.duration > 0 && player.duration < 40 {
+                    Text("試聴")
+                }
+                Spacer()
+                Text(Self.clock(player.duration))
+            }
+            .font(.caption2.monospacedDigit())
+            .foregroundStyle(Deck.print)
+        }
+    }
+
+    /// 曲の解説
+    @ViewBuilder
+    private var aboutSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("この曲について")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(Deck.print)
+            if let about {
+                Text(about)
+                    .font(.subheadline)
+                    .foregroundStyle(Deck.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("AI が Web で調べて書いた解説です。まちがっていることもあります。")
+                    .font(.caption2)
+                    .foregroundStyle(Deck.print)
+            } else if let aboutError {
+                Text(aboutError)
+                    .font(.footnote)
+                    .foregroundStyle(Deck.print)
+                Button("もう一度") { Task { await loadAbout() } }
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(Deck.orange)
+            } else {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("調べています…").font(.footnote).foregroundStyle(Deck.print)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Deck.key))
+    }
+
+    private func loadAbout() async {
+        aboutError = nil
+        do {
+            about = try await SongNotes.about(track)
+        } catch {
+            aboutError = (error as? LocalizedError)?.errorDescription ?? "解説を読めませんでした"
+        }
+    }
+
+    private static func clock(_ seconds: Double) -> String {
+        let total = max(0, Int(seconds.rounded(.down)))
+        return String(format: "%d:%02d", total / 60, total % 60)
+    }
+}
+
+/// 今日の一曲の解説（AI 先生のサーバーの /song。Claude が Web 検索で調べて書く）。曲ごとに端末に取っておき、2 回目からは聞かない
+enum SongNotes {
+    enum Failure: LocalizedError {
+        case noServer, server(String)
+        var errorDescription: String? {
+            switch self {
+            case .noServer: return "解説のサーバーがまだ用意されていません"
+            case .server(let reason): return reason
+            }
+        }
+    }
+
+    private static let key = "songNotes"
+
+    @MainActor
+    static func about(_ track: SpotifyTrack) async throws -> String {
+        var saved = UserDefaults.standard.dictionary(forKey: key) as? [String: String] ?? [:]
+        if let text = saved[track.id] { return text }
+        guard let cloud = HaikuTeacher.cloud else { throw Failure.noServer }
+        // 先生の URL（…/review）と同じサーバーの /song
+        let url = cloud.url.deletingLastPathComponent().appendingPathComponent("song")
+        var request = URLRequest(url: url, timeoutInterval: 120)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "content-type")
+        request.setValue(cloud.token, forHTTPHeaderField: "x-app-token")
+        request.httpBody = try JSONEncoder().encode(["name": track.name, "artist": track.artist])
+        let (data, response) = try await URLSession.shared.data(for: request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        struct Answer: Decodable { let about: String?; let error: String? }
+        let answer = try? JSONDecoder().decode(Answer.self, from: data)
+        guard status == 200, let text = answer?.about, !text.isEmpty else {
+            DebugLog.add("今日の一曲：解説を読めなかった \(status) \(answer?.error ?? "")")
+            throw Failure.server(answer?.error == "busy" ? "いま混んでいます。少ししてからもう一度どうぞ"
+                                 : "解説を読めませんでした（\(status)）")
+        }
+        // 多くなりすぎないよう、60 曲分だけ取っておく
+        if saved.count > 60 { saved = [:] }
+        saved[track.id] = text
+        UserDefaults.standard.set(saved, forKey: key)
+        return text
     }
 }

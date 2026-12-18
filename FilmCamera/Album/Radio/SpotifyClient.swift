@@ -235,14 +235,26 @@ final class SpotifyClient: ObservableObject {
         return answer.devices
     }
 
-    /// 曲の並びを、offset 曲目から流す（1 曲終わると Spotify が次へ進む）
-    func startPlayback(uris: [String], offset: Int, deviceID: String) async throws {
-        try await command("PUT", "/me/player/play", query: ["device_id": deviceID],
-                          body: ["uris": uris, "offset": ["position": offset]])
+    /// 曲の並びを、offset 曲目から流す（1 曲終わると Spotify が次へ進む）。positionMs で曲の途中から
+    func startPlayback(uris: [String], offset: Int, deviceID: String, positionMs: Int = 0) async throws {
+        var body: [String: Any] = ["uris": uris, "offset": ["position": offset]]
+        if positionMs > 0 { body["position_ms"] = positionMs }
+        try await command("PUT", "/me/player/play", query: ["device_id": deviceID], body: body)
     }
 
-    func resume() async throws { try await command("PUT", "/me/player/play") }
-    func pause() async throws { try await command("PUT", "/me/player/pause") }
+    /// 機器を決めて送る（決めないと、Spotify が「いま鳴っている機器」を見失ったとき 404 になっていた。2026年12月18日）
+    func resume(deviceID: String? = nil) async throws {
+        try await command("PUT", "/me/player/play", query: deviceID.map { ["device_id": $0] } ?? [:])
+    }
+    func pause(deviceID: String? = nil) async throws {
+        try await command("PUT", "/me/player/pause", query: deviceID.map { ["device_id": $0] } ?? [:])
+    }
+    /// 曲の中の位置へ飛ぶ（シークバー）
+    func seek(toMs position: Int, deviceID: String? = nil) async throws {
+        var query = ["position_ms": String(max(0, position))]
+        if let deviceID { query["device_id"] = deviceID }
+        try await command("PUT", "/me/player/seek", query: query)
+    }
     func skipNext() async throws { try await command("POST", "/me/player/next") }
     func skipPrevious() async throws { try await command("POST", "/me/player/previous") }
 

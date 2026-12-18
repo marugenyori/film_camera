@@ -78,3 +78,8 @@ jobs:
             -d '{"haiku":"古池や\n蛙飛びこむ\n水の音"}' | tee answer.json
           echo
           grep -q '"rank"' answer.json || { echo "::error::添削が返ってきませんでした（上の答えを見てください）"; exit 1; }
+          # 今日の一曲の解説（/song）も 1 曲だけ試す（失敗してもデプロイは止めない）
+          curl -s -X POST "${url%/review}/song" -H "content-type: application/json" -H "x-app-token: $(printf '%s' "$TEACHER_APP_TOKEN" | tr -d '[:space:]')" \
+            -d '{"name":"Elevation of Love","artist":"Esbjörn Svensson Trio"}' | tee song.json || true
+          echo
+          grep -q '"about"' song.json || echo "::warning::曲の解説が返ってきませんでした（上の答えを見てください）"

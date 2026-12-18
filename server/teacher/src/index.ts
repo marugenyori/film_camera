@@ -1,4 +1,5 @@
 // 今日の一句の AI 先生（Claude）。iPhone のアプリから句を受け取り、Claude に査定・講評・添削させて返す。
+// /song は今日の一曲の解説（2026年12月18日、持ち主の「楽曲の解説も出るようにして」）：Claude が Web 検索で調べて、短く書く。
 // Anthropic の API キーはこのサーバー（Cloudflare Worker）の秘密の値にだけ置き、アプリには入れない。
 import Anthropic from "@anthropic-ai/sdk";
 
@@ -54,13 +55,70 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
+const SONG_SYSTEM = `あなたは音楽にくわしい友だちです。アプリの「今日の一曲」に出す、その曲の解説を日本語で書きます。
+- まず Web 検索で、曲・アーティスト・収録アルバムについて確かめてから書きます。調べて分かったことだけを書き、分からないことは書きません（作り話をしない）。
+- 内容：どんなアーティストか、曲が入っているアルバムと出た年、曲の聴きどころや背景（作られたいきさつ、編成、ジャンル、評価など）。
+- 長さは 3〜5 文、250 字くらいまで。です・ます調で、気軽に読める文に。見出し・箇条書き・URL・出典の書き方（[1] など）は入れません。
+- 同じ名前の別の曲や別のアーティストと取りちがえないよう、アーティスト名が合っているものだけを使います。
+- どうしても情報が見つからなければ、アーティストやジャンルについて分かったことだけを短く書き、「この曲そのものの情報は少なめでした」と添えます。`;
+
+async function song(request: Request, env: Env): Promise<Response> {
+  let name = "";
+  let artist = "";
+  let album = "";
+  try {
+    const body = (await request.json()) as { name?: unknown; artist?: unknown; album?: unknown };
+    name = typeof body.name === "string" ? body.name.trim() : "";
+    artist = typeof body.artist === "string" ? body.artist.trim() : "";
+    album = typeof body.album === "string" ? body.album.trim() : "";
+  } catch {
+    return json({ error: "bad_request" }, 400);
+  }
+  // 長い文章を送りつけてお金を使わせないよう、ここでも切る
+  if (!name || !artist || name.length > 200 || artist.length > 200 || album.length > 200) {
+    return json({ error: "bad_request" }, 400);
+  }
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+  const question = `曲名：${name}\nアーティスト：${artist}${album ? `\nアルバム：${album}` : ""}`;
+  try {
+    // 先生と同じ Haiku 5.5（持ち主が決めたもの）。検索は 3 回まで
+    const messages: Anthropic.MessageParam[] = [{ role: "user", content: question }];
+    let text = "";
+    for (let turn = 0; turn < 3; turn++) {
+      const response = await client.messages.create({
+        model: "claude-haiku-5-5",
+        max_tokens: 8000,
+        output_config: { effort: "low" },
+        system: SONG_SYSTEM,
+        tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 3 }],
+        messages,
+      });
+      if (response.stop_reason === "refusal") return json({ error: "refused" }, 422);
+      text = response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
+      // 検索が長引いて途中で返ってきたときは、続きを書かせる
+      if (response.stop_reason !== "pause_turn") break;
+      messages.push({ role: "assistant", content: response.content });
+    }
+    const about = text.replace(/\[\d+\]/g, "").trim();
+    if (!about) return json({ error: "bad_answer" }, 502);
+    return json({ about });
+  } catch (error) {
+    if (error instanceof Anthropic.RateLimitError) return json({ error: "busy" }, 429);
+    if (error instanceof Anthropic.AuthenticationError) return json({ error: "server_key" }, 500);
+    if (error instanceof Anthropic.APIError) return json({ error: "api", status: error.status }, 502);
+    return json({ error: "unknown" }, 500);
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (request.method !== "POST" || url.pathname !== "/review") return json({ error: "not_found" }, 404);
+    const route = url.pathname;
+    if (request.method !== "POST" || (route !== "/review" && route !== "/song")) return json({ error: "not_found" }, 404);
     if (!env.APP_TOKEN || request.headers.get("x-app-token") !== env.APP_TOKEN) {
       return json({ error: "unauthorized" }, 401);
     }
+    if (route === "/song") return song(request, env);
     let haiku = "";
     try {
       const body = (await request.json()) as { haiku?: unknown };
