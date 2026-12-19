@@ -399,6 +399,11 @@ struct VerticalHaiku: View {
                             glyph(char)
                         }
                     }
+                    // 行の最後に足す字（「クーポン→クーポン切れて」の「切れて」）は、その行の下に朱で続けて書く
+                    if let after = marks?[safe: index]?.last?.after, !after.isEmpty {
+                        RedPen.column(after, size: size * 0.8, color: Color(red: 0.8, green: 0.16, blue: 0.12))
+                            .padding(.top, size * 0.1)
+                    }
                 }
                 // 2 行目・3 行目を少しずつ下げる（短冊の書き方）
                 .padding(.top, indent ? CGFloat(index) * size * 0.9 : 0)
@@ -433,10 +438,6 @@ struct VerticalHaiku: View {
                 RedPen.column(mark.before, size: small, color: red)
                     .offset(x: -small * 1.15, y: -small * 0.2)
             }
-            if !mark.after.isEmpty {
-                RedPen.column(mark.after, size: small, color: red)
-                    .offset(x: -small * 1.15, y: cell.height - small * 0.2)
-            }
         }
         .frame(width: cell.width, height: cell.height, alignment: .topLeading)
         .allowsHitTesting(false)
@@ -460,16 +461,48 @@ struct VerticalHaiku: View {
     }
 }
 
-/// 先生の添削を、元の句への赤入れ（朱筆）にする。行や空白は無視して字で比べ、元の字ごとに
-/// 「消す」「この字の前に入れる字」（行の最後の字なら「後に入れる字」）を出す。字を差し替えたところは、消した最初の字の横に書く
+/// 先生の添削を、元の句への赤入れ（朱筆）にする。行の数が同じなら行ごとに比べる（行をまたいで字を合わせない）。
+/// 元の字ごとに「消す」「この字の横に書く字」（行の最後に足す字は「後に入れる字」）を出す。
+/// 2026年12月19日、持ち主の「赤の場所と、挿入場所が違う気がする」：字ひとつずつ合わせていたので、
+/// 「今週の→夏の夕」の「の」だけが合って「夏」と「夕」が離れ、「クーポン→クーポン切れて」の「切れて」が次の行の「店じまい」とひと続きになっていた。
+/// いまは、変えたところにはさまれた 1 字だけの一致は合わせず、ひとまとまりの置き換えにする
 enum RedPen {
     struct Mark { var deleted = false; var before = ""; var after = "" }
 
     static func marks(original lines: [String], revised: String) -> [[Mark]] {
-        let a = lines.flatMap { Array($0.filter { !$0.isWhitespace }) }
-        let b = Array(revised.filter { !$0.isWhitespace })
-        var flat = Array(repeating: Mark(), count: a.count)
-        // 長さ（字数）だけで比べる最長共通部分列
+        let clean = { (text: String) in Array(text.filter { !$0.isWhitespace }) }
+        let revisedLines = revised.split(separator: "\n").map { clean(String($0)) }.filter { !$0.isEmpty }
+        let originalLines = lines.map(clean)
+        var flat: [[Mark]]
+        if revisedLines.count == originalLines.count {
+            flat = zip(originalLines, revisedLines).map { line(Array($0), Array($1)) }
+        } else {
+            // 行の数がちがうときは、句全体で比べてから行に分け直す
+            let all = line(originalLines.flatMap { $0 }, revisedLines.flatMap { $0 })
+            flat = []
+            var k = 0
+            for original in originalLines {
+                flat.append(Array(all[k..<min(k + original.count, all.count)]))
+                k += original.count
+            }
+        }
+        // 空白の字（元の行にあれば）には何も付けない
+        return zip(lines, flat).map { line, marks in
+            var row: [Mark] = []
+            var k = 0
+            for char in line {
+                if char.isWhitespace { row.append(Mark()) } else { row.append(k < marks.count ? marks[k] : Mark()); k += 1 }
+            }
+            return row
+        }
+    }
+
+    private enum Op { case same(Int, Int), drop(Int), add(Int) }
+
+    /// 1 行（または句全体）を比べる
+    private static func line(_ a: [Character], _ b: [Character]) -> [Mark] {
+        var marks = Array(repeating: Mark(), count: a.count)
+        // 最長共通部分列
         var table = Array(repeating: Array(repeating: 0, count: b.count + 1), count: a.count + 1)
         if !a.isEmpty && !b.isEmpty {
             for i in stride(from: a.count - 1, through: 0, by: -1) {
@@ -478,40 +511,59 @@ enum RedPen {
                 }
             }
         }
+        var ops: [Op] = []
         var i = 0, j = 0
-        var runStart: Int?   // いま続いている「消す」字の最初
-        var pending = ""     // まだ置き場所の決まっていない入れる字
-        func place(at index: Int) {
-            guard !pending.isEmpty else { return }
-            if index < flat.count { flat[index].before += pending } else if !flat.isEmpty { flat[flat.count - 1].after += pending }
-            pending = ""
-        }
         while i < a.count || j < b.count {
             if i < a.count, j < b.count, a[i] == b[j] {
-                place(at: runStart ?? i)
-                runStart = nil
-                i += 1; j += 1
+                ops.append(.same(i, j)); i += 1; j += 1
             } else if i < a.count, j == b.count || table[i + 1][j] >= table[i][j + 1] {
-                flat[i].deleted = true
-                if runStart == nil { runStart = i }
-                i += 1
+                ops.append(.drop(i)); i += 1
             } else {
-                pending.append(b[j])
-                j += 1
+                ops.append(.add(j)); j += 1
             }
         }
-        place(at: runStart ?? a.count)
-        // 行ごとに分け直す
-        var result: [[Mark]] = []
+        // 変えたところにはさまれた 1 字だけの一致は、置き換えの一部にする（「今週の→夏の夕」の「の」）
+        var runs: [(same: Bool, ops: [Op])] = []
+        for op in ops {
+            let same: Bool
+            if case .same = op { same = true } else { same = false }
+            if let last = runs.last, last.same == same { runs[runs.count - 1].ops.append(op) } else { runs.append((same, [op])) }
+        }
+        var merged: [Op] = []
+        for (n, run) in runs.enumerated() {
+            if run.same, run.ops.count == 1, n > 0, n < runs.count - 1, case .same(let x, let y) = run.ops[0] {
+                merged += [.drop(x), .add(y)]
+            } else {
+                merged += run.ops
+            }
+        }
+        // ひとまとまりの変更ごとに、消す字と入れる字を元の字に付ける
         var k = 0
-        for line in lines {
-            var row: [Mark] = []
-            for char in line {
-                if char.isWhitespace { row.append(Mark()) } else { row.append(k < flat.count ? flat[k] : Mark()); k += 1 }
+        while k < merged.count {
+            if case .same = merged[k] { k += 1; continue }
+            var drops: [Int] = [], adds: [Int] = []
+            while k < merged.count {
+                switch merged[k] {
+                case .same: break
+                case .drop(let x): drops.append(x)
+                case .add(let y): adds.append(y)
+                }
+                if case .same = merged[k] { break }
+                k += 1
             }
-            result.append(row)
+            for x in drops { marks[x].deleted = true }
+            let text = String(adds.sorted().map { b[$0] })
+            guard !text.isEmpty else { continue }
+            if let first = drops.first {
+                marks[first].before += text
+            } else if k < merged.count, case .same(let next, _) = merged[k] {
+                marks[next].before += text
+            } else if !marks.isEmpty {
+                // 行の最後に足す字は、その行の下に続けて書く
+                marks[marks.count - 1].after += text
+            }
         }
-        return result
+        return marks
     }
 
     /// 朱の小さい縦書き（赤入れの書き込み）
