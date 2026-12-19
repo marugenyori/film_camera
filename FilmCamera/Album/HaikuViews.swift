@@ -409,8 +409,8 @@ struct VerticalHaiku: View {
                 .padding(.top, indent ? CGFloat(index) * size * 0.9 : 0)
             }
         }
-        // 赤入れがあると、いちばん左の行の書き込みが外へ出るので、その分あける
-        .padding(.leading, corrected ? size * 0.75 : 0)
+        // 赤入れの書き込みは行の右（ふりがなの側）に出るので、いちばん右の行の分をあける
+        .padding(.trailing, corrected ? size * 0.75 : 0)
         .foregroundStyle(color)
     }
 
@@ -425,10 +425,16 @@ struct VerticalHaiku: View {
     }
 
     /// 1 字ぶんの朱筆：消す字に縦の線、その字の前（後）に入れる字を左の余白に小さく
+    /// 1 字ぶんの朱筆：消す字に縦の線、直した字は消し線のすぐ右（縦書きのふりがなの側）に小さく、消した字の並びの真ん中に。
+    /// 2026年12月20日、持ち主の「赤入れている部分と、校正後の文の挿入箇所がおかしい」：前は左の余白の上寄りに書いていて、
+    /// 行と行のあいだに浮き、隣の行の直しに見えた
     private func redPen(_ mark: RedPen.Mark) -> some View {
         let red = Color(red: 0.8, green: 0.16, blue: 0.12)
         let small = size * 0.62
         let cell = CGSize(width: size * 1.1, height: size * 1.15)
+        let written = CGFloat(mark.before.count) * small * 1.12
+        // 消した字の並び（span 字）の真ん中に。書き込みのほうが長ければ、消した最初の字から下へ
+        let top = mark.span > 0 ? max(0, (CGFloat(mark.span) * cell.height - written) / 2) : -small * 0.5
         return ZStack(alignment: .topLeading) {
             if mark.deleted {
                 Rectangle().fill(red).frame(width: max(1.2, size * 0.09), height: cell.height)
@@ -436,7 +442,7 @@ struct VerticalHaiku: View {
             }
             if !mark.before.isEmpty {
                 RedPen.column(mark.before, size: small, color: red)
-                    .offset(x: -small * 1.15, y: -small * 0.2)
+                    .offset(x: cell.width * 0.9, y: top)
             }
         }
         .frame(width: cell.width, height: cell.height, alignment: .topLeading)
@@ -467,7 +473,13 @@ struct VerticalHaiku: View {
 /// 「今週の→夏の夕」の「の」だけが合って「夏」と「夕」が離れ、「クーポン→クーポン切れて」の「切れて」が次の行の「店じまい」とひと続きになっていた。
 /// いまは、変えたところにはさまれた 1 字だけの一致は合わせず、ひとまとまりの置き換えにする
 enum RedPen {
-    struct Mark { var deleted = false; var before = ""; var after = "" }
+    struct Mark {
+        var deleted = false
+        var before = ""
+        var after = ""
+        /// before が置き換えなら、消す字の数（その字から続けて何字消すか）。書き込みを消し線の横の真ん中に置くのに使う
+        var span = 0
+    }
 
     static func marks(original lines: [String], revised: String) -> [[Mark]] {
         let clean = { (text: String) in Array(text.filter { !$0.isWhitespace }) }
@@ -556,6 +568,7 @@ enum RedPen {
             guard !text.isEmpty else { continue }
             if let first = drops.first {
                 marks[first].before += text
+                marks[first].span = drops.count
             } else if k < merged.count, case .same(let next, _) = merged[k] {
                 marks[next].before += text
             } else if !marks.isEmpty {
