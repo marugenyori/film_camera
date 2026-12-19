@@ -4,6 +4,8 @@ import Foundation
 /// 持ち主の「ツイートで写真があるやつは、その写真を表示するようにして」（2026年12月16日）で作った。
 /// X の埋め込み（widgets.js）が使っているのと同じ公開の読み取り口（cdn.syndication.twimg.com の tweet-result）を読むだけ。
 /// 写真そのものは pbs.twimg.com から MagImageLoader が小さい版で読み、縮めて端末のキャッシュに置く（配らない）。
+/// X の窓口が写真を返さないツイート（2026年3〜4月のいいねに多い）は、公開の読み取り口 api.fxtwitter.com に元写真の URL を聞く。
+/// こちらも URL を読むだけで、写真を落として配ったりはしない（持ち主の「ダウンロードして再配布しない作り」）。
 /// 調べた結果（写真の URL か「写真なし」）は端末に覚えておき、2 回目からはネットに聞かない。「写真なし」は 3 日たったら聞き直す。
 actor MagTweetMedia {
     static let shared = MagTweetMedia()
@@ -22,8 +24,16 @@ actor MagTweetMedia {
         let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Magazine", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        file = folder.appendingPathComponent("tweet_media.json")
-        let loaded = (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode([String: Entry].self, from: $0) } ?? [:]
+        file = folder.appendingPathComponent("tweet_media_v2.json")
+        // 前の版の覚え（X の窓口だけで調べたもの）からは、見つかった写真だけを持ち越す。「写真なし」は別の読み口で聞き直す
+        let old = folder.appendingPathComponent("tweet_media.json")
+        var saved = (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode([String: Entry].self, from: $0) }
+        if saved == nil {
+            saved = ((try? Data(contentsOf: old)).flatMap { try? JSONDecoder().decode([String: Entry].self, from: $0) } ?? [:])
+                .filter { !$0.value.url.isEmpty }
+            try? FileManager.default.removeItem(at: old)
+        }
+        let loaded = saved ?? [:]
         entries = loaded
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 10
@@ -67,7 +77,15 @@ actor MagTweetMedia {
     private enum Outcome { case photo(URL), none, unknown }
 
     private static func lookup(_ tweetID: String, session: URLSession) async -> URL? {
-        let outcome = await fetch(tweetID, session: session)
+        var outcome = await fetch(tweetID, session: session)
+        if case .photo = outcome {} else {
+            // X の窓口に写真が無い・読めないときだけ、別の読み口に聞く
+            switch await fetchFx(tweetID, session: session) {
+            case .photo(let url): outcome = .photo(url)
+            case .unknown: if case .none = outcome { outcome = .unknown }   // どちらかが読めなかったら覚えない
+            case .none: break
+            }
+        }
         switch outcome {
         case .photo(let url):
             await shared.remember(tweetID, url.absoluteString)
@@ -104,6 +122,38 @@ actor MagTweetMedia {
         if let found = photoURL(in: json) { return .photo(found) }
         if let quoted = json["quoted_tweet"] as? [String: Any], let found = photoURL(in: quoted) { return .photo(found) }
         return .none
+    }
+
+    /// 別の読み口（api.fxtwitter.com）。tweet.media の写真 → 動画の表紙 → 引用ツイートの同じもの の順に、pbs.twimg.com の URL だけを採る
+    private static func fetchFx(_ tweetID: String, session: URLSession) async -> Outcome {
+        guard let url = URL(string: "https://api.fxtwitter.com/i/status/\(tweetID)") else { return .unknown }
+        var request = URLRequest(url: url)
+        request.setValue("camcam_chan", forHTTPHeaderField: "User-Agent")
+        guard let (data, response) = try? await session.data(for: request),
+              let http = response as? HTTPURLResponse else { return .unknown }
+        if http.statusCode == 404 { return .none }
+        guard http.statusCode == 200,
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let tweet = json["tweet"] as? [String: Any] else { return .unknown }
+        if let found = fxPhotoURL(in: tweet) { return .photo(found) }
+        if let quote = tweet["quote"] as? [String: Any], let found = fxPhotoURL(in: quote) { return .photo(found) }
+        return .none
+    }
+
+    static func fxPhotoURL(in tweet: [String: Any]) -> URL? {
+        guard let media = tweet["media"] as? [String: Any] else { return nil }
+        var candidates: [String] = []
+        if let photos = media["photos"] as? [[String: Any]] { candidates += photos.compactMap { $0["url"] as? String } }
+        if let videos = media["videos"] as? [[String: Any]] { candidates += videos.compactMap { $0["thumbnail_url"] as? String } }
+        if let all = media["all"] as? [[String: Any]] {
+            candidates += all.compactMap { ($0["type"] as? String) == "photo" ? $0["url"] as? String : $0["thumbnail_url"] as? String }
+        }
+        for text in candidates {
+            if let url = URL(string: text), url.scheme == "https", url.host?.lowercased() == "pbs.twimg.com" {
+                return url
+            }
+        }
+        return nil
     }
 
     /// 写真 → 動画の表紙 → リンクのカードの画像 の順に、pbs.twimg.com の https の URL だけを採る
