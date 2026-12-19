@@ -3,7 +3,8 @@ import SwiftUI
 /// 今週の一句：共有アルバムのメンバーが 1 週間に 1 句ずつよんで見せ合う（アルバムの画面の、情報の窓の下）。
 /// 2026年12月15日、持ち主の「1日の俳句ではなく、一週間の俳句にして」で、1 日 1 句から週 1 句（月曜はじまり）に変えた。
 /// 句は AlbumReaction（kind = haiku、photo = "haiku"、text = 3 行の句）に保存するので、iCloud のスキーマの変更はいらない。
-/// 週 1 句（レコード名 haiku-その週に最初によんだ日 yyyyMMdd-haiku-自分）で、同じ週によみ直すと上書き。句へのいいねは kind = like、photo = 句のレコード名
+/// 2026年12月19日、持ち主の「何句でも出せるようにして」で、1 人何句でも（レコード名 haiku-よんだ時刻-haiku-自分）。
+/// 自分の句は長押しで「よみなおす」（同じレコードに上書き）と「消す」。句へのいいねは kind = like、photo = 句のレコード名
 struct HaikuCorner: View {
     @ObservedObject var store: AlbumStore
     @State private var composing = false
@@ -52,26 +53,26 @@ struct HaikuCorner: View {
         }
     }
 
-    /// 一句よむ（よんだあとは、書き直す）
+    /// 一句よむ（何句でも。書き直しは自分の短冊の長押しから）
     private var composeKey: some View {
         Button {
             composing = true
         } label: {
             VStack(spacing: 8) {
-                Image(systemName: store.myWeekHaiku == nil ? "pencil.line" : "arrow.triangle.2.circlepath")
+                Image(systemName: "pencil.line")
                     .font(.title3.weight(.semibold))
-                Text(store.myWeekHaiku == nil ? "一句\nよむ" : "よみ\nなおす")
+                Text(store.myWeekHaiku == nil ? "一句\nよむ" : "もう\n一句")
                     .font(.caption.weight(.bold))
                     .multilineTextAlignment(.center)
             }
-            .foregroundStyle(store.myWeekHaiku == nil ? Color.white : Deck.ink)
+            .foregroundStyle(Color.white)
             .frame(width: 64, height: 232)
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(store.myWeekHaiku == nil ? Deck.orange : Deck.key)
+                .fill(Deck.orange)
                 .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(store.myWeekHaiku == nil ? "今週の一句をよむ" : "今週の一句をよみなおす")
+        .accessibilityLabel(store.myWeekHaiku == nil ? "今週の一句をよむ" : "もう一句よむ")
     }
 }
 
@@ -86,6 +87,8 @@ private struct TanzakuCard: View {
     @ObservedObject var store: AlbumStore
     let haiku: AlbumReaction
     @State private var reviewing = false
+    @State private var rewriting = false
+    @State private var confirmingDelete = false
 
     var body: some View {
         let likes = store.haikuLikes(haiku)
@@ -136,6 +139,30 @@ private struct TanzakuCard: View {
         .sheet(isPresented: $reviewing) {
             HaikuReviewSheet(store: store, haiku: haiku)
                 .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $rewriting) {
+            HaikuComposer(store: store, editing: haiku)
+                .presentationDetents([.large])
+        }
+        // 自分の句は長押しで、よみなおす・消す（何句でもよめるようになったので、まちがえた句を直せるように）
+        .contextMenu {
+            if store.isMine(haiku.creator) {
+                Button {
+                    rewriting = true
+                } label: {
+                    Label("よみなおす", systemImage: "arrow.triangle.2.circlepath")
+                }
+                Button(role: .destructive) {
+                    confirmingDelete = true
+                } label: {
+                    Label("この句を消す", systemImage: "trash")
+                }
+            }
+        }
+        .confirmationDialog("この句を消しますか？", isPresented: $confirmingDelete, titleVisibility: .visible) {
+            Button("消す", role: .destructive) { Task { await store.deleteHaiku(haiku) } }
+        } message: {
+            Text("先生の講評・納得・不服・いいねも見えなくなります。元に戻せません。")
         }
         .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Deck.key)
             .shadow(color: .black.opacity(0.18), radius: 0, x: 0, y: 2))
@@ -509,6 +536,8 @@ private extension Array {
 /// 一句よむ（上の句・中の句・下の句。音の数のめやすを出す）
 private struct HaikuComposer: View {
     @ObservedObject var store: AlbumStore
+    /// 書き直す句（nil なら新しい句）
+    var editing: AlbumReaction? = nil
     @Environment(\.dismiss) private var dismiss
     @State private var lines = ["", "", ""]
     @State private var sending = false
@@ -545,14 +574,14 @@ private struct HaikuComposer: View {
                     Button("やめる") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(store.myWeekHaiku == nil ? "よむ" : "よみなおす") { send() }
+                    Button(editing == nil ? "よむ" : "よみなおす") { send() }
                         .fontWeight(.bold)
                         .disabled(sending || lines.allSatisfy { $0.trimmingCharacters(in: .whitespaces).isEmpty })
                 }
             }
         }
         .onAppear {
-            if let mine = store.myWeekHaiku {
+            if let mine = editing {
                 let parts = mine.text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
                 lines = (0..<3).map { parts.indices.contains($0) ? parts[$0] : "" }
             }
@@ -594,7 +623,7 @@ private struct HaikuComposer: View {
             .joined(separator: "\n")
         sending = true
         Task {
-            let ok = await store.postHaiku(text)
+            let ok = await store.postHaiku(text, replacing: editing)
             sending = false
             if ok { dismiss() }
         }
@@ -714,7 +743,7 @@ struct HaikuColumn: View {
                     Button {
                         showingSheet = true
                     } label: {
-                        Label(store.myWeekHaiku == nil ? "一句よむ" : "みんなの句", systemImage: "chevron.right")
+                        Label(store.myWeekHaiku == nil ? "一句よむ" : "よむ・みんなの句", systemImage: "chevron.right")
                             .labelStyle(TrailingIcon())
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(Deck.ink)

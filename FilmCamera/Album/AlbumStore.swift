@@ -582,33 +582,47 @@ final class AlbumStore: ObservableObject {
             ?? DateInterval(start: Calendar.current.startOfDay(for: date), duration: 7 * 24 * 3600)
     }
 
-    /// 今週よまれた句（1 人 1 句。前の版で日ごとに何句もよんでいれば、いちばん新しい句だけ）
+    /// 今週よまれた句（新しい順）。2026年12月19日、持ち主の「今日の一句は何句でも出せるようにして」で、1 人 1 句の決まりをやめた
     var weekHaikus: [AlbumReaction] {
         let start = Self.week(of: Date()).start
-        var seen = Set<String>()
-        return haikus.filter { $0.createdAt >= start }.filter { haiku in
-            seen.insert(isMine(haiku.creator) ? "me" : (haiku.creator ?? haiku.id.recordName)).inserted
-        }
+        return haikus.filter { $0.createdAt >= start }
     }
 
-    var myWeekHaiku: AlbumReaction? { weekHaikus.first { isMine($0.creator) } }
+    /// 今週の自分の句（新しい順）
+    var myWeekHaikus: [AlbumReaction] { weekHaikus.filter { isMine($0.creator) } }
+    var myWeekHaiku: AlbumReaction? { myWeekHaikus.first }
 
-    /// 今週の一句をよむ（週 1 句。同じ週にもう一度よむと書き直し）
-    func postHaiku(_ text: String) async -> Bool {
+    private static let haikuStamp: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyyMMddHHmmssSSS"
+        return f
+    }()
+
+    /// 一句よむ（何句でも。レコード名は haiku-よんだ時刻-haiku-自分）。replacing を渡すと、その句を書き直す（同じレコードに上書き）
+    func postHaiku(_ text: String, replacing old: AlbumReaction? = nil) async -> Bool {
         let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !body.isEmpty else { return false }
-        // 今週もうよんでいれば、その句を上書きする（レコード名は haiku-その週に最初によんだ日-haiku-自分）
         let key: String
-        if let mine = myWeekHaiku, let range = mine.id.recordName.range(of: "-\(Self.haikuTarget)-", options: .backwards),
-           !mine.id.recordName[..<range.lowerBound].isEmpty {
-            key = String(mine.id.recordName[..<range.lowerBound])
+        if let old, isMine(old.creator), let range = old.id.recordName.range(of: "-\(Self.haikuTarget)-", options: .backwards),
+           !old.id.recordName[..<range.lowerBound].isEmpty {
+            key = String(old.id.recordName[..<range.lowerBound])
         } else {
-            key = "haiku-" + Self.dayStamp.string(from: Date())
+            key = "haiku-" + Self.haikuStamp.string(from: Date())
         }
         let ok = await addReaction(target: Self.haikuTarget, kind: .haiku, text: String(body.prefix(60)), key: key)
         // 投稿したらすぐ AI 先生に添削させる（持ち主の希望。先生を呼べない iPhone では何もしない）
-        if ok, let mine = myWeekHaiku { Task { await autoReview(mine) } }
+        let me = myRecordName ?? CKCurrentUserDefaultName
+        if ok, let posted = haikus.first(where: { $0.id.recordName == "\(key)-\(Self.haikuTarget)-\(me)" }) {
+            Task { await autoReview(posted) }
+        }
         return ok
+    }
+
+    /// 自分の句を消す（その句への講評・票・いいねは、だれにも見えなくなる）
+    func deleteHaiku(_ haiku: AlbumReaction) async {
+        guard isMine(haiku.creator) else { return }
+        await removeReaction(haiku)
     }
 
     /// iCloud から読み終えたアルバム（控えだけで、まだ読めていないときは講評を新しく作らない。
@@ -656,9 +670,9 @@ final class AlbumStore: ObservableObject {
         }
     }
 
-    /// アルバムを開いたとき、今週の自分の句がまだ添削されていなければ添削させる
+    /// アルバムを開いたとき、今週の自分の句でまだ添削されていないものを添削させる
     func autoReviewMyHaiku() async {
-        if let mine = myWeekHaiku { await autoReview(mine) }
+        for mine in myWeekHaikus { await autoReview(mine) }
     }
 
     /// AI 先生の査定（句ごと。いちばん新しいもの）
@@ -787,13 +801,6 @@ final class AlbumStore: ObservableObject {
             await addReaction(target: haiku.id.recordName, kind: .like, text: "", key: "like")
         }
     }
-
-    private static let dayStamp: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyyMMdd"
-        return f
-    }()
 
     // MARK: - ラジオ（Spotify の曲のリクエスト）
 
