@@ -20541,7 +20541,21 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの写真（ピィのカード）",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "駿河屋",
+          "url": "https://www.suruga-ya.jp/product/detail/GN104360",
+          "condition": "中古",
+          "price": "1280",
+          "currency": "JPY",
+          "checked_on": "2026-12-20",
+          "note": "ポケモンカード 113/108［AR］ピィ（拡張パック「黒炎の支配者」）。マーケットプレイスには590円からの出品もある",
+          "label": "ポケモンカード 113/108［AR］ピィ（拡張パック「黒炎の支配者」）",
+          "shop": "駿河屋",
+          "price_yen": 1280,
+          "used": true
+        }
+      ],
       "where_to_see": [
         "X（わすれなドラゴン @WasurenaDoragon）"
       ],
