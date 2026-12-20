@@ -20080,7 +20080,34 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの写真（新刊の告知画像）",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "駿河屋",
+          "url": "https://www.suruga-ya.jp/product/detail/503162445",
+          "condition": "中古",
+          "price": "720",
+          "currency": "JPY",
+          "checked_on": "2026-12-20",
+          "note": "よつばと! 16巻（あずまきよひこ、KADOKAWA）。定価847円",
+          "label": "よつばと! 16巻（あずまきよひこ、KADOKAWA）",
+          "shop": "駿河屋",
+          "price_yen": 720,
+          "used": true
+        },
+        {
+          "name": "駿河屋",
+          "url": "https://www.suruga-ya.jp/product/detail/WL43270",
+          "condition": "中古",
+          "price": "4140",
+          "currency": "JPY",
+          "checked_on": "2026-12-20",
+          "note": "よつばと! 1～16巻セット。状態により4,140～4,500円",
+          "label": "よつばと! 1～16巻セット",
+          "shop": "駿河屋",
+          "price_yen": 4140,
+          "used": true
+        }
+      ],
       "where_to_see": [
         "X（よつばとエックス @428and_tweet）"
       ],
