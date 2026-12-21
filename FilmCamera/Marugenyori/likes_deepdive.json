@@ -11882,7 +11882,21 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの写真1枚",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "メルカリ",
+          "url": "https://jp.mercari.com/item/m70958217015",
+          "condition": "中古",
+          "price": 870,
+          "currency": "JPY",
+          "checked_on": "2026-12-21",
+          "note": "初期 クリアデッキケース 青（コロコロ付録）。個人の出品、送料込み。スレ傷と留め具に錆あり。売れると消えます",
+          "label": "初期 クリアデッキケース 青（コロコロ付録）",
+          "shop": "メルカリ",
+          "price_yen": 870,
+          "used": true
+        }
+      ],
       "where_to_see": [
         "https://x.com/i/status/2067930354267406772"
       ],
