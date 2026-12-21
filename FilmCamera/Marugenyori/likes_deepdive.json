@@ -13543,7 +13543,21 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの写真1枚",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "ワークマン公式オンラインストア",
+          "url": "https://workman.jp/shop/g/g2300068513121/",
+          "condition": "新品",
+          "price": 2900,
+          "currency": "JPY",
+          "checked_on": "2026-12-21",
+          "note": "イージスバッグインレインジャケットキッズ。投稿では2000円くらいとあったが、今の公式の値段は2,900円",
+          "label": "イージスバッグインレインジャケットキッズ",
+          "shop": "ワークマン公式オンラインストア",
+          "price_yen": 2900,
+          "used": false
+        }
+      ],
       "where_to_see": [
         "https://x.com/i/status/2048553977344852185"
       ],
@@ -13888,7 +13902,21 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの写真1枚（商品ページの画面）",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "モンベル公式オンラインショップ",
+          "url": "https://webshop.montbell.jp/goods/disp.php?product_id=1124740",
+          "condition": "新品",
+          "price": 11990,
+          "currency": "JPY",
+          "checked_on": "2026-12-21",
+          "note": "野筆セット。ダークグリーンとイエローは在庫あり、ネイビーは店舗のみ",
+          "label": "野筆セット",
+          "shop": "モンベル公式オンラインショップ",
+          "price_yen": 11990,
+          "used": false
+        }
+      ],
       "where_to_see": [
         "https://x.com/i/status/2046794114604454309"
       ],
