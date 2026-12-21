@@ -10064,7 +10064,34 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの写真1枚",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "駿河屋",
+          "url": "https://www.suruga-ya.jp/product/detail/560743947",
+          "condition": "中古",
+          "price": 3100,
+          "currency": "JPY",
+          "checked_on": "2026-12-21",
+          "note": "人魚 マスコット（届いたほう）。定価1,650円。マケプレには2,000円〜",
+          "label": "人魚 マスコット（届いたほう）",
+          "shop": "駿河屋",
+          "price_yen": 3100,
+          "used": true
+        },
+        {
+          "name": "駿河屋",
+          "url": "https://www.suruga-ya.jp/product/detail/560743945",
+          "condition": "中古",
+          "price": 3500,
+          "currency": "JPY",
+          "checked_on": "2026-12-21",
+          "note": "セイレーン（ふつうのお顔）マスコット（頼んだほう）。定価2,420円。マケプレには2,381円〜",
+          "label": "セイレーン（ふつうのお顔）マスコット（頼んだほう）",
+          "shop": "駿河屋",
+          "price_yen": 3500,
+          "used": true
+        }
+      ],
       "where_to_see": [
         "https://x.com/i/status/2081059507757830603"
       ],
