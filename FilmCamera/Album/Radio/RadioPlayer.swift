@@ -51,6 +51,11 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
     /// Spotify アプリで鳴らしているときの、最後に分かった位置と、そのときの時刻（間は手元で進める）
     private var anchor: (position: Double, at: Date)?
     private var ticker: Task<Void, Never>?
+    /// 眠っている Spotify アプリを起こしてよいか（ラジオ・「全部聴く」は起こす、今日の一曲は起こさない）
+    private var wakeAllowed = true
+    /// Spotify が「流している」と言うのに位置が進まなかった回数（3 秒ごと）
+    private var stalls = 0
+    private var lastReported: Double?
 
     private func load() {
         ready = false
@@ -63,6 +68,7 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
     func play(_ tracks: [SpotifyTrack], from start: Int, wake: Bool = true) {
         queue = tracks
         index = start
+        wakeAllowed = wake
         let spotify = SpotifyClient.shared
         if spotify.isLoggedIn && spotify.canControl {
             Task { await playOnSpotify(from: start, wake: wake) }
@@ -75,6 +81,7 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
     func playFull() {
         guard !onSpotify, let start = index else { return }
         let at = position
+        wakeAllowed = true
         Task { await playOnSpotify(from: start, wake: true, at: at) }
     }
 
@@ -88,7 +95,11 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
         }
         let wasPaused = isPaused
         isPaused.toggle()
-        if wasPaused { anchor = (position, Date()) }
+        if wasPaused {
+            anchor = (position, Date())
+            lastReported = nil
+            stalls = 0
+        }
         Task {
             do {
                 if wasPaused {
@@ -116,6 +127,8 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
         progress = target / duration
         if onSpotify {
             anchor = (target, Date())
+            lastReported = nil
+            stalls = 0
             Task {
                 do {
                     try await SpotifyClient.shared.seek(toMs: Int(target * 1000), deviceID: deviceID)
@@ -130,6 +143,21 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
         }
     }
 
+    /// Spotify アプリが眠っていて鳴らないとき。起こしてよければ一度だけ起こして流し直し、そうでなければアプリの中の試聴へ
+    private func recoverFromStall() async {
+        DebugLog.add("今日の一曲・ラジオ：Spotify の位置が進まない（眠っている）")
+        guard wakeAllowed, let track = current else {
+            fallBackToPreview("iPhone の Spotify アプリが眠っていたので、試聴で流しています。全部聴くときは下のボタンで")
+            return
+        }
+        notice = "Spotify アプリを起こしています…（すぐ戻ってきます）"
+        guard await SpotifyWaker.wake(playing: track.uri) else {
+            fallBackToPreview("Spotify アプリを起こせなかったので、試聴で流します")
+            return
+        }
+        await restart()
+    }
+
     /// Spotify アプリで、いまの曲をいまの位置から流し直す。だめなら試聴に切りかえる
     private func restart() async {
         guard let device = (try? await pickDevice()) ?? deviceID, let start = index else {
@@ -142,6 +170,8 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
             deviceID = device
             isPaused = false
             anchor = (position, Date())
+            stalls = 0
+            lastReported = nil
             notice = nil
         } catch {
             DebugLog.add("今日の一曲：流し直せなかった \(error)")
@@ -150,6 +180,8 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
     }
 
     private func fallBackToPreview(_ message: String) {
+        // Spotify アプリがあとから鳴りだして二重にならないよう、止めておく
+        if let deviceID { Task { try? await SpotifyClient.shared.pause(deviceID: deviceID) } }
         onSpotify = false
         poller?.cancel()
         ticker?.cancel()
@@ -229,6 +261,8 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
             position = seconds
             duration = 0
             anchor = (seconds, Date())
+            stalls = 0
+            lastReported = nil
             notice = nil
             watch()
         } catch SpotifyClient.Failure.notAllowed {
@@ -263,6 +297,21 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
                 // 何も流れていない（Spotify アプリが止まった・ほかの機器に移った）ら、止まったと出す（問い合わせの失敗は数えない）
                 if case .some(.none) = answer { self.isPaused = true }
                 if case .some(.some(let playback)) = answer {
+                    // 「流している」のに位置が進まない：iPhone の Spotify アプリが眠っていて、操作を受けても鳴っていない
+                    // （2026年12月21日、「音楽もフルで聴けない」：0:05 のまま進まなかった）
+                    if playback.isPlaying, let last = self.lastReported, playback.progress - last < 1000 {
+                        self.stalls += 1
+                    } else {
+                        self.stalls = 0
+                    }
+                    self.lastReported = playback.progress
+                    if self.stalls >= 2 {
+                        self.stalls = 0
+                        await self.recoverFromStall()
+                        if !self.onSpotify { return }
+                        try? await Task.sleep(for: .seconds(3))
+                        continue
+                    }
                     self.isPaused = !playback.isPlaying
                     if playback.duration > 0 {
                         self.duration = playback.duration / 1000
