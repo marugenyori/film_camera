@@ -18056,7 +18056,21 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの動画の一コマ（赤地にパッケージが散らばるコラージュ）",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "Bandcamp",
+          "url": "https://hasamigroup.bandcamp.com/album/message-from-2025",
+          "condition": "新品",
+          "price": "投げ銭（0円から）",
+          "currency": "",
+          "checked_on": "2026-12-21",
+          "note": "Message from 2025（デジタルアルバム）。投稿の告知と出た時期から、このアルバムと判断",
+          "label": "Message from 2025（デジタルアルバム）",
+          "shop": "Bandcamp",
+          "price_yen": null,
+          "used": false
+        }
+      ],
       "where_to_see": [
         "X（青木龍一郎 @aokiryuichiro）"
       ],
@@ -18553,7 +18567,34 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの写真（竜宮レナのフィギュアと箱）",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "駿河屋",
+          "url": "https://www.suruga-ya.jp/product/detail/601006051",
+          "condition": "中古",
+          "price": 39010,
+          "currency": "JPY",
+          "checked_on": "2026-12-21",
+          "note": "竜宮レナ/制服 コレクト700（中古）。顔パーツ付きの写真、プレミア価格",
+          "label": "竜宮レナ/制服 コレクト700（中古）",
+          "shop": "駿河屋",
+          "price_yen": 39010,
+          "used": true
+        },
+        {
+          "name": "メルカリ",
+          "url": "https://jp.mercari.com/item/m96871208390",
+          "condition": "未使用",
+          "price": 33333,
+          "currency": "JPY",
+          "checked_on": "2026-12-21",
+          "note": "コレクト700 竜宮レナ制服 内袋未開封。送料込み",
+          "label": "コレクト700 竜宮レナ制服 内袋未開封",
+          "shop": "メルカリ",
+          "price_yen": 33333,
+          "used": false
+        }
+      ],
       "where_to_see": [
         "X（森田ぴぐ @mrpg_0824）"
       ],
@@ -19067,7 +19108,21 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの写真（本の表紙）",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "楽天ブックス",
+          "url": "https://item.rakuten.co.jp/book/17399781/",
+          "condition": "新品",
+          "price": 3960,
+          "currency": "JPY",
+          "checked_on": "2026-12-21",
+          "note": "自己隔離期間の線型代数 I（新品）。在庫あり、送料無料",
+          "label": "自己隔離期間の線型代数 I（新品）",
+          "shop": "楽天ブックス",
+          "price_yen": 3960,
+          "used": false
+        }
+      ],
       "where_to_see": [
         "X（りんてん舎 @rintensha）"
       ],
