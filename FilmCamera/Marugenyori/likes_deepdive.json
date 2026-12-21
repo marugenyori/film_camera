@@ -16608,7 +16608,21 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの動画の一コマ（サボテンのあるコースでクラブを構えるキャラ）",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "Steam",
+          "url": "https://store.steampowered.com/app/4069520/Super_Battle_Golf/",
+          "condition": "新品",
+          "price": 12.99,
+          "currency": "USD",
+          "checked_on": "2026-12-21",
+          "note": "Super Battle Golf（PCゲーム）。ストアページは米ドル表示で12.99ドル。日本からは円で表示されます",
+          "label": "Super Battle Golf（PCゲーム）",
+          "shop": "Steam",
+          "price_yen": null,
+          "used": false
+        }
+      ],
       "where_to_see": [
         "電ファミニコゲーマーの記事",
         "X（電ファミニコゲーマー）"
