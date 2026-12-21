@@ -16955,7 +16955,34 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの写真（アビスマル1巻とぬるめた6巻の表紙）",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "楽天ブックス",
+          "url": "https://item.rakuten.co.jp/book/18458359/",
+          "condition": "新品",
+          "price": 968,
+          "currency": "JPY",
+          "checked_on": "2026-12-21",
+          "note": "アビスマル 1（青騎士コミックス）。送料無料。2巻も出ています",
+          "label": "アビスマル 1（青騎士コミックス）",
+          "shop": "楽天ブックス",
+          "price_yen": 968,
+          "used": false
+        },
+        {
+          "name": "楽天ブックス",
+          "url": "https://item.rakuten.co.jp/book/18438387/",
+          "condition": "新品",
+          "price": 1100,
+          "currency": "JPY",
+          "checked_on": "2026-12-21",
+          "note": "ぬるめた 6（まんがタイムKRコミックス）。送料無料。1〜6巻セットは6,028円",
+          "label": "ぬるめた 6（まんがタイムKRコミックス）",
+          "shop": "楽天ブックス",
+          "price_yen": 1100,
+          "used": false
+        }
+      ],
       "where_to_see": [
         "X（こかむも）"
       ],
