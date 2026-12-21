@@ -12902,7 +12902,21 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの写真2枚",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "Anker Japan 公式",
+          "url": "https://ankerjapan.com/products/a3875",
+          "condition": "新品",
+          "price": 26990,
+          "currency": "JPY",
+          "checked_on": "2026-12-21",
+          "note": "Soundcore AeroFit 2 Pro。在庫わずか表示。黒・白・青・紫",
+          "label": "Soundcore AeroFit 2 Pro",
+          "shop": "Anker Japan 公式",
+          "price_yen": 26990,
+          "used": false
+        }
+      ],
       "where_to_see": [
         "https://x.com/i/status/2060298287790628999"
       ],
@@ -13159,7 +13173,34 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの写真1枚",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "駿河屋",
+          "url": "https://www.suruga-ya.jp/product/detail/561824801",
+          "condition": "中古",
+          "price": 16200,
+          "currency": "JPY",
+          "checked_on": "2026-12-21",
+          "note": "全10種セット。定価3,000円。マケプレには14,200円〜",
+          "label": "全10種セット",
+          "shop": "駿河屋",
+          "price_yen": 16200,
+          "used": true
+        },
+        {
+          "name": "駿河屋",
+          "url": "https://www.suruga-ya.jp/product/detail/561824791",
+          "condition": "中古",
+          "price": 2940,
+          "currency": "JPY",
+          "checked_on": "2026-12-21",
+          "note": "みどり（1個）。ほかの色も駿河屋に1,340円〜あり",
+          "label": "みどり（1個）",
+          "shop": "駿河屋",
+          "price_yen": 2940,
+          "used": true
+        }
+      ],
       "where_to_see": [
         "https://x.com/i/status/2057368397244141848"
       ],
