@@ -6977,7 +6977,21 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの写真1枚",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "ケルヒャー公式オンラインショップ",
+          "url": "https://www.kaercher.com/jp/home-garden/mobile-cleaning/handheld-cleaner/oc-handy-compact-13281230.html",
+          "condition": "新品",
+          "price": "16645",
+          "currency": "JPY",
+          "checked_on": "2026-12-21",
+          "note": "モバイル高圧洗浄機 OC Handy Compact（ハンディエア）。送料別。ボトルアダプター付属",
+          "label": "モバイル高圧洗浄機 OC Handy Compact（ハンディエア）",
+          "shop": "ケルヒャー公式オンラインショップ",
+          "price_yen": 16645,
+          "used": false
+        }
+      ],
       "where_to_see": [
         "https://x.com/i/status/2099156541916246480"
       ],
