@@ -60,7 +60,19 @@ const SONG_SYSTEM = `あなたは音楽にくわしい友だちです。アプ�
 - 内容：どんなアーティストか、曲が入っているアルバムと出た年、曲の聴きどころや背景（作られたいきさつ、編成、ジャンル、評価など）。
 - 長さは 3〜5 文、250 字くらいまで。です・ます調で、気軽に読める文に。見出し・箇条書き・URL・出典の書き方（[1] など）は入れません。
 - 同じ名前の別の曲や別のアーティストと取りちがえないよう、アーティスト名が合っているものだけを使います。
-- どうしても情報が見つからなければ、アーティストやジャンルについて分かったことだけを短く書き、「この曲そのものの情報は少なめでした」と添えます。`;
+- どうしても情報が見つからなければ、アーティストやジャンルについて分かったことだけを短く書き、「この曲そのものの情報は少なめでした」と添えます。
+- 検索がうまくいかなかった、アーティストのことも確かめられなかった、などで解説を書けないときは、説明やおわびを書かずに「NO_INFO」とだけ答えてください（読む人に何かを頼んだり、検索の話をしたりしない）。`;
+
+/** 検索の結果が 1 件でも取れたか（取れなかったら、検索のエラーで書けなかったとみなす） */
+function searched(content: Anthropic.ContentBlock[]): boolean {
+  return content.some((block) => block.type === "web_search_tool_result" && Array.isArray(block.content) && block.content.length > 0);
+}
+
+/** 解説として出してよい文か（失敗のおわびや、読む人へのお願いは出さない） */
+function usable(text: string): boolean {
+  if (!text || text.includes("NO_INFO")) return false;
+  return !/検索|ツール|確かめられ|確認でき|教えてください|お知らせください/.test(text);
+}
 
 async function song(request: Request, env: Env): Promise<Response> {
   let name = "";
@@ -81,27 +93,34 @@ async function song(request: Request, env: Env): Promise<Response> {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
   const question = `曲名：${name}\nアーティスト：${artist}${album ? `\nアルバム：${album}` : ""}`;
   try {
-    // 先生と同じ Haiku 5.5（持ち主が決めたもの）。検索は 3 回まで
-    const messages: Anthropic.MessageParam[] = [{ role: "user", content: question }];
-    let text = "";
-    for (let turn = 0; turn < 3; turn++) {
-      const response = await client.messages.create({
-        model: "claude-haiku-5-5",
-        max_tokens: 8000,
-        output_config: { effort: "low" },
-        system: SONG_SYSTEM,
-        tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 3 }],
-        messages,
-      });
-      if (response.stop_reason === "refusal") return json({ error: "refused" }, 422);
-      text = response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
-      // 検索が長引いて途中で返ってきたときは、続きを書かせる
-      if (response.stop_reason !== "pause_turn") break;
-      messages.push({ role: "assistant", content: response.content });
+    // 先生と同じ Haiku 5.5（持ち主が決めたもの）。検索は 3 回まで。
+    // 検索がエラーで何も取れなかった・書けなかったときは、もう一度だけやり直す（2026年12月21日、
+    // 「検索ツールが使えなくなって書けません」というおわびの文がそのまま解説に出ていた）
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const messages: Anthropic.MessageParam[] = [{ role: "user", content: question }];
+      let text = "";
+      let found = false;
+      for (let turn = 0; turn < 3; turn++) {
+        const response = await client.messages.create({
+          model: "claude-haiku-5-5",
+          max_tokens: 8000,
+          output_config: { effort: "low" },
+          system: SONG_SYSTEM,
+          tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 3 }],
+          messages,
+        });
+        if (response.stop_reason === "refusal") return json({ error: "refused" }, 422);
+        found = found || searched(response.content);
+        text = response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
+        // 検索が長引いて途中で返ってきたときは、続きを書かせる
+        if (response.stop_reason !== "pause_turn") break;
+        messages.push({ role: "assistant", content: response.content });
+      }
+      const about = text.replace(/\[\d+\]/g, "").trim();
+      if (found && usable(about)) return json({ about });
     }
-    const about = text.replace(/\[\d+\]/g, "").trim();
-    if (!about) return json({ error: "bad_answer" }, 502);
-    return json({ about });
+    // 書けなかった。アプリはこの欄を出さない
+    return json({ error: "no_info" }, 404);
   } catch (error) {
     if (error instanceof Anthropic.RateLimitError) return json({ error: "busy" }, 429);
     if (error instanceof Anthropic.AuthenticationError) return json({ error: "server_key" }, 500);

@@ -46,6 +46,8 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
     private var poller: Task<Void, Never>?
     /// Spotify アプリで鳴らしている機器（操作のたびに名指しする）
     private var deviceID: String?
+    /// その機器の名前（画面に「〇〇の Spotify で再生中」と出す）
+    @Published private(set) var deviceName: String?
     /// Spotify アプリで鳴らしているときの、最後に分かった位置と、そのときの時刻（間は手元で進める）
     private var anchor: (position: Double, at: Date)?
     private var ticker: Task<Void, Never>?
@@ -240,10 +242,14 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
         }
     }
 
-    /// この iPhone（Smartphone）を選ぶ。無ければ、いま鳴っている機器
+    /// この iPhone の Spotify アプリ（種類が Smartphone のもの。いま鳴っているものを先に）。
+    /// 前は見つからないとき「いま鳴っている機器」や一覧の最初（パソコン・スピーカーなど）を選んでいて、
+    /// 画面ではフルで進んでいるのに、iPhone からは聞こえないことがあった（2026年12月21日、「音楽もフルで聴けない」）
     private func pickDevice() async throws -> String? {
-        let list = try await SpotifyClient.shared.devices()
-        return (list.first { $0.type == "Smartphone" && $0.id != nil } ?? list.first { $0.is_active } ?? list.first)?.id
+        let list = try await SpotifyClient.shared.devices().filter { $0.type == "Smartphone" && $0.id != nil }
+        let device = list.first { $0.is_active } ?? list.first
+        deviceName = device?.name
+        return device?.id
     }
 
     /// 画面を開いているあいだ、Spotify アプリで流れている曲と位置を見る
@@ -251,7 +257,12 @@ final class RadioPlayer: NSObject, ObservableObject, WKScriptMessageHandler {
         poller?.cancel()
         poller = Task { [weak self] in
             while !Task.isCancelled {
-                if let playback = try? await SpotifyClient.shared.playback(), let self {
+                let answer: SpotifyClient.Playback??
+                do { answer = .some(try await SpotifyClient.shared.playback()) } catch { answer = nil }
+                guard let self else { return }
+                // 何も流れていない（Spotify アプリが止まった・ほかの機器に移った）ら、止まったと出す（問い合わせの失敗は数えない）
+                if case .some(.none) = answer { self.isPaused = true }
+                if case .some(.some(let playback)) = answer {
                     self.isPaused = !playback.isPlaying
                     if playback.duration > 0 {
                         self.duration = playback.duration / 1000

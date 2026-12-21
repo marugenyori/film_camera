@@ -262,6 +262,10 @@ private struct TodayTrackPlayer: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(player.isPaused ? "再生" : "一時停止")
+                        // どこで鳴っているか（この iPhone の Spotify アプリ）
+                        Text("\(player.deviceName ?? "この iPhone") の Spotify アプリで再生中")
+                            .font(.caption2)
+                            .foregroundStyle(Deck.print)
                     } else {
                         RadioPlayerView(player: player)
                             .frame(height: 80)
@@ -323,9 +327,15 @@ private struct TodayTrackPlayer: View {
         }
     }
 
-    /// 曲の解説
+    /// 曲の解説（書けなかったときは、欄ごと出さない。2026年12月21日、失敗のおわびの文がそのまま出ていた）
     @ViewBuilder
     private var aboutSection: some View {
+        if aboutError == nil {
+            aboutCard
+        }
+    }
+
+    private var aboutCard: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("この曲について")
                 .font(.caption.weight(.bold))
@@ -338,13 +348,6 @@ private struct TodayTrackPlayer: View {
                 Text("AI が Web で調べて書いた解説です。まちがっていることもあります。")
                     .font(.caption2)
                     .foregroundStyle(Deck.print)
-            } else if let aboutError {
-                Text(aboutError)
-                    .font(.footnote)
-                    .foregroundStyle(Deck.print)
-                Button("もう一度") { Task { await loadAbout() } }
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(Deck.orange)
             } else {
                 HStack(spacing: 8) {
                     ProgressView()
@@ -359,11 +362,18 @@ private struct TodayTrackPlayer: View {
 
     private func loadAbout() async {
         aboutError = nil
-        do {
-            about = try await SongNotes.about(track)
-        } catch {
-            aboutError = (error as? LocalizedError)?.errorDescription ?? "解説を読めませんでした"
+        // つながらなかったときは、少し待ってもう一度だけ
+        for attempt in 0..<2 {
+            do {
+                about = try await SongNotes.about(track)
+                return
+            } catch SongNotes.Failure.noInfo {
+                break
+            } catch {
+                if attempt == 0 { try? await Task.sleep(for: .seconds(2)) }
+            }
         }
+        aboutError = "解説を書けませんでした"
     }
 
     private static func clock(_ seconds: Double) -> String {
@@ -375,22 +385,24 @@ private struct TodayTrackPlayer: View {
 /// 今日の一曲の解説（AI 先生のサーバーの /song。Claude が Web 検索で調べて書く）。曲ごとに端末に取っておき、2 回目からは聞かない
 enum SongNotes {
     enum Failure: LocalizedError {
-        case noServer, server(String)
+        case noServer, noInfo, server(String)
         var errorDescription: String? {
             switch self {
             case .noServer: return "解説のサーバーがまだ用意されていません"
+            case .noInfo: return "この曲の解説は書けませんでした"
             case .server(let reason): return reason
             }
         }
     }
 
-    private static let key = "songNotes"
+    /// 2026年12月21日に名前を変えた（前の控えには、失敗のおわびの文が解説として残っていたので、書き直させる）
+    private static let key = "songNotes2"
 
     @MainActor
     static func about(_ track: SpotifyTrack) async throws -> String {
         var saved = UserDefaults.standard.dictionary(forKey: key) as? [String: String] ?? [:]
         if let text = saved[track.id] { return text }
-        guard let cloud = HaikuTeacher.cloud else { throw Failure.noServer }
+        guard let cloud = HaikuTeacher.cloud else { throw Failure.noInfo }
         // 先生の URL（…/review）と同じサーバーの /song
         let url = cloud.url.deletingLastPathComponent().appendingPathComponent("song")
         var request = URLRequest(url: url, timeoutInterval: 120)
@@ -402,15 +414,22 @@ enum SongNotes {
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         struct Answer: Decodable { let about: String?; let error: String? }
         let answer = try? JSONDecoder().decode(Answer.self, from: data)
+        if status == 404 || answer?.error == "no_info" || answer?.error == "refused" { throw Failure.noInfo }
+        if status == 200, let text = answer?.about, !usable(text) { throw Failure.noInfo }
         guard status == 200, let text = answer?.about, !text.isEmpty else {
             DebugLog.add("今日の一曲：解説を読めなかった \(status) \(answer?.error ?? "")")
             throw Failure.server(answer?.error == "busy" ? "いま混んでいます。少ししてからもう一度どうぞ"
                                  : "解説を読めませんでした（\(status)）")
         }
-        // 多くなりすぎないよう、60 曲分だけ取っておく
+        // 多くなりすぎないよう、60 曲分だけ取っておく（書けなかった曲は取っておかないので、次に開いたとき書き直す）
         if saved.count > 60 { saved = [:] }
         saved[track.id] = text
         UserDefaults.standard.set(saved, forKey: key)
         return text
+    }
+
+    /// 解説として出してよい文か（サーバーでも見ているが、念のため。失敗のおわびや、読む人へのお願いは出さない）
+    private static func usable(_ text: String) -> Bool {
+        !["NO_INFO", "検索ツール", "確かめられません", "教えてください"].contains { text.contains($0) }
     }
 }
