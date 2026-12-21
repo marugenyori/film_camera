@@ -15295,7 +15295,21 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの画像（新刊の表紙）",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "楽天ブックス",
+          "url": "https://item.rakuten.co.jp/book/18502287/",
+          "condition": "新品",
+          "price": 2090,
+          "currency": "JPY",
+          "checked_on": "2026-12-21",
+          "note": "完全版 ダークウェブ・アンダーグラウンド（紙の本）。送料無料。楽天Koboの電子書籍も同じ値段",
+          "label": "完全版 ダークウェブ・アンダーグラウンド（紙の本）",
+          "shop": "楽天ブックス",
+          "price_yen": 2090,
+          "used": false
+        }
+      ],
       "where_to_see": [
         "https://x.com/i/status/2028771948751437875"
       ],
