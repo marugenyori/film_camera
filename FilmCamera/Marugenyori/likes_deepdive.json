@@ -1427,7 +1427,21 @@
       "about": "「og serval at book-off（ブックオフにいた元祖サーバル）」とだけ書かれた一枚です。ガラスケースの中で、大きな耳に黄色い豹柄の服とスカート、長いしっぽのサーバルちゃんが、片手を上げて「たーのしー！」と言い出しそうなポーズで立っています。台座はエメラルドグリーンのぎざぎざした形で、足元には草と小さな花。「og」は、2017年のテレビアニメで一気に人気になったころの、最初のデザインのサーバルという意味でしょう。背後には『カウボーイビバップ』のCDボックスや、別作品のアニバーサリー品が並び、中古店のショーケースならではの雑多さも見どころです。投稿したのは、ヴィンテージコンピュータの祭典に向かうと名前に書いているフィリピン出身の作り手で、日本の中古ショップで出会った懐かしいキャラへの反応が伝わります。",
       "image_url": null,
       "image_source": "tweet",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "駿河屋",
+          "url": "https://www.suruga-ya.jp/product/detail/602155352?tenpo_cd=400544",
+          "condition": "中古",
+          "price": 12420,
+          "currency": "JPY",
+          "checked_on": "2026-12-23",
+          "note": "サーバル 1/7 KADOKAWA（中古）。駿河屋木更津店の在庫1。緑とピンクの丸い台座と草、上げた手を写真と照合",
+          "label": "サーバル 1/7 KADOKAWA（中古）",
+          "shop": "駿河屋",
+          "price_yen": 12420,
+          "used": true
+        }
+      ],
       "where_to_see": [
         "https://x.com/FroyoTam/status/2127181411308429459"
       ],
@@ -3341,7 +3355,21 @@
       "about": "1枚目はカード全体。黄色い枠の左側に縦の目盛りのような帯がある、2000年代初めの「カードe」シリーズらしいデザインで、名前は「ヘルガー HP70」、ワザは「ひばな」と「ダークインパクト」。2枚目はイラスト部分の接写です。燃えるような赤とオレンジの雲が広がる空の下、葉の落ちた黒い枝のあいだに、ヘルガーが角と細い尾のシルエットだけで立っています。紫の夜空には星のようなホロの粒がちりばめられ、光の角度で虹色にきらめきます。投稿者は「年の初めにコレクションに2枚加える目標を立てて、その一つがついにかなった。好きなポケモンを、好きな絵師が描いた一枚」と書いています。プロフィールには「ホロのにじみと渦模様の中毒者」とあり、キラ加工の質感ごと愛する人だとわかります。返信には英語版の同じカードの写真とともに「史上最高のカードのひとつ」という声。ルビー・サファイア期より少し前、カードeのホロは今も海外で熱く語られています。",
       "image_url": null,
       "image_source": "tweet",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "メルカリ",
+          "url": "https://jp.mercari.com/item/m43186763711",
+          "condition": "中古",
+          "price": 5000,
+          "currency": "JPY",
+          "checked_on": "2026-12-23",
+          "note": "ヘルガー 070/092 地図にない町（キラ）。やや傷や汚れあり、送料込み",
+          "label": "ヘルガー 070/092 地図にない町（キラ）",
+          "shop": "メルカリ",
+          "price_yen": 5000,
+          "used": true
+        }
+      ],
       "where_to_see": [
         "https://x.com/ProphetOfDrip/status/2121281250690564362"
       ],
@@ -4250,7 +4278,21 @@
       "about": "画像のカードは英語版の「Aerodactyl ex」で、カード下部に94/100、©2003、イラストレーターHikaru Koikeの表記がある。Bulbapediaによると、これは英語版拡張パック「EX Sandstorm」の94/100で、日本語版では「マグマVSアクア ふたつの野望」の055/080にあたる同じイラストのカード。HP100で、ポケボディー「Primal Lock（げんしのはどう）」、ワザ「Supersonic（ちょうおんぱ）」「Wing Attack（つばさでうつ）」を持つ。投稿文は「prehistoric」のみ。",
       "image_url": null,
       "image_source": null,
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "メルカリ",
+          "url": "https://jp.mercari.com/item/m85414061394",
+          "condition": "中古",
+          "price": 6500,
+          "currency": "JPY",
+          "checked_on": "2026-12-23",
+          "note": "同じ絵の日本語版 プテラex 055/080（2003年・初版・キラ）。やや傷や汚れあり。英語版の出品は日本のメルカリ・駿河屋に見当たらず",
+          "label": "同じ絵の日本語版 プテラex 055/080（2003年・初版・キラ）",
+          "shop": "メルカリ",
+          "price_yen": 6500,
+          "used": true
+        }
+      ],
       "where_to_see": [
         {
           "name": "Bulbapedia（Aerodactyl ex EX Sandstorm 94）",
@@ -12753,7 +12795,21 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの写真2枚",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "Design Within Reach（米国）",
+          "url": "https://www.dwr.com/kitchen-dining-barware/sky-hip-flask/2516415.html",
+          "condition": "新品",
+          "price": 100,
+          "currency": "USD",
+          "checked_on": "2026-12-23",
+          "note": "Georg Jensen Sky Hip Flask（新品）。「Ready to Ship」表示。米国のお店。日本のメルカリには出品なし",
+          "label": "Georg Jensen Sky Hip Flask（新品）",
+          "shop": "Design Within Reach（米国）",
+          "price_yen": null,
+          "used": false
+        }
+      ],
       "where_to_see": [
         "https://x.com/i/status/2061062951789007068"
       ],
@@ -13740,7 +13796,34 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの動画の最初の画面",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "駿河屋",
+          "url": "https://www.suruga-ya.jp/product/detail/GU697734",
+          "condition": "中古",
+          "price": 10000,
+          "currency": "JPY",
+          "checked_on": "2026-12-23",
+          "note": "GD04-085[R+] スレッタ・マーキュリー（中古）",
+          "label": "GD04-085[R+] スレッタ・マーキュリー（中古）",
+          "shop": "駿河屋",
+          "price_yen": 10000,
+          "used": true
+        },
+        {
+          "name": "メルカリ",
+          "url": "https://jp.mercari.com/item/m43890023480",
+          "condition": "未使用",
+          "price": 8000,
+          "currency": "JPY",
+          "checked_on": "2026-12-23",
+          "note": "スレッタ・マーキュリー GD04-085 R+ パラレル。出品写真のカードの絵と番号を投稿と照合",
+          "label": "スレッタ・マーキュリー GD04-085 R+ パラレル",
+          "shop": "メルカリ",
+          "price_yen": 8000,
+          "used": false
+        }
+      ],
       "where_to_see": [
         "https://x.com/i/status/2047974000073290065"
       ],
@@ -14917,7 +15000,21 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの写真2枚（FUSIONのカップヌードルと簡易融合のカード）",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "メルカリ",
+          "url": "https://jp.mercari.com/item/m92751420293",
+          "condition": "未使用",
+          "price": 2199,
+          "currency": "JPY",
+          "checked_on": "2026-12-23",
+          "note": "簡易融合 日清カップヌードル コラボカード（カードのみ）。20食セット本体の出品は見つからず、セットに付いたカードだけ",
+          "label": "簡易融合 日清カップヌードル コラボカード（カードのみ）",
+          "shop": "メルカリ",
+          "price_yen": 2199,
+          "used": false
+        }
+      ],
       "where_to_see": [
         "https://x.com/i/status/2034179642333270169"
       ],
@@ -20992,7 +21089,34 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "ツイートの写真2枚のうち2枚目（ケースの画面）",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "メルカリ",
+          "url": "https://jp.mercari.com/item/m79979973525",
+          "condition": "未使用",
+          "price": 12000,
+          "currency": "JPY",
+          "checked_on": "2026-12-23",
+          "note": "JBL LIVE BEAM 3 ブルー 新品未開封。送料込み",
+          "label": "JBL LIVE BEAM 3 ブルー 新品未開封",
+          "shop": "メルカリ",
+          "price_yen": 12000,
+          "used": false
+        },
+        {
+          "name": "メルカリ",
+          "url": "https://jp.mercari.com/item/m35614347111",
+          "condition": "未使用",
+          "price": 10300,
+          "currency": "JPY",
+          "checked_on": "2026-12-23",
+          "note": "JBL LIVE BEAM 3 ブルー メーカー交換品・未開封（両耳＋ケース）。送料は着払い",
+          "label": "JBL LIVE BEAM 3 ブルー メーカー交換品・未開封（両耳＋ケース）",
+          "shop": "メルカリ",
+          "price_yen": 10300,
+          "used": false
+        }
+      ],
       "where_to_see": [
         "X（鰤 @buri_penguin）"
       ],
