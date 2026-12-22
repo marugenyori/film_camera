@@ -21628,7 +21628,21 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "投稿の画像1枚目（ルーレットコントローラーのパッケージ写真）",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "駿河屋",
+          "url": "https://www.suruga-ya.jp/product/detail/109105242",
+          "condition": "中古",
+          "price": 3050,
+          "currency": "JPY",
+          "checked_on": "2026-12-23",
+          "note": "人生ゲーム Switch専用ルーレットコントローラー（中古）。定価4,400円。マケプレに新品・中古あり（2,500円〜）",
+          "label": "人生ゲーム Switch専用ルーレットコントローラー（中古）",
+          "shop": "駿河屋",
+          "price_yen": 3050,
+          "used": true
+        }
+      ],
       "where_to_see": [
         "電ファミニコゲーマーのニュース記事（投稿内のリンク）"
       ],
@@ -23094,7 +23108,34 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "投稿の画像（『無職、川、ブックオフ』の表紙）",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "楽天市場 もったいない本舗",
+          "url": "https://item.rakuten.co.jp/comicset/4910413162/?variantId=4910413162_3",
+          "condition": "中古",
+          "price": 864,
+          "currency": "JPY",
+          "checked_on": "2026-12-23",
+          "note": "無職、川、ブックオフ 単行本（中古）。送料無料。値段は楽天の検索結果の表示、帯なしの場合あり",
+          "label": "無職、川、ブックオフ 単行本（中古）",
+          "shop": "楽天市場 もったいない本舗",
+          "price_yen": 864,
+          "used": true
+        },
+        {
+          "name": "楽天Kobo",
+          "url": "https://books.rakuten.co.jp/rk/dc5245e1eff13fcbaf44ac505de06ed6/?variantId=dc5245e1eff13fcbaf44ac505de06ed6",
+          "condition": "新品（電子書籍）",
+          "price": 1870,
+          "currency": "JPY",
+          "checked_on": "2026-12-23",
+          "note": "無職、川、ブックオフ 電子書籍",
+          "label": "無職、川、ブックオフ 電子書籍",
+          "shop": "楽天Kobo",
+          "price_yen": 1870,
+          "used": false
+        }
+      ],
       "where_to_see": [
         "書店"
       ],
@@ -24283,7 +24324,21 @@
       "image_url": null,
       "image_source": "tweet",
       "image_note": "投稿の写真（クドリャフカが描かれたデジカメの箱、中古1,100円の値札）",
-      "where_to_buy": [],
+      "where_to_buy": [
+        {
+          "name": "メルカリ",
+          "url": "https://jp.mercari.com/item/m91706000547",
+          "condition": "中古（やや傷や汚れあり、通電のみ確認）",
+          "price": 7000,
+          "currency": "JPY",
+          "checked_on": "2026-12-23",
+          "note": "クドわふたー クドリャフカ デジタルカメラ（中古）。送料込み。箱にいたみあり",
+          "label": "クドわふたー クドリャフカ デジタルカメラ（中古）",
+          "shop": "メルカリ",
+          "price_yen": 7000,
+          "used": false
+        }
+      ],
       "where_to_see": [
         "この投稿"
       ],
