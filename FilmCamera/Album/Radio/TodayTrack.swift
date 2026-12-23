@@ -267,19 +267,28 @@ private struct TodayTrackPlayer: View {
                             .font(.caption2)
                             .foregroundStyle(Deck.print)
                     } else {
-                        RadioPlayerView(player: player)
-                            .frame(height: 80)
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        // 試聴のときは、全部聴くボタンを Spotify のプレイヤーより上に目立たせる
+                        // （2026年12月23日、Koki のスクショでは画面の下に隠れていて、試聴のまま終わっていた）
                         if player.canPlayFull {
                             Button {
                                 player.playFull()
                             } label: {
                                 Label("Spotify アプリで全部聴く", systemImage: "arrow.up.forward.app")
-                                    .font(.footnote.weight(.bold))
-                                    .foregroundStyle(Deck.orange)
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(Color.white)
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: 44)
+                                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Deck.orange))
                             }
                             .buttonStyle(.plain)
+                            Text("Spotify アプリが閉じているので、いまは試聴（30 秒）です。ボタンで一度 Spotify アプリが開いて、最後まで流れます")
+                                .font(.caption2)
+                                .foregroundStyle(Deck.print)
+                                .multilineTextAlignment(.center)
                         }
+                        RadioPlayerView(player: player)
+                            .frame(height: 80)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
                     aboutSection
                 }
