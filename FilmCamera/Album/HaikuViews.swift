@@ -606,9 +606,37 @@ private struct HaikuComposer: View {
     @Environment(\.dismiss) private var dismiss
     @State private var lines = ["", "", ""]
     @State private var sending = false
+    @State private var restored = false
     @FocusState private var focused: Int?
 
     private static let targets = [5, 7, 5]
+
+    // MARK: 書きかけ（2026年12月23日、持ち主の「他のアプリいくと、下書き消えるのやめて」）
+    // ほかのアプリへ行ったあいだに画面が作り直されたり、アプリが閉じられたりしても消えないよう、打つたびに端末に残す。
+    // 「よむ」で送れたら消す。「やめる」では消さない（次に開いたとき続きから）。アルバムごと、書き直しは句ごとに分ける
+
+    private static let draftsKey = "haikuDrafts"
+
+    private var draftKey: String {
+        (store.selectedID ?? "-") + "|" + (editing?.id.recordName ?? "new")
+    }
+
+    private func saveDraft() {
+        guard restored else { return }
+        var drafts = UserDefaults.standard.dictionary(forKey: Self.draftsKey) as? [String: [String]] ?? [:]
+        if lines.allSatisfy({ $0.trimmingCharacters(in: .whitespaces).isEmpty }) {
+            drafts[draftKey] = nil
+        } else {
+            drafts[draftKey] = lines
+        }
+        UserDefaults.standard.set(drafts, forKey: Self.draftsKey)
+    }
+
+    private func clearDraft() {
+        var drafts = UserDefaults.standard.dictionary(forKey: Self.draftsKey) as? [String: [String]] ?? [:]
+        drafts[draftKey] = nil
+        UserDefaults.standard.set(drafts, forKey: Self.draftsKey)
+    }
     private static let names = ["上の句", "中の句", "下の句"]
 
     var body: some View {
@@ -646,12 +674,19 @@ private struct HaikuComposer: View {
             }
         }
         .onAppear {
-            if let mine = editing {
-                let parts = mine.text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
-                lines = (0..<3).map { parts.indices.contains($0) ? parts[$0] : "" }
+            if !restored {
+                let drafts = UserDefaults.standard.dictionary(forKey: Self.draftsKey) as? [String: [String]] ?? [:]
+                if let draft = drafts[draftKey], draft.count == 3 {
+                    lines = draft
+                } else if let mine = editing {
+                    let parts = mine.text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+                    lines = (0..<3).map { parts.indices.contains($0) ? parts[$0] : "" }
+                }
+                restored = true
             }
             focused = 0
         }
+        .onChange(of: lines) { _, _ in saveDraft() }
     }
 
     private func field(_ index: Int) -> some View {
@@ -690,7 +725,10 @@ private struct HaikuComposer: View {
         Task {
             let ok = await store.postHaiku(text, replacing: editing)
             sending = false
-            if ok { dismiss() }
+            if ok {
+                clearDraft()
+                dismiss()
+            }
         }
     }
 
