@@ -2,7 +2,9 @@ import PencilKit
 import SwiftUI
 
 /// 写真への落書き。DS Lite・PSP のような見た目（つやのある白い本体・丸いキー・黒いふちの画面）。3 つのモードを切り替えて使う：
-/// - もじ：写真をタップした所に文字を置く（お絵かきチャット風の吹き出し・ドット文字・PSP のメニュー風の光る文字、6 色）
+/// - もじ：写真をタップした所に文字を置く（ニコニコのコメント風・お絵かきチャット風の吹き出し・ドット文字・PSP のメニュー風の光る文字、10 色）。
+///   ニコニコ風ではアスキーアート（`AAText`）・すぐ置ける文字（`NicoPresets`）・弾幕・突然の死の枠も使える
+/// - もじとステッカーは、上の「大きさ」（小・中・大・つまみ）で大きさを決められる（選んでいるもの。選んでいなければ次に置くもの）
 /// - ペン：PencilKit のペン・マーカー・消しゴム・色えらび（下の道具パレット）で写真の上に描く
 /// - ステッカー：上の列から選んで貼る。指で動かす、2 本指で大きさと向きを変える、2 回タップで文字を書き換える
 ///   （ボックスロゴ風・HELLO my name is・CAUTION・日付・ふきだし・マスキングテープ・絵文字）
@@ -14,6 +16,7 @@ struct DoodleEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State private var canvas = PKCanvasView()
     @ObservedObject private var book = StickerBook.shared
+    @ObservedObject private var myArts = MyAsciiArts.shared
     @State private var mode: Mode = .pen
     @State private var stickers: [Sticker] = []
     @State private var selected: UUID?
@@ -23,10 +26,21 @@ struct DoodleEditor: View {
     @State private var textEntry: TextEntry?
     @State private var entryText = ""
     /// 文字のモードで使う文字の種類と色
-    @State private var textKind: Sticker.Kind = .chat
-    @State private var textTint = 0
+    @State private var textKind: Sticker.Kind = .nico
+    @State private var textTint = 1
+    /// 次に置く文字・ステッカーの大きさ（大きさのつまみで変える）
+    @State private var nextScale: CGFloat = 1
+    /// アスキーアートを入れる画面
+    @State private var aaSheet: AASheet?
 
     enum Mode { case pen, sticker, text }
+
+    private struct AASheet: Identifiable {
+        let id = UUID()
+        /// 書き換えるアスキーアート（新しく入れるときは nil）
+        var editing: UUID?
+        var text: String
+    }
 
     private struct TextEntry {
         /// 新しく貼る種類（書き換えのときは nil）
@@ -91,6 +105,16 @@ struct DoodleEditor: View {
                 Button("OK") { commitText() }
                 Button("キャンセル", role: .cancel) { textEntry = nil }
             }
+            .sheet(item: $aaSheet) { sheet in
+                AAComposer(initial: sheet.text, tint: Sticker.palette[min(textTint, Sticker.palette.count - 1)]) { art in
+                    if let id = sheet.editing, let index = stickers.firstIndex(where: { $0.id == id }) {
+                        stickers[index].text = art
+                    } else {
+                        placeNico(art)
+                    }
+                }
+                .presentationDetents([.large])
+            }
         }
     }
 
@@ -147,6 +171,9 @@ struct DoodleEditor: View {
             } else if mode == .text {
                 textTray
             }
+            if mode != .pen {
+                sizeRow
+            }
         }
         .padding(.vertical, 8)
         .background(DSStyle.top)
@@ -175,55 +202,199 @@ struct DoodleEditor: View {
         .buttonStyle(.plain)
     }
 
-    /// 文字のモード：文字の種類（チャット・ドット・XMB）と色。写真をタップした所に文字を置く
+    /// 文字のモード：文字の種類（ニコニコ風・チャット・ドット・XMB）と色。写真をタップした所に文字を置く。
+    /// ニコニコ風を選んでいると、アスキーアート・すぐ置ける文字・弾幕・枠の列も出る
     private var textTray: some View {
         VStack(spacing: 6) {
-            HStack(spacing: 8) {
-                ForEach(Sticker.Kind.freeTextKinds, id: \.self) { kind in
-                    Button {
-                        textKind = kind
-                    } label: {
-                        textSample(kind)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(kind.name)
-                }
-            }
-            HStack(spacing: 10) {
-                ForEach(Sticker.palette.indices, id: \.self) { index in
-                    Button {
-                        textTint = index
-                        // 選んでいる文字の色も変える
-                        if let id = selected, let i = stickers.firstIndex(where: { $0.id == id }),
-                           Sticker.Kind.freeTextKinds.contains(stickers[i].kind) {
-                            stickers[i].tint = index
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(Sticker.Kind.freeTextKinds, id: \.self) { kind in
+                        Button {
+                            textKind = kind
+                        } label: {
+                            textSample(kind)
                         }
-                    } label: {
-                        Circle()
-                            .fill(Sticker.palette[index])
-                            .frame(width: 24, height: 24)
-                            .overlay(Circle().stroke(.black.opacity(0.25), lineWidth: 0.5))
-                            .overlay(Circle().stroke(DSStyle.lit, lineWidth: textTint == index ? 2.5 : 0).padding(-4))
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(kind.name)
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(Sticker.palette.indices, id: \.self) { index in
+                        Button {
+                            textTint = index
+                            // 選んでいる文字の色も変える
+                            if let id = selected, let i = stickers.firstIndex(where: { $0.id == id }),
+                               Sticker.Kind.freeTextKinds.contains(stickers[i].kind) {
+                                stickers[i].tint = index
+                            }
+                        } label: {
+                            Circle()
+                                .fill(Sticker.palette[index])
+                                .frame(width: 24, height: 24)
+                                .overlay(Circle().stroke(.black.opacity(0.25), lineWidth: 0.5))
+                                .overlay(Circle().stroke(DSStyle.lit, lineWidth: textTint == index ? 2.5 : 0).padding(-4))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Text("写真をタップして文字を入れる")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(DSStyle.ink.opacity(0.6))
+                        .padding(.leading, 4)
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 4)
+            }
+            if textKind == .nico {
+                nicoRow
+            }
+        }
+    }
+
+    /// ニコニコ風：アスキーアートを入れる・弾幕・枠、じぶんの AA、すぐ置ける AA と文字
+    private var nicoRow: some View {
+        let selectedNico = selected.flatMap { id in stickers.first(where: { $0.id == id && $0.kind == .nico }) }
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                nicoAction("AA を入れる", "plus") {
+                    aaSheet = AASheet(editing: nil, text: "")
+                }
+                if let sticker = selectedNico {
+                    nicoAction("弾幕にする", "text.line.first.and.arrowtriangle.forward") { barrage(sticker) }
+                    if !AAText.isArt(sticker.text) {
+                        nicoAction("突然の死の枠", "rectangle.dashed") {
+                            if let index = stickers.firstIndex(where: { $0.id == sticker.id }) {
+                                stickers[index].text = NicoPresets.frame(sticker.text)
+                            }
+                        }
+                    }
+                }
+                ForEach(myArts.items + NicoPresets.arts.filter { !myArts.items.contains($0) }, id: \.self) { art in
+                    Button { placeNico(art) } label: {
+                        presetChip { AAText(text: art, color: .white, size: 6) }
                     }
                     .buttonStyle(.plain)
                 }
-                Spacer()
-                Text("写真をタップして文字を入れる")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(DSStyle.ink.opacity(0.6))
+                ForEach(NicoPresets.lines, id: \.self) { line in
+                    Button { placeNico(line) } label: {
+                        presetChip { NicoText(text: line, color: .white, size: 12) }
+                    }
+                    .buttonStyle(.plain)
+                }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
         }
+    }
+
+    private func nicoAction(_ title: String, _ icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: icon)
+                .font(.caption.weight(.heavy))
+                .foregroundStyle(DSStyle.ink)
+                .padding(.horizontal, 10)
+                .frame(height: 40)
+                .background(DSStyle.key(lit: false), in: Capsule())
+                .overlay(Capsule().stroke(.black.opacity(0.12), lineWidth: 0.5))
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// すぐ置ける文字・AA の見本（写真の上を思わせる暗い地）
+    private func presetChip<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        content()
+            .frame(maxWidth: 120, maxHeight: 40)
+            .padding(.horizontal, 6)
+            .frame(height: 40)
+            .clipped()
+            .background(RoundedRectangle(cornerRadius: 8).fill(Color(white: 0.32)))
+    }
+
+    /// 大きさ：小・中・大とつまみ。選んでいる文字・ステッカーを変える（選んでいなければ次に置くものの大きさ）
+    private var sizeRow: some View {
+        let current = currentScale
+        return HStack(spacing: 6) {
+            Text("大きさ")
+                .font(.caption2.weight(.heavy))
+                .foregroundStyle(DSStyle.ink)
+            ForEach([("小", 0.6), ("中", 1.0), ("大", 1.6)], id: \.0) { item in
+                let on = abs(current - item.1) < 0.02
+                Button {
+                    setScale(item.1)
+                } label: {
+                    Text(item.0)
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(on ? .white : DSStyle.ink)
+                        .frame(width: 30, height: 26)
+                        .background(DSStyle.key(lit: on), in: Capsule())
+                        .overlay(Capsule().stroke(.black.opacity(0.12), lineWidth: 0.5))
+                }
+                .buttonStyle(.plain)
+            }
+            // つまみは倍率の対数（20%〜600% を同じ手ざわりで動かせる）
+            Slider(value: Binding(get: { log(currentScale) },
+                                  set: { setScale(exp($0)) }),
+                   in: log(Self.minScale)...log(Self.maxScale))
+                .tint(DSStyle.lit)
+            Text("\(Int((current * 100).rounded()))%")
+                .font(.caption2.weight(.bold).monospacedDigit())
+                .foregroundStyle(DSStyle.ink)
+                .frame(width: 40, alignment: .trailing)
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private static let minScale: CGFloat = 0.2
+    private static let maxScale: CGFloat = 6
+
+    private var currentScale: CGFloat {
+        if let id = selected, let sticker = stickers.first(where: { $0.id == id }) { return sticker.scale }
+        return nextScale
+    }
+
+    private func setScale(_ value: CGFloat) {
+        let scale = min(max(value, Self.minScale), Self.maxScale)
+        nextScale = scale
+        if let id = selected, let index = stickers.firstIndex(where: { $0.id == id }) {
+            stickers[index].scale = scale
+        }
+    }
+
+    /// ニコニコ風の文字・AA を写真のまんなかに置く
+    private func placeNico(_ text: String) {
+        var sticker = Sticker(kind: .nico, text: text)
+        sticker.tint = textTint
+        add(sticker)
+    }
+
+    /// 弾幕：選んでいる文字を、写真いっぱいに段をずらして何個も置く
+    private func barrage(_ source: Sticker) {
+        let bounds = canvas.bounds
+        guard bounds.width > 0 else { return }
+        let rows = 8
+        for row in 0..<rows {
+            var copy = Sticker(kind: source.kind, text: source.text, tint: source.tint)
+            copy.scale = source.scale
+            copy.angle = source.angle
+            // 段ごとに左右をずらす（毎回同じ並びになる、ばらけた位置）
+            let shift = CGFloat((row * 37 + 11) % 100) / 100
+            copy.center = CGPoint(x: bounds.minX + bounds.width * (0.15 + 0.7 * shift),
+                                  y: bounds.minY + bounds.height * (CGFloat(row) + 0.5) / CGFloat(rows))
+            stickers.append(copy)
+        }
+        selected = nil
     }
 
     /// 文字の種類の見本（XMB は PSP のメニューのような青い地に白い文字）
     private func textSample(_ kind: Sticker.Kind) -> some View {
         let chosen = textKind == kind
         let tint = kind == .xmb ? 1 : textTint
-        let back: AnyShapeStyle = kind == .xmb ? AnyShapeStyle(DSStyle.xmbBack) : AnyShapeStyle(Color.white)
+        let back: AnyShapeStyle = kind == .xmb ? AnyShapeStyle(DSStyle.xmbBack)
+            : kind == .nico ? AnyShapeStyle(Color(white: 0.35)) : AnyShapeStyle(Color.white)
         let edge: Color = chosen ? DSStyle.lit : Color.black.opacity(0.12)
         return StickerView(sticker: Sticker(kind: kind, text: kind.sampleText, tint: tint), base: 70)
-            .frame(width: 96, height: 46)
+            .frame(width: 88, height: 46)
             .clipped()
             .background(RoundedRectangle(cornerRadius: 10).fill(back))
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(edge, lineWidth: chosen ? 2.5 : 0.5))
@@ -318,7 +489,7 @@ struct DoodleEditor: View {
                     if pinchBase == nil { pinchBase = (stickers[index].scale, stickers[index].angle) }
                     guard let base = pinchBase else { return }
                     if let magnify = value.first {
-                        stickers[index].scale = min(max(base.scale * magnify.magnification, 0.2), 6)
+                        stickers[index].scale = min(max(base.scale * magnify.magnification, Self.minScale), Self.maxScale)
                     }
                     if let rotate = value.second {
                         stickers[index].angle = base.angle + rotate.rotation
@@ -356,6 +527,7 @@ struct DoodleEditor: View {
             sticker.center = CGPoint(x: bounds.midX + offset, y: bounds.midY + offset)
         }
         sticker.angle = sticker.kind.defaultAngle
+        sticker.scale = nextScale
         stickers.append(sticker)
         selected = sticker.id
         if !Sticker.Kind.freeTextKinds.contains(sticker.kind) { mode = .sticker }
@@ -364,6 +536,10 @@ struct DoodleEditor: View {
     private func edit(_ sticker: Sticker) {
         guard sticker.kind != .emoji, sticker.kind != .custom else { return }
         selected = sticker.id
+        if sticker.kind == .nico, AAText.isArt(sticker.text) {
+            aaSheet = AASheet(editing: sticker.id, text: sticker.text)
+            return
+        }
         entryText = sticker.text
         textEntry = TextEntry(newKind: nil, editing: sticker.id)
     }
@@ -452,12 +628,14 @@ struct Sticker: Identifiable {
         case pixel
         /// PSP のメニューのような、細くて光る文字
         case xmb
+        /// ニコニコ動画のコメントのような、ふちどりの太字。2 行以上はアスキーアート（`AAText`）
+        case nico
         /// シール帳のシール（写真から切り抜いたもの）
         case custom
 
         static let textKinds: [Kind] = [.boxLogo, .nameTag, .caution, .dateStamp, .bubble, .tape]
         /// 文字のモードで選べる種類
-        static let freeTextKinds: [Kind] = [.chat, .pixel, .xmb]
+        static let freeTextKinds: [Kind] = [.nico, .chat, .pixel, .xmb]
 
         var name: String {
             switch self {
@@ -471,6 +649,7 @@ struct Sticker: Identifiable {
             case .chat: return "チャット"
             case .pixel: return "ドット文字"
             case .xmb: return "XMB 風の文字"
+            case .nico: return "ニコニコ風"
             case .custom: return "シール"
             }
         }
@@ -485,7 +664,7 @@ struct Sticker: Identifiable {
             case .dateStamp: return Self.today
             case .bubble: return "やっほー！"
             case .tape: return "memories"
-            case .chat, .pixel, .xmb, .custom: return ""
+            case .chat, .pixel, .xmb, .nico, .custom: return ""
             }
         }
 
@@ -498,6 +677,7 @@ struct Sticker: Identifiable {
             case .chat: return "やっほー"
             case .pixel: return "PLAY!"
             case .xmb: return "Photo"
+            case .nico: return "ｷﾀ━(ﾟ∀ﾟ)━!!"
             default: return defaultText
             }
         }
@@ -537,10 +717,13 @@ struct Sticker: Identifiable {
         self.image = image
     }
 
-    /// 文字の色：黒・白・赤・青・緑・ピンク（お絵かきチャットのような、はっきりした色）
+    /// 文字の色：黒・白・赤・青・緑・ピンク（お絵かきチャットのような、はっきりした色）と、
+    /// ニコニコのコメントの色から 黄・オレンジ・水色・紫。番号は保存しないが、前の 6 色の順は変えない
     static let palette: [Color] = [
         Color(red: 0.1, green: 0.1, blue: 0.12), .white, Color(red: 0.92, green: 0.16, blue: 0.2),
         Color(red: 0.15, green: 0.4, blue: 0.95), Color(red: 0.1, green: 0.7, blue: 0.3), Color(red: 1, green: 0.45, blue: 0.72),
+        Color(red: 1, green: 0.92, blue: 0.1), Color(red: 1, green: 0.6, blue: 0.1), Color(red: 0.1, green: 0.9, blue: 1),
+        Color(red: 0.65, green: 0.35, blue: 0.95),
     ]
 }
 
@@ -645,6 +828,14 @@ struct StickerView: View {
         case .pixel:
             PixelText(text: sticker.text, color: UIColor(Sticker.palette[min(sticker.tint, Sticker.palette.count - 1)]),
                       dot: max(base * 0.022, 1.5))
+
+        case .nico:
+            let color = Sticker.palette[min(sticker.tint, Sticker.palette.count - 1)]
+            if AAText.isArt(sticker.text) {
+                AAText(text: sticker.text, color: color, size: base * 0.075)
+            } else {
+                NicoText(text: sticker.text, color: color, size: base * 0.14)
+            }
 
         case .xmb:
             Text(sticker.text)
