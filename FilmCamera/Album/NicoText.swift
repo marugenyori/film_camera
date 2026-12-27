@@ -297,3 +297,57 @@ struct AAComposer: View {
         }
     }
 }
+
+// MARK: - 流れるコメント（2026年12月27日、持ち主の「流れるようにして」）
+// 落書きで「流す」にしたニコニコ風の文字は、写真に焼きつけず、反応（AlbumReaction、kind "nico"）として保存する。
+// 写真を開くと、ほかのコメントと一緒に右から左へ流れる（`DanmakuLayer`）。text は {"items":[{"t","c","s"}]} の JSON。
+// 一度の保存（弾幕も）で 1 件にまとめるので、友だちへの通知も 1 回。前の版のアプリは知らない種類として読み飛ばす
+
+/// 流れるコメント 1 つ（文字・色の番号・大きさ）
+struct NicoComment: Codable, Hashable {
+    /// 文字（2 行以上はアスキーアート）
+    var t: String
+    /// 色（`Sticker.palette` の番号）
+    var c: Int
+    /// 大きさ（1 が「中」）
+    var s: Double
+
+    private struct Pack: Codable { var items: [NicoComment] }
+
+    static func encode(_ items: [NicoComment]) -> String {
+        let pack = Pack(items: Array(items.prefix(30)).map {
+            NicoComment(t: String($0.t.prefix(2000)), c: $0.c, s: min(max($0.s, 0.2), 6))
+        })
+        guard let data = try? JSONEncoder().encode(pack) else { return "" }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    static func decode(_ text: String) -> [NicoComment] {
+        (try? JSONDecoder().decode(Pack.self, from: Data(text.utf8)))?.items ?? []
+    }
+
+    /// 一覧に出す短い文（AA は「（AA）」）
+    static func summary(_ text: String) -> String {
+        decode(text).map { AAText.isArt($0.t) ? "（AA）" : $0.t }.joined(separator: "　")
+    }
+
+    private static let cache = NSCache<NSString, UIImage>()
+
+    /// 流すための画像（落書きと同じ見た目。1 行は 24pt × 大きさ、AA は 12pt × 大きさ）
+    @MainActor
+    func image() -> UIImage? {
+        let key = "\(c)|\(s)|\(t)" as NSString
+        if let image = Self.cache.object(forKey: key) { return image }
+        let color = Sticker.palette[min(max(c, 0), Sticker.palette.count - 1)]
+        let scale = CGFloat(min(max(s, 0.2), 6))
+        let view: AnyView = AAText.isArt(t)
+            ? AnyView(AAText(text: t, color: color, size: 12 * scale))
+            : AnyView(NicoText(text: t, color: color, size: 24 * scale))
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 3
+        renderer.isOpaque = false
+        guard let image = renderer.uiImage else { return nil }
+        Self.cache.setObject(image, forKey: key)
+        return image
+    }
+}

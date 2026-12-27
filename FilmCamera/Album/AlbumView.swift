@@ -1082,8 +1082,19 @@ private struct AlbumViewer: View {
             StickerMakerView(source: source.image)
         }
         .fullScreenCover(item: $doodling) { target in
-            DoodleEditor(image: target.image) { result in
+            DoodleEditor(image: target.image) { result, flowing in
+                // 流す文字は写真に焼きつけず、流れるコメントとして保存する（写真を開くと流れる）
+                if !flowing.isEmpty {
+                    danmakuOn = true
+                    Task {
+                        let ok = await store.postNico(on: target.photo, items: flowing)
+                        if result == nil {
+                            flash(ok ? "流れるコメントを保存しました" : (store.status ?? "保存できませんでした"))
+                        }
+                    }
+                }
                 // 写真に上書き（元の写真は取っておくので、あとで「元に戻す」ができる）
+                guard let result else { return }
                 full[target.photo.id] = result
                 flash("落書きを保存しています")
                 Task {
@@ -1494,6 +1505,8 @@ private struct DanmakuLayer: View {
         let big: Bool
         let mine: Bool
         var image: UIImage? = nil
+        /// 画像の高さ（なければシールの 46）。ニコニコ風の文字・AA は大きさに合わせる
+        var height: CGFloat? = nil
     }
 
     private struct Flight: Identifiable {
@@ -1538,15 +1551,19 @@ private struct DanmakuLayer: View {
             // 新しく付いた反応は、すぐ流す
             let known = Set(old.map(\.id))
             for reaction in new where !known.contains(reaction.id) {
-                launch(item(for: reaction))
+                // 1 つめはすぐ流し、弾幕の残りは少しずつ続けて流す
+                var list = items(for: reaction)
+                guard !list.isEmpty else { continue }
+                launch(list.removeFirst())
+                queue.insert(contentsOf: list, at: 0)
             }
         }
     }
 
     private func draw(_ item: Item, at point: CGPoint, in context: inout GraphicsContext) {
         if let image = item.image {
-            // シールは画像のまま流す
-            let height: CGFloat = 46
+            // シール・ニコニコ風の文字は画像のまま流す
+            let height = item.height ?? 46
             let width = height * image.size.width / max(image.size.height, 1)
             context.draw(Image(uiImage: image), in: CGRect(x: point.x, y: point.y - height / 2, width: width, height: height))
             return
@@ -1568,8 +1585,20 @@ private struct DanmakuLayer: View {
         }
     }
 
+    /// 1 件の反応から流すもの（ニコニコ風の文字は 1 件に何個も入っている）
+    private func items(for reaction: AlbumReaction) -> [Item] {
+        guard reaction.kind == .nico else { return [item(for: reaction)] }
+        let mine = isMine(reaction.creator)
+        return NicoComment.decode(reaction.text).compactMap { comment in
+            guard let image = comment.image() else { return nil }
+            return Item(text: comment.t, big: false, mine: mine, image: image, height: image.size.height)
+        }
+    }
+
     private func item(for reaction: AlbumReaction) -> Item {
         switch reaction.kind {
+        case .nico:
+            return items(for: reaction).first ?? Item(text: "", big: false, mine: false)
         case .like: return Item(text: "❤️", big: true, mine: isMine(reaction.creator))
         case .emoji: return Item(text: reaction.text, big: true, mine: isMine(reaction.creator))
         case .comment: return Item(text: reaction.text, big: false, mine: isMine(reaction.creator))
@@ -1591,7 +1620,7 @@ private struct DanmakuLayer: View {
         try? await Task.sleep(for: .milliseconds(400))
         while !Task.isCancelled {
             if queue.isEmpty {
-                queue = source.map(item(for:))
+                queue = source.flatMap(items(for:))
                 if queue.isEmpty {
                     try? await Task.sleep(for: .seconds(1))
                     continue
@@ -1614,7 +1643,7 @@ private struct DanmakuLayer: View {
         let now = Date()
         let lane = (0..<lanes).first { (laneFree[$0] ?? .distantPast) <= now }
             ?? (0..<lanes).min { (laneFree[$0] ?? now) < (laneFree[$1] ?? now) } ?? 0
-        let width = item.image.map { 46 * $0.size.width / max($0.size.height, 1) }
+        let width = item.image.map { (item.height ?? 46) * $0.size.width / max($0.size.height, 1) }
             ?? CGFloat(item.text.count) * (item.big ? 36 : 21)
         let speed = (size.width + width) / Self.duration
         // 前のコメントの後ろが、少し離れるまで同じ段は使わない
@@ -1656,7 +1685,8 @@ private struct CommentsSheet: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        let comments = store.comments(of: photo)
+        // ふつうのコメントと、落書きで流した文字（消せるように一覧にも出す）
+        let comments = (store.comments(of: photo) + store.nicoComments(of: photo)).sorted { $0.createdAt < $1.createdAt }
         NavigationStack {
             VStack(spacing: 0) {
                 if comments.isEmpty {
@@ -1735,7 +1765,12 @@ private struct CommentsSheet: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
-                Text(comment.text).font(.subheadline)
+                if comment.kind == .nico {
+                    Label(NicoComment.summary(comment.text), systemImage: "text.line.first.and.arrowtriangle.forward")
+                        .font(.subheadline)
+                } else {
+                    Text(comment.text).font(.subheadline)
+                }
             }
         }
         .padding(.vertical, 2)

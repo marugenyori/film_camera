@@ -211,6 +211,15 @@ enum AlbumActivity {
                 events.append(Event(title: "💬 \(who)さんが\(whose(photo))にコメント",
                                     body: "「\(text)」", album: albumTitle, imageURL: thumbnailFile(photo),
                                     albumID: albumID, target: photoTarget(record)))
+            case "nico":
+                // 落書きの流れるコメント。text は {"items":[{"t":文字,...}]} の JSON
+                let pack = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any]
+                let lines = (pack?["items"] as? [[String: Any]] ?? []).compactMap { $0["t"] as? String }
+                let first = lines.first.map { $0.contains("\n") ? "（アスキーアート）" : $0 } ?? ""
+                let more = lines.count > 1 ? " ほか \(lines.count - 1) 件" : ""
+                events.append(Event(title: "💬 \(who)さんが\(whose(photo))に流れるコメント",
+                                    body: "「\(first.prefix(60))」\(more)", album: albumTitle, imageURL: thumbnailFile(photo),
+                                    albumID: albumID, target: photoTarget(record)))
             case "like" where mine:
                 events.append(Event(title: "❤️ \(who)さんがあなたの写真にいいね",
                                     body: "タップして写真を見る", album: albumTitle, imageURL: thumbnailFile(photo),

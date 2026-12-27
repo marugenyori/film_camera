@@ -24,7 +24,8 @@ struct AlbumPhoto: Identifiable, Equatable {
 
 /// 写真へのいいね・絵文字・コメント（レコード型 AlbumReaction。写真と同じゾーンに置くので、アルバムのメンバー全員に見える）
 struct AlbumReaction: Identifiable, Equatable {
-    enum Kind: String { case like, emoji, comment, sticker, haiku, radio, review, verdict }
+    /// nico＝落書きで「流す」にしたニコニコ風の文字（text は `NicoComment` の JSON。写真を開くと流れる）
+    enum Kind: String { case like, emoji, comment, sticker, haiku, radio, review, verdict, nico }
     let id: CKRecord.ID
     /// どの写真への反応か（写真のレコード名）
     let photo: String
@@ -887,6 +888,19 @@ final class AlbumStore: ObservableObject {
         (reactions[photo.id.recordName] ?? []).filter { $0.kind == .comment }
     }
 
+    /// 落書きで「流す」にしたニコニコ風の文字（写真を開くと流れる）
+    func nicoComments(of photo: AlbumPhoto) -> [AlbumReaction] {
+        (reactions[photo.id.recordName] ?? []).filter { $0.kind == .nico }
+    }
+
+    /// 流れるコメントを保存する（1 回の落書きの分を 1 件にまとめる。通知も 1 回）
+    @discardableResult
+    func postNico(on photo: AlbumPhoto, items: [NicoComment]) async -> Bool {
+        let list = items.filter { !$0.t.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        guard !list.isEmpty else { return true }
+        return await addReaction(target: photo.id.recordName, kind: .nico, text: NicoComment.encode(list), key: nil)
+    }
+
     /// 絵文字ごとの反応（よく使われた順）
     func emojis(of photo: AlbumPhoto) -> [(emoji: String, people: [AlbumReaction])] {
         let list = (reactions[photo.id.recordName] ?? []).filter { $0.kind == .emoji }
@@ -1041,7 +1055,7 @@ final class AlbumStore: ObservableObject {
             reactions[target]?.removeAll { $0.id == recordID }
             pendingWrites[name] = before
             if let old = before?.reaction { reactions[target, default: []].append(old) }
-            status = (kind == .comment ? "コメントできませんでした：" : kind == .haiku ? "句を保存できませんでした：" : "反応できませんでした：")
+            status = (kind == .comment || kind == .nico ? "コメントできませんでした：" : kind == .haiku ? "句を保存できませんでした：" : "反応できませんでした：")
                 + Self.describe(error)
             DebugLog.add("⚠️ 反応の保存に失敗 \(kind.rawValue) \(name): \(error)")
             return false

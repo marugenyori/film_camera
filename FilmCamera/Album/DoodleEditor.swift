@@ -11,8 +11,8 @@ import SwiftUI
 /// 「保存」で、写真・落書き・ステッカーを重ねた 1 枚で写真を上書きする（元の写真は iCloud に取っておき、「元に戻す」で戻せる）
 struct DoodleEditor: View {
     let image: UIImage
-    /// 重ねた画像を受け取る
-    let onSave: (UIImage) -> Void
+    /// 重ねた画像（焼きつけるものが何もなければ nil）と、「流す」にしたニコニコ風の文字を受け取る
+    let onSave: (UIImage?, [NicoComment]) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var canvas = PKCanvasView()
     @ObservedObject private var book = StickerBook.shared
@@ -32,6 +32,8 @@ struct DoodleEditor: View {
     @State private var nextScale: CGFloat = 1
     /// アスキーアートを入れる画面
     @State private var aaSheet: AASheet?
+    /// 新しく置くニコニコ風の文字を「流す」にするか（写真に焼きつけず、写真を開いたとき右から左へ流れる）
+    @AppStorage("doodleNicoFlow") private var flowNew = true
 
     enum Mode { case pen, sticker, text }
 
@@ -93,7 +95,12 @@ struct DoodleEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") {
                         selected = nil
-                        onSave(composite())
+                        // 「流す」の文字は焼きつけず、流れるコメントとして渡す
+                        let flowing = stickers.filter(\.flows).map {
+                            NicoComment(t: $0.text, c: $0.tint, s: Double($0.scale))
+                        }
+                        let burns = !canvas.drawing.strokes.isEmpty || stickers.contains { !$0.flows }
+                        onSave(burns ? composite() : nil, flowing)
                         dismiss()
                     }
                     .fontWeight(.bold)
@@ -258,6 +265,25 @@ struct DoodleEditor: View {
         let selectedNico = selected.flatMap { id in stickers.first(where: { $0.id == id && $0.kind == .nico }) }
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
+                // 流す／焼きつける（選んでいる文字も切り替える）
+                let flowing = selectedNico?.flows ?? flowNew
+                Button {
+                    let on = !flowing
+                    flowNew = on
+                    if let id = selectedNico?.id, let index = stickers.firstIndex(where: { $0.id == id }) {
+                        stickers[index].flows = on
+                    }
+                } label: {
+                    Label(flowing ? "流す" : "焼きつけ", systemImage: flowing ? "wind" : "pin.fill")
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(flowing ? .white : DSStyle.ink)
+                        .padding(.horizontal, 10)
+                        .frame(height: 40)
+                        .background(flowing ? AnyShapeStyle(Color.orange) : AnyShapeStyle(DSStyle.key(lit: false)), in: Capsule())
+                        .overlay(Capsule().stroke(.black.opacity(0.12), lineWidth: 0.5))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(flowing ? "流れるコメントにする（押すと写真に焼きつける）" : "写真に焼きつける（押すと流れるコメントにする）")
                 nicoAction("AA を入れる", "plus") {
                     aaSheet = AASheet(editing: nil, text: "")
                 }
@@ -365,6 +391,7 @@ struct DoodleEditor: View {
     private func placeNico(_ text: String) {
         var sticker = Sticker(kind: .nico, text: text)
         sticker.tint = textTint
+        sticker.flows = flowNew
         add(sticker)
     }
 
@@ -377,6 +404,7 @@ struct DoodleEditor: View {
             var copy = Sticker(kind: source.kind, text: source.text, tint: source.tint)
             copy.scale = source.scale
             copy.angle = source.angle
+            copy.flows = source.flows
             // 段ごとに左右をずらす（毎回同じ並びになる、ばらけた位置）
             let shift = CGFloat((row * 37 + 11) % 100) / 100
             copy.center = CGPoint(x: bounds.minX + bounds.width * (0.15 + 0.7 * shift),
@@ -472,6 +500,19 @@ struct DoodleEditor: View {
                                 .shadow(radius: 2)
                         }
                     }
+                    .overlay(alignment: .topLeading) {
+                        if sticker.flows {
+                            // 流れるコメントの印（写真には焼きつかない）
+                            Label("流れる", systemImage: "wind")
+                                .font(.system(size: 9, weight: .heavy))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 4)
+                                .padding(.vertical, 1)
+                                .background(Capsule().fill(Color.orange))
+                                .scaleEffect(1 / max(sticker.scale, 0.2), anchor: .bottomLeading)
+                                .offset(y: -14)
+                        }
+                    }
                     .scaleEffect(sticker.scale)
                     .rotationEffect(sticker.angle)
                     // 触れる場所はステッカーの上だけ（position より前に付ける）
@@ -552,6 +593,7 @@ struct DoodleEditor: View {
         if let kind = entry.newKind {
             var sticker = Sticker(kind: kind, text: text)
             if Sticker.Kind.freeTextKinds.contains(kind) { sticker.tint = textTint }
+            if kind == .nico { sticker.flows = flowNew }
             add(sticker, at: entry.at)
         } else if let id = entry.editing, let index = stickers.firstIndex(where: { $0.id == id }) {
             stickers[index].text = text
@@ -579,9 +621,10 @@ struct DoodleEditor: View {
         let bounds = canvas.bounds
         let scale = image.size.width / max(bounds.width, 1)
         var stickerImage: UIImage?
-        if !stickers.isEmpty {
+        let burned = stickers.filter { !$0.flows }
+        if !burned.isEmpty {
             let layer = ZStack {
-                ForEach(stickers) { sticker in
+                ForEach(burned) { sticker in
                     StickerView(sticker: sticker, base: bounds.width * 0.42)
                         .scaleEffect(sticker.scale)
                         .rotationEffect(sticker.angle)
@@ -709,6 +752,8 @@ struct Sticker: Identifiable {
     var tint = 0
     /// シール帳のシールの画像
     var image: UIImage?
+    /// ニコニコ風の文字を、写真に焼きつけず流れるコメントにする
+    var flows = false
 
     init(kind: Kind, text: String, tint: Int = 0, image: UIImage? = nil) {
         self.kind = kind
