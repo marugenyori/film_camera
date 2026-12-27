@@ -32,8 +32,8 @@ enum AAWidth {
         0x1100...0x115F, 0x2E80...0x303E, 0x3041...0x33FF, 0x3400...0x4DBF, 0x4E00...0x9FFF, 0xA000...0xA4CF,
         0xAC00...0xD7A3, 0xF900...0xFAFF, 0xFE30...0xFE4F, 0xFF00...0xFF60, 0xFFE0...0xFFE6,
         0x1F300...0x1F64F, 0x1F900...0x1F9FF, 0x20000...0x3FFFD,
-        // あいまいな字（§ ¨ ° ± ´ ¶ × ÷、ギリシャ・キリル、‐〜…、※、℃、矢印、数学記号、丸数字、罫線・ブロック・図形・記号）
-        0xA7...0xA8, 0xB0...0xB1, 0xB4...0xB4, 0xB6...0xB6, 0xD7...0xD7, 0xF7...0xF7,
+        // あいまいな字（ギリシャ・キリル、‐〜…、※、℃、矢印、数学記号、丸数字、罫線・ブロック・図形・記号）。
+        // ´ ° × などラテン 1 の字は、iPhone の字の形が細いので半角（2026年12月28日、顔文字のすき間が開きすぎたので）
         0x391...0x3C9, 0x401...0x451, 0x2010...0x2027, 0x2030...0x203B, 0x2103...0x2103, 0x2116...0x2116,
         0x2160...0x2169, 0x2190...0x21FF, 0x2200...0x22FF, 0x2312...0x2312, 0x2460...0x24FF, 0x2500...0x27BF,
     ]
@@ -138,23 +138,8 @@ struct AAText: View {
     }
 }
 
-/// ニコニコ動画のノリの、すぐ置ける文字とアスキーアート
+/// ニコニコ動画のノリの枠（テンプレートは `AATemplates`）
 enum NicoPresets {
-    static let lines: [String] = [
-        "ｷﾀ━━━━(ﾟ∀ﾟ)━━━━!!", "ｗｗｗｗｗｗｗ", "88888888", "うぽつ", "わこつ", "神回", "ここすき",
-        "( ﾟ∀ﾟ)o彡ﾟ", "ｴｴｪｪｪ(ﾟДﾟ;)ｪｪｪ!!", "( ﾟдﾟ)ﾎﾟｶｰﾝ", "(´・ω・`)", "∩( ・ω・)∩", "＼(^o^)／",
-        "_|￣|○", "てぇてぇ", "職人乙", "いい写真だ", "なんだこれｗ",
-    ]
-
-    /// 2 行以上のアスキーアート（ます目でそろうように、全角と半角の数を合わせてある）
-    static let arts: [String] = [
-        "　　∧＿∧\n（´・ω・｀）",
-        "　　∧＿∧\n　（　´∀｀）\n　（　　　　）\n　｜　｜　｜\n　（＿＿）＿）",
-        "　♥♥　♥♥\n♥♥♥♥♥♥♥\n　♥♥♥♥♥\n　　♥♥♥\n　　　♥",
-        " /\\_/\\\n( o.o )\n > ^ <",
-        "　＿[■]＿＿\n｜（◎）　｜\n｜＿＿＿＿｜",
-    ]
-
     /// 「＿人人人＿ ＞ 突然の死 ＜ ￣Y^Y^Y￣」の枠で囲む（1 行の文字だけ）
     static func frame(_ text: String) -> String {
         let line = text.replacingOccurrences(of: "\n", with: " ")
@@ -349,5 +334,100 @@ struct NicoComment: Codable, Hashable {
         guard let image = renderer.uiImage else { return nil }
         Self.cache.setObject(image, forKey: key)
         return image
+    }
+}
+
+/// AA のテンプレートを種類ごとに選ぶ画面。押すと写真のまんなかに置いて閉じる
+struct AATemplateSheet: View {
+    let onPick: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var mine = MyAsciiArts.shared
+    @State private var category = 0
+
+    private var categories: [AATemplates.Category] {
+        let own = mine.items.map { AATemplate(name: "", text: $0) }
+        return (own.isEmpty ? [] : [AATemplates.Category(title: "じぶん", items: own)]) + AATemplates.categories
+    }
+
+    var body: some View {
+        let list = categories
+        let current = list[min(category, list.count - 1)]
+        NavigationStack {
+            VStack(spacing: 0) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(list.indices, id: \.self) { index in
+                            let on = index == min(category, list.count - 1)
+                            Button {
+                                category = index
+                            } label: {
+                                Text("\(list[index].title)（\(list[index].items.count)）")
+                                    .font(.caption.weight(.heavy))
+                                    .foregroundStyle(on ? .white : DSStyle.ink)
+                                    .padding(.horizontal, 12)
+                                    .frame(height: 30)
+                                    .background(DSStyle.key(lit: on), in: Capsule())
+                                    .overlay(Capsule().stroke(.black.opacity(0.12), lineWidth: 0.5))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                }
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                        ForEach(current.items, id: \.self) { item in
+                            Button {
+                                onPick(item.text)
+                                dismiss()
+                            } label: {
+                                card(item)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(item.name.isEmpty ? item.text : item.name)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 16)
+                }
+            }
+            .navigationTitle("AA のテンプレート")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("閉じる") { dismiss() }
+                }
+            }
+        }
+    }
+
+    /// 見本のカード（写真の上を思わせる暗い地）。大きい AA はカードに収まる大きさで描く
+    private func card(_ item: AATemplate) -> some View {
+        let art = AAText.isArt(item.text)
+        let lines = AAText.lines(item.text)
+        let columns = CGFloat(max(lines.map { AAWidth.of(line: $0) }.max() ?? 1, 1))
+        let size: CGFloat = art ? min(11, 150 / (columns * 0.5), 84 / (CGFloat(lines.count) * 1.12))
+            : min(15, 150 / (columns * 0.55))
+        return VStack(spacing: 4) {
+            Spacer(minLength: 0)
+            if art {
+                AAText(text: item.text, color: .white, size: max(size, 3))
+            } else {
+                NicoText(text: item.text, color: .white, size: max(size, 6))
+            }
+            Spacer(minLength: 0)
+            if !item.name.isEmpty {
+                Text(item.name)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.7))
+                    .lineLimit(1)
+            }
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity)
+        .frame(height: art ? 120 : 64)
+        .clipped()
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color(white: 0.3)))
     }
 }

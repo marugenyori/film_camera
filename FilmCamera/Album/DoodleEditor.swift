@@ -3,7 +3,7 @@ import SwiftUI
 
 /// 写真への落書き。DS Lite・PSP のような見た目（つやのある白い本体・丸いキー・黒いふちの画面）。3 つのモードを切り替えて使う：
 /// - もじ：写真をタップした所に文字を置く（ニコニコのコメント風・お絵かきチャット風の吹き出し・ドット文字・PSP のメニュー風の光る文字、10 色）。
-///   ニコニコ風ではアスキーアート（`AAText`）・すぐ置ける文字（`NicoPresets`）・弾幕・突然の死の枠も使える
+///   ニコニコ風ではアスキーアート（`AAText`）・AA のテンプレート（`AATemplates`、種類ごとに選ぶ `AATemplateSheet`）・弾幕・突然の死の枠も使える
 /// - もじとステッカーは、上の「大きさ」（小・中・大・つまみ）で大きさを決められる（選んでいるもの。選んでいなければ次に置くもの）
 /// - ペン：PencilKit のペン・マーカー・消しゴム・色えらび（下の道具パレット）で写真の上に描く
 /// - ステッカー：上の列から選んで貼る。指で動かす、2 本指で大きさと向きを変える、2 回タップで文字を書き換える
@@ -34,6 +34,8 @@ struct DoodleEditor: View {
     @State private var aaSheet: AASheet?
     /// 新しく置くニコニコ風の文字を「流す」にするか（写真に焼きつけず、写真を開いたとき右から左へ流れる）
     @AppStorage("doodleNicoFlow") private var flowNew = true
+    /// AA のテンプレートの画面
+    @State private var showingTemplates = false
 
     enum Mode { case pen, sticker, text }
 
@@ -111,6 +113,10 @@ struct DoodleEditor: View {
                 TextField("文字", text: $entryText, axis: .vertical)
                 Button("OK") { commitText() }
                 Button("キャンセル", role: .cancel) { textEntry = nil }
+            }
+            .sheet(isPresented: $showingTemplates) {
+                AATemplateSheet { text in placeNico(text) }
+                    .presentationDetents([.medium, .large])
             }
             .sheet(item: $aaSheet) { sheet in
                 AAComposer(initial: sheet.text, tint: Sticker.palette[min(textTint, Sticker.palette.count - 1)]) { art in
@@ -284,6 +290,9 @@ struct DoodleEditor: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(flowing ? "流れるコメントにする（押すと写真に焼きつける）" : "写真に焼きつける（押すと流れるコメントにする）")
+                nicoAction("テンプレート", "square.grid.2x2") {
+                    showingTemplates = true
+                }
                 nicoAction("AA を入れる", "plus") {
                     aaSheet = AASheet(editing: nil, text: "")
                 }
@@ -297,15 +306,16 @@ struct DoodleEditor: View {
                         }
                     }
                 }
-                ForEach(myArts.items + NicoPresets.arts.filter { !myArts.items.contains($0) }, id: \.self) { art in
-                    Button { placeNico(art) } label: {
-                        presetChip { AAText(text: art, color: .white, size: 6) }
-                    }
-                    .buttonStyle(.plain)
-                }
-                ForEach(NicoPresets.lines, id: \.self) { line in
-                    Button { placeNico(line) } label: {
-                        presetChip { NicoText(text: line, color: .white, size: 12) }
+                // じぶんの AA と、よく使いそうなもの（全部はテンプレートの画面に）
+                ForEach(myArts.items + AATemplates.quick.filter { !myArts.items.contains($0) }, id: \.self) { text in
+                    Button { placeNico(text) } label: {
+                        presetChip {
+                            if AAText.isArt(text) {
+                                AAText(text: text, color: .white, size: 6)
+                            } else {
+                                NicoText(text: text, color: .white, size: 12)
+                            }
+                        }
                     }
                     .buttonStyle(.plain)
                 }
