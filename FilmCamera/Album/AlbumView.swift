@@ -1011,6 +1011,12 @@ private struct AlbumViewer: View {
         let image: UIImage
     }
     @State private var draft = ""
+    /// コメントの入力欄（送ったあとも開いたままにして、続けて打てるようにする）
+    @FocusState private var commentFocused: Bool
+    /// コメントの色（`Sticker.palette` の番号。白はふつうのコメント、ほかの色はニコニコ風）
+    @AppStorage("commentTint") private var commentTint = 1
+    /// AA のテンプレートを選ぶ（押すとそのまま流す）
+    @State private var pickingAA = false
 
     /// すぐ押せる絵文字
     static let quickEmojis = ["😂", "😍", "🔥", "👏", "😮", "🥹"]
@@ -1067,6 +1073,12 @@ private struct AlbumViewer: View {
         .sheet(isPresented: $showingComments) {
             if let photo = current {
                 CommentsSheet(store: store, photo: photo)
+                    .presentationDetents([.medium, .large])
+            }
+        }
+        .sheet(isPresented: $pickingAA) {
+            if let photo = current {
+                AATemplateSheet { text in sendQuick(text, on: photo) }
                     .presentationDetents([.medium, .large])
             }
         }
@@ -1178,6 +1190,7 @@ private struct AlbumViewer: View {
         VStack(alignment: .leading, spacing: 12) {
             header(photo)
             emojiBar(photo)
+            quickComments(photo)
             commentField(photo)
             summary(photo)
             actions(photo)
@@ -1307,12 +1320,28 @@ private struct AlbumViewer: View {
 
     /// コメントを書いて、すぐ写真の上に流す
     private func commentField(_ photo: AlbumPhoto) -> some View {
-        HStack(spacing: 8) {
+        let tint = Sticker.palette[min(max(commentTint, 0), Sticker.palette.count - 1)]
+        return HStack(spacing: 8) {
+            // 色（押すたびに次の色。ニコニコのコメントの色のように）
+            Button {
+                commentTint = (commentTint + 1) % Sticker.palette.count
+            } label: {
+                Circle()
+                    .fill(tint)
+                    .frame(width: 22, height: 22)
+                    .overlay(Circle().stroke(.white.opacity(0.7), lineWidth: 1.5))
+            }
+            .accessibilityLabel("コメントの色を変える")
             TextField("", text: $draft, prompt: Text("コメントを流す").foregroundStyle(.white.opacity(0.5)))
                 .font(.subheadline)
                 .foregroundStyle(.white)
                 .submitLabel(.send)
-                .onSubmit { send(photo) }
+                .focused($commentFocused)
+                .onSubmit {
+                    send(photo)
+                    // キーボードを閉じずに、続けて打てるように
+                    Task { @MainActor in commentFocused = true }
+                }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
                 .background(Capsule().fill(.white.opacity(0.12)))
@@ -1328,10 +1357,70 @@ private struct AlbumViewer: View {
     }
 
     private func send(_ photo: AlbumPhoto) {
-        let text = draft
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         draft = ""
+        guard !text.isEmpty else { return }
         danmakuOn = true
-        Task { await store.comment(on: photo, text: text) }
+        rememberRecent(text)
+        if commentTint == 1 {
+            // 白はこれまでどおりのコメント（一覧・通知にもそのまま出る）
+            Task { await store.comment(on: photo, text: text) }
+        } else {
+            Task { await store.postNico(on: photo, items: [NicoComment(t: text, c: commentTint, s: 1)]) }
+        }
+    }
+
+    // MARK: ワンタップのコメント（2026年12月28日、持ち主の「コメント打つのを楽にしたい」）
+
+    /// 押すとすぐ流れる：AA のテンプレート・さっき打ったもの・定番
+    private func quickComments(_ photo: AlbumPhoto) -> some View {
+        let recent = UserDefaults.standard.stringArray(forKey: Self.recentKey) ?? []
+        let list = recent + AATemplates.commentQuick.filter { !recent.contains($0) }
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                Button {
+                    pickingAA = true
+                } label: {
+                    Label("AA", systemImage: "square.grid.2x2")
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(Deck.display)
+                        .padding(.horizontal, 10)
+                        .frame(height: 30)
+                        .background(Capsule().fill(Deck.orange))
+                }
+                .accessibilityLabel("AA を選んで流す")
+                ForEach(list, id: \.self) { text in
+                    Button {
+                        sendQuick(text, on: photo)
+                    } label: {
+                        Text(AAText.isArt(text) ? "（AA）" : text)
+                            .font(.caption.weight(.bold))
+                            .lineLimit(1)
+                            .padding(.horizontal, 10)
+                            .frame(height: 30)
+                            .background(Capsule().fill(.white.opacity(0.14)))
+                    }
+                    .accessibilityLabel("「\(text)」を流す")
+                }
+            }
+        }
+    }
+
+    private static let recentKey = "recentComments"
+
+    /// 自分が打ったコメントを、ワンタップの列の先頭に 6 件まで覚える
+    private func rememberRecent(_ text: String) {
+        guard !AAText.isArt(text), text.count <= 30 else { return }
+        var list = UserDefaults.standard.stringArray(forKey: Self.recentKey) ?? []
+        list.removeAll { $0 == text }
+        list.insert(text, at: 0)
+        UserDefaults.standard.set(Array(list.prefix(6)), forKey: Self.recentKey)
+    }
+
+    /// 定番・AA を押したとき：そのまま流す（いまの色で）
+    private func sendQuick(_ text: String, on photo: AlbumPhoto) {
+        danmakuOn = true
+        Task { await store.postNico(on: photo, items: [NicoComment(t: text, c: commentTint, s: 1)]) }
     }
 
     /// だれがいいねしたか、いちばん新しいコメント

@@ -210,16 +210,16 @@ enum AlbumActivity {
             case "comment":
                 events.append(Event(title: "💬 \(who)さんが\(whose(photo))にコメント",
                                     body: "「\(text)」", album: albumTitle, imageURL: thumbnailFile(photo),
-                                    albumID: albumID, target: photoTarget(record)))
+                                    quiet: followUp(record), albumID: albumID, target: photoTarget(record)))
             case "nico":
-                // 落書きの流れるコメント。text は {"items":[{"t":文字,...}]} の JSON
+                // 流れるコメント（ニコニコ風・AA）。text は {"items":[{"t":文字,...}]} の JSON
                 let pack = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any]
                 let lines = (pack?["items"] as? [[String: Any]] ?? []).compactMap { $0["t"] as? String }
                 let first = lines.first.map { $0.contains("\n") ? "（アスキーアート）" : $0 } ?? ""
                 let more = lines.count > 1 ? " ほか \(lines.count - 1) 件" : ""
                 events.append(Event(title: "💬 \(who)さんが\(whose(photo))に流れるコメント",
                                     body: "「\(first.prefix(60))」\(more)", album: albumTitle, imageURL: thumbnailFile(photo),
-                                    albumID: albumID, target: photoTarget(record)))
+                                    quiet: followUp(record), albumID: albumID, target: photoTarget(record)))
             case "like" where mine:
                 events.append(Event(title: "❤️ \(who)さんがあなたの写真にいいね",
                                     body: "タップして写真を見る", album: albumTitle, imageURL: thumbnailFile(photo),
@@ -375,6 +375,19 @@ enum AlbumActivity {
     // MARK: - 通知の文
 
     /// 通知の中身にする（others が 1 以上なら「ほか N 件」を添える）
+    /// 同じ人が同じ写真に 10 分以内に続けて書いたコメントは、2 件目から静かに出す（音もバナーもなし）。
+    /// コメントをワンタップで続けて流せるようにしたので、友だちの端末が鳴りつづけないように（2026年12月28日）
+    private static func followUp(_ record: CKRecord) -> Bool {
+        let who = record.creatorUserRecordID?.recordName ?? "?"
+        let photo = record["photo"] as? String ?? ""
+        let key = "lastCommentAlert-\(who)-\(photo)"
+        let at = record.creationDate ?? Date()
+        let last = defaults.object(forKey: key) as? Date
+        defaults.set(max(at, last ?? at), forKey: key)
+        guard let last else { return false }
+        return abs(at.timeIntervalSince(last)) < 600
+    }
+
     static func fill(_ content: UNMutableNotificationContent, with event: Event, others: Int = 0) {
         content.title = event.title
         content.subtitle = event.album

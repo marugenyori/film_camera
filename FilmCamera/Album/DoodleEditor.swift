@@ -32,8 +32,6 @@ struct DoodleEditor: View {
     @State private var nextScale: CGFloat = 1
     /// アスキーアートを入れる画面
     @State private var aaSheet: AASheet?
-    /// 新しく置くニコニコ風の文字を「流す」にするか（写真に焼きつけず、写真を開いたとき右から左へ流れる）
-    @AppStorage("doodleNicoFlow") private var flowNew = true
     /// AA のテンプレートの画面
     @State private var showingTemplates = false
 
@@ -271,25 +269,6 @@ struct DoodleEditor: View {
         let selectedNico = selected.flatMap { id in stickers.first(where: { $0.id == id && $0.kind == .nico }) }
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                // 流す／焼きつける（選んでいる文字も切り替える）
-                let flowing = selectedNico?.flows ?? flowNew
-                Button {
-                    let on = !flowing
-                    flowNew = on
-                    if let id = selectedNico?.id, let index = stickers.firstIndex(where: { $0.id == id }) {
-                        stickers[index].flows = on
-                    }
-                } label: {
-                    Label(flowing ? "流す" : "焼きつけ", systemImage: flowing ? "wind" : "pin.fill")
-                        .font(.caption.weight(.heavy))
-                        .foregroundStyle(flowing ? .white : DSStyle.ink)
-                        .padding(.horizontal, 10)
-                        .frame(height: 40)
-                        .background(flowing ? AnyShapeStyle(Color.orange) : AnyShapeStyle(DSStyle.key(lit: false)), in: Capsule())
-                        .overlay(Capsule().stroke(.black.opacity(0.12), lineWidth: 0.5))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(flowing ? "流れるコメントにする（押すと写真に焼きつける）" : "写真に焼きつける（押すと流れるコメントにする）")
                 nicoAction("テンプレート", "square.grid.2x2") {
                     showingTemplates = true
                 }
@@ -401,7 +380,6 @@ struct DoodleEditor: View {
     private func placeNico(_ text: String) {
         var sticker = Sticker(kind: .nico, text: text)
         sticker.tint = textTint
-        sticker.flows = flowNew
         add(sticker)
     }
 
@@ -603,7 +581,6 @@ struct DoodleEditor: View {
         if let kind = entry.newKind {
             var sticker = Sticker(kind: kind, text: text)
             if Sticker.Kind.freeTextKinds.contains(kind) { sticker.tint = textTint }
-            if kind == .nico { sticker.flows = flowNew }
             add(sticker, at: entry.at)
         } else if let id = entry.editing, let index = stickers.firstIndex(where: { $0.id == id }) {
             stickers[index].text = text
